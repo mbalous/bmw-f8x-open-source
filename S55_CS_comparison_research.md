@@ -61,13 +61,11 @@ each line gives the Base offset and bytes, then the CS bytes and offset.
 Ghidra 12.2 was also used through its MCP with the
 `tricore:LE:32:default` language. The reusable local project is
 [`S55_Ghidra.gpr`](S55_Ghidra.gpr), with its required sibling
-`S55_Ghidra.rep` directory. Base reopens at the working base below with
-5,542 discovered functions. CS is being rebased and analyzed at that
-base in the open MCP session, but that analysis holds a transaction lock
-and has not yet been saved; its saved import may reopen at address zero.
-After analysis finishes, save CS in Ghidra and verify its image base is
-`0x80000000`. Raw-image analysis is incomplete, and the project is a
-reusable starting point, not a fully recovered source-level decompilation.
+`S55_Ghidra.rep` directory. Both images reopen at the working base below
+with 5,542 discovered functions each. Ghidra reports no analysis currently
+running, but does not mark either raw image as fully analyzed. The project
+is a reusable starting point, not a fully recovered source-level
+decompilation.
 Selected decompilation findings were checked against instructions.
 Ghidra's output is not treated as authoritative for TriCore saturating
 arithmetic or signed division.
