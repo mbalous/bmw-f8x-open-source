@@ -27,7 +27,8 @@ The table below uses names and scales from the third-party XDF. They are
 | Modeled torque limits | Two uniform tables: `550 → 650 Nm` | [Torque](#modeled-torque-and-dct-labeled-ceilings) |
 | DCT-labeled ceiling | At `5,000 rpm`: `550 → 612 Nm` | [Torque](#modeled-torque-and-dct-labeled-ceilings) |
 | Load ceiling | All 80 cells increase; scaled ranges `135–195 → 180–220` | [Load](#load-ceiling-like-table) |
-| Turbo control | 93 of 144 cells change in an integral-factor candidate | [Integral factor](#wastegate-integral-factor-candidate-and-its-state) |
+| Load-curve selector | Stored selector changes `1 → 0`; neither value selects the two changed uniform curves in the inspected path | [Selector](#load-curves-and-their-selector) |
+| Turbo control | Integral, proportional and derivative candidates change; their lookups have conditional paths | [Integral](#wastegate-integral-factor-candidate-and-its-state), [P/D](#proportional-and-derivative-candidates) |
 | Compressor characteristic | Axis shifts; 280 of 300 cells at shared breakpoints remain equal | [Compressor](#compressor-characteristic-table-changed-axis-matters) |
 | Ignition | Main timing and component-protection tables change | [Ignition](#ignition-related-tables-and-the-gate) |
 | Coolant target | At an XDF-scaled input of `32`, the high curve gives `95 → 85` | [Cooling](#coolant-target-curves) |
@@ -206,6 +207,37 @@ the XDF marks these cells unsigned; all actual cells here are below `32768`,
 so the interpretations coincide for these images. This supports a
 limit-like role, not a confirmed boost-pressure or power increase.
 
+### Load curves and their selector
+
+The XDF labels curves at headers `0x196DC6` and `0x196FDA` “Max load
+(spool)” and “Max load (main)”. Both have unchanged axes and uniform
+cells: `19600` in Base and `25000` in CS. The XDF scales the cells by
+`1/100` but specifies no cell unit.
+
+At `0x802AE8FA–0x802AEA7A`, code reads the selector at `0x80197067`
+(file `0x197067`):
+
+| Stored selector | Path in this code |
+|---|---|
+| `1` (Base) | Read the signed halfword at file `0x183E72`, raw `19500` in Base |
+| `2` | Read `[a0-0x17CC]` |
+| `3` | Use a separate stateful calculation |
+| `4` | Look up and blend the two changed curves |
+| Other, including `0` (CS) | Read `[a0-0x17CC]` |
+
+Consequently, if these flash values are read, **neither image selects
+the two changed curves in this particular path**. The signed constant at
+`0x183E72` also changes to `21500` in CS, but the CS selector does not
+select that constant in this path. This does not exclude other consumers
+or runtime overlays.
+
+At `0x802AEA7C–0x802AEA94`, the selected value is used as the upper
+operand of a signed minimum. A candidate producer for the CS fallback
+is at `0x802FCAFA–0x802FCB1A`: it stores the minimum of `d10`, the
+signed halfword at `0xC000072C`, and a lookup of the unchanged
+12-by-16 structure at `0x1A802A` into `[a0-0x17CC]`. This is a
+shared-address connection, not proof of scheduling or freshness.
+
 ### Wastegate integral-factor candidate and its state
 
 For `0x1AF8A4`, the XDF identifies the first axis as RPM, the signed second
@@ -228,6 +260,39 @@ condition; other preceding conditions can reset the state. This is
 consistent with an integral-control path but does not establish its complete
 enable logic or calibrated engineering units. As with the earlier gate,
 runtime overlays and the surrounding control flow remain unverified.
+
+### Proportional and derivative candidates
+
+The XDF labels header `0x1AF1DC` / cells `0x1AF202` as
+`KF_PDIFF_ATLR_P` (“WGDC P-Factor”). Its first axis is signed pressure
+difference, `raw/8` hPa; its second is unsigned flow,
+`raw/32/3.6` g/s; its signed cells use `raw/16` hPa. Both axes change.
+Of 55 cells at common axis knots, 32 change; for example, at raw
+axis values `400` and `22400`, the cell changes `1120 → 1520`
+(`70 → 95` under the XDF cell scale).
+
+The XDF labels header `0x1AF292` / cells `0x1AF2CC` as
+`KF_PATLR_D` (“WGDC D-Factor”), with both signed axes scaled `raw/8`
+and cells scaled `raw/512`. The axes are unchanged and 51 of 196
+signed cells change. At the shared raw axis values `3200` and `216`,
+the cell changes `1383 → 10240` (approximately `2.70 → 20` under
+the XDF cell scale).
+
+At `0x802EC2DE–0x802EC33C`, code looks up both tables using the
+signed halfword `[a0-0x11D4]` as their first input. The second inputs
+are `[a0-0x1188]` unsigned for the P candidate and `[a0-0x11D8]`
+signed for the D candidate. The lookup helpers use signed cells.
+The P result is multiplied by another unsigned intermediate, divided
+by `2^15` with signed truncation, and saturated; the D result is
+multiplied by a further curve result, divided by `2^12` with signed
+truncation, and saturated. These are arithmetic observations, not
+independently verified physical conversions or final actuator commands.
+
+This sequence is inside the branch beginning at `0x802EC20C`.
+The preceding branch at `0x802EC1D8–0x802EC208` takes another lookup
+instead when the byte at `0x801B0928` is nonzero. Its stored value
+is zero in both images, but an enclosing dynamic mask and possible
+overlays still qualify execution.
 
 ### Compressor-characteristic table: changed axis matters
 
@@ -289,6 +354,26 @@ separate signed-byte offset, while zero skips that addition. Thus the
 stored zero gate does not, by itself, bypass this changed protection map.
 Its exact role and the effective final timing are not established.
 
+### Normal and sport ignition-offset candidates
+
+The XDF calls headers `0x1B7CFE` and `0x1B7D2C` “Burble Ignition
+Timing (Normal)” and “Burble Ignition Timing (Sport)”; both have
+signed-byte cells scaled by `0.5°`. Both axes change. At the shared
+normal-table knot labeled `1500 rpm` and `0 km/h`, the raw cell
+changes `8 → -10` (`4° → -5°` with the XDF scale). At the shared
+sport-table knot labeled `1500 rpm` and `5 km/h`, it changes
+`7 → -4` (`3.5° → -2°`).
+
+When bit 3 of `[a0-0x11F]` is set, `0x802F846E–0x802F851A`
+looks up one of these tables with the signed halfword at
+`0xC0000260` and the unsigned halfword at `[a0-0x29B6]`. Bit 2 of
+`[a0-0x167]` selects sport when set, normal when clear. The sport
+result is additionally multiplied by the runtime byte at
+`0xD000BBFF` and divided by `256`; the selected result is then
+added to another signed byte and saturated. These paths support
+an offset-like role, not a verified final ignition angle or audible
+effect. Runtime flags, inputs and scheduling are unresolved.
+
 ### Coolant-target curves
 
 The XDF labels the four-point curve at header `0x18AFAE`,
@@ -348,18 +433,11 @@ confidence in that particular definition.
 |---|---|---:|---|
 | Driver torque request 2 (AT) | `0x1BA01E` | 96 / 256 | Unchanged |
 | Driver torque request monitoring 2 (AT) | `0x1BA61E` | 240 / 256 | Unchanged |
-| WGDC proportional factor | `0x1AF202` | 51 / 72 | Both changed |
-| WGDC derivative factor | `0x1AF2CC` | 51 / 196 | Unchanged |
-| Burble ignition timing, normal | `0x1B7D14` | 24 / 24 | Both changed |
-| Burble ignition timing, sport | `0x1B7D42` | 18 / 24 | Both changed |
 | Minimum burble ignition angle, cold | `0x1B7DDE` | 64 / 64 | RPM-labeled axis changed |
 | Valvetronic at start | `0x1A1AA2` | 8 / 64 | Unchanged |
 
-Two additional curves labeled “Max load (main)” and “Max load (spool)”
-at `0x196FF4` and `0x196DE0` each change all 12 raw cells from `19600`
-to `25000`, with unchanged axes. The XDF scale is `raw/100`, but it
-does not specify a cell unit. Labels such as “burble” do not prove an
-audible effect, and “AT” does not establish which transmission path runs.
+Labels such as “burble” do not prove an audible effect, and “AT” does not
+establish which transmission path runs.
 
 ### A definition inconsistency
 
@@ -376,8 +454,12 @@ the axis or an unambiguous end-to-end physical scaling.
 ## Traced lookup paths and runtime qualifications
 
 The following describes the unchanged instructions in these files, not a
-measurement from the running ECU. `a0` is a runtime base register whose
-initialization and absolute address have not been resolved. The XDF suggests
+measurement from the running ECU. Startup-like code at
+`0x80116020–0x80116024` and `0x801160D2–0x801160D6` initializes `a0`
+to `0xD0008E00`. If that value applies at the inspected calls, for example,
+`[a0-0x17CC]` is `0xD0007634` and `[a0-0x11D4]` is `0xD0007C2C`.
+The execution path, register state at each call and runtime mappings have
+not been independently verified. The XDF suggests
 names for some values at `0xC0000260`, `0xC00002D6`, `0xD000BBBC`, and
 other runtime addresses, but their producers and physical units have not
 been independently established.
@@ -667,10 +749,16 @@ r2 -q -a tricore.cs -b 32 -m 0x80000000 \
   -c 'pd 48 @ 0x80282a6c; pd 65 @ 0x802fd244' Base.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
   -c 'pd 24 @ 0x802ece68; pd 24 @ 0x802f5ea2' Base.bin
+r2 -q -a tricore.cs -b 32 -m 0x80000000 \
+  -c 'pd 125 @ 0x802ae8fa; pd 55 @ 0x802ec2de; pd 45 @ 0x802f84ba' Base.bin
 python3 - <<'PY'
 import struct
 base = open("Base.bin", "rb").read()
 cs = open("CS.bin", "rb").read()
+print("Load selectors:", base[0x197067], cs[0x197067])
+print("Load constants:",
+      struct.unpack_from("<h", base, 0x183e72)[0],
+      struct.unpack_from("<h", cs, 0x183e72)[0])
 axis_base = struct.unpack_from("<16H", base, 0x1afaae)
 axis_cs = struct.unpack_from("<16H", cs, 0x1afaae)
 assert axis_base[1:] == axis_cs[:-1]
@@ -688,7 +776,7 @@ PY
 | Question | Evidence still needed |
 |---|---|
 | Which lookups actually run? | Trace input producers, gate values, scheduling and overlay state on the ECU |
-| What do the runtime signals mean? | Establish the `a0` base and trace outputs to final consumers |
+| What do the runtime signals mean? | Verify the candidate `a0` base at the inspected calls and trace inputs and outputs |
 | Are names and scales correct? | Obtain an exact-match A2L/DAMOS or independently validated definition |
 | Is the physical memory map correct? | Check matching BMW packaging metadata or ECU observations |
 | What changes in vehicle behavior? | Controlled measurements; static tables alone cannot establish this |
