@@ -1,0 +1,697 @@
+# S55 Base vs CS DME: calibration research
+
+## Contents
+
+- [At a glance](#at-a-glance)
+- [Scope and confidence](#scope-and-confidence)
+- [Image comparison](#image-comparison)
+- [Cross-check against a public XDF](#cross-check-against-a-public-xdf)
+- [Memory map](#memory-map)
+- [XDF-guided differences](#xdf-guided-differences)
+- [Traced lookup paths and runtime qualifications](#traced-lookup-paths-and-runtime-qualifications)
+- [Appendix: raw lookup-table layouts](#appendix-raw-lookup-table-layouts)
+- [Reproduction](#reproduction) and [open questions](#open-questions)
+
+## At a glance
+
+The two 4 MiB images differ in **8,393 bytes**, all within file offsets
+`0x180000–0x1FFFFF`. The inspected lookup code is identical; this does not
+prove that every byte in the changed region is calibration or establish
+official BMW SWFK/SWFL assignments.
+
+The table below uses names and scales from the third-party XDF. They are
+**interpretations of calibration values**, not measured vehicle behavior.
+
+| Area | Base → CS finding | Details |
+|---|---|---|
+| Modeled torque limits | Two uniform tables: `550 → 650 Nm` | [Torque](#modeled-torque-and-dct-labeled-ceilings) |
+| DCT-labeled ceiling | At `5,000 rpm`: `550 → 612 Nm` | [Torque](#modeled-torque-and-dct-labeled-ceilings) |
+| Load ceiling | All 80 cells increase; scaled ranges `135–195 → 180–220` | [Load](#load-ceiling-like-table) |
+| Turbo control | 93 of 144 cells change in an integral-factor candidate | [Integral factor](#wastegate-integral-factor-candidate-and-its-state) |
+| Compressor characteristic | Axis shifts; 280 of 300 cells at shared breakpoints remain equal | [Compressor](#compressor-characteristic-table-changed-axis-matters) |
+| Ignition | Main timing and component-protection tables change | [Ignition](#ignition-related-tables-and-the-gate) |
+| Coolant target | At an XDF-scaled input of `32`, the high curve gives `95 → 85` | [Cooling](#coolant-target-curves) |
+
+Some alternate tables are bypassed when the stored zero gate is read, but
+one selected fallback changes, and a separate protection map is looked up
+before that gate is checked. Neither the active ECU state nor the resulting
+torque, power, boost, ignition timing, or coolant temperature is established.
+
+## Scope and confidence
+
+This is a read-only reverse-engineering investigation of `Base.bin` and
+`CS.bin`. File offsets are hexadecimal and inclusive unless stated otherwise.
+Numbers are **raw values** unless explicitly attributed to an external XDF.
+XDF names and units are useful hypotheses, not official or independently
+verified definitions. Operating conditions and effects on the engine remain
+unresolved. This is not a complete interpretation of all 1,427 changed ranges.
+
+The complete byte comparison is in [Base_vs_CS.radiff.txt](Base_vs_CS.radiff.txt):
+each line gives the Base offset and bytes, then the CS bytes and offset.
+
+| Evidence | What it establishes | What it does not establish |
+|---|---|---|
+| Binary comparison | Which bytes and raw table cells differ | Runtime use or physical effect |
+| TriCore disassembly | The inspected lookup, selection and arithmetic paths | ECU scheduling, live inputs or overlays |
+| Third-party XDF | Candidate names, units and conversions | Authoritative definitions for this ECU |
+| ECU or packaging metadata | Not independently obtained for this investigation | The complete live memory map or active calibration |
+
+## Image comparison
+
+| Property | Base | CS |
+|---|---|---|
+| Size | 4,194,304 bytes | 4,194,304 bytes |
+| SHA-256 | `c545c36c91bd5e6159c026fd6734daf841ce474c5b5c95846d8b2f646f2ffae2` | `18c4fea5992e46c8582c316d564383753c8761237ee5f0179467820fdff82f89` |
+| Embedded variant identifier | `510_S55_BG2_EU6_DKG_254` | `510_S55_CSL_EU6_DKG_254` |
+| Shared identifier | `6MC9ED0B` | `6MC9ED0B` |
+
+There are **8,393 differing bytes** (0.2001%) in 1,427 contiguous ranges.
+Every difference is in `0x180000–0x1FFFFF`; the first and last differing
+offsets are `0x181BF4` and `0x1FFEFF`. Everything outside this interval is
+byte-identical. The region has a `DST` marker near its end; the unchanged
+region ending at `0x3FFFFF` has a `PST` marker. This supports a data-versus-
+program distinction, but the raw image alone does not establish the official
+BMW SWFK/SWFL assignment.
+
+Changed bytes by 64 KiB file block:
+
+| Block | Changed bytes |
+|---|---:|
+| `0x180000–0x18FFFF` | 1,566 |
+| `0x190000–0x19FFFF` | 464 |
+| `0x1A0000–0x1AFFFF` | 3,443 |
+| `0x1B0000–0x1BFFFF` | 2,565 |
+| `0x1C0000–0x1CFFFF` | 70 |
+| `0x1D0000–0x1DFFFF` | 138 |
+| `0x1F0000–0x1FFFFF` | 147 |
+
+Some differences are identifiers or opaque metadata, not map cells. For
+example, `BG2` becomes `CSL` at `0x1D2C92`, `0x1FFDC0`, and `0x1FFE12`.
+Bytes at `0x1FFD0D–0x1FFD8B` also differ; their purpose has not been verified.
+
+## Cross-check against a public XDF
+
+The public [BMW-XDFs definition `00001A841D2801.xdf`](https://github.com/dmacpro91/BMW-XDFs/blob/54af7a610fc9df0270f4796feb16eceae36a9003/F%20series%20N55%20S55%20N13/00001A841D2801.xdf)
+and its [paired original binary](https://github.com/dmacpro91/BMW-XDFs/blob/54af7a610fc9df0270f4796feb16eceae36a9003/F%20series%20N55%20S55%20N13/00001A841D2801_original.bin)
+are especially useful comparison material. The XDF is a third-party tuning
+definition, not an official BMW A2L/DAMOS. Its labels can be wrong or
+inconsistent; the findings below distinguish its claims from code evidence.
+The links pin repository commit `54af7a610fc9df0270f4796feb16eceae36a9003`.
+
+The analyzed XDF SHA-256 is
+`b613f6ab706d25887e0a39b8deb047b1a8343a0c0e9cd96f672cdf716eac3560`;
+the paired original's is
+`54833b9029b46fdccb0985aef7d55166635510c63e00567f672db1fc80f99786`.
+The original is 4 MiB and contains `10SW018905` and `6MC9ED0B`, as does
+Base. It is **not** identical to Base: 44,321 bytes differ in
+`0x000000–0x01FFFF`, and 6,333 differ in `0x180000–0x1FFFFF`. All bytes
+from `0x020000–0x3FFFFF` outside that calibration interval match Base.
+The checked primary structures in the detailed sections below, including
+their axes and cells, match between the public original and Base. This does
+not hold for every XDF entry: for example, five bytes of the XDF-only driver
+request table at `0x1BA01E` differ between the reference and Base. These
+facts support using the definitions as leads, but do not validate them.
+
+A mechanical cross-check of contiguous 8-, 16-, and 32-bit XDF table `z`
+data spans with zero declared strides finds 4,959 of the 8,393 changed
+Base/CS bytes in at least one such span. This includes autogenerated axis
+entries and overlapping or duplicate definitions; it does not establish that
+all those bytes have correct names, that the remaining bytes are unimportant,
+or that any map is active. Flags and noncontiguous entries were not counted.
+
+## Memory map
+
+The raw image has no standard executable header. For this investigation it was
+mapped at **`0x80000000 + file offset`**. Both files contain the following
+little-endian header fields: a pointer at header offset `+0x08` and start/end
+words at `+0x38/+0x3C`. The pointer chain and ranges agree with this mapping:
+
+| Header file offset | Next header pointer | Declared range, inclusive |
+|---|---|---|
+| `0x000000` | `0x80020000` | `0x80000000–0x8000FBFF` |
+| `0x020000` | `0x80220000` | `0x80020000–0x8017FBFF` |
+| `0x220000` | `0x80180000` | `0x80220000–0x803FFBFF` |
+| `0x180000` | `0x00000000` | `0x80180000–0x801FFBFF` |
+
+The embedded pointers form this chain; the order shown is **not** file order:
+
+```mermaid
+flowchart LR
+    H0["File 0x000000<br/>VA 0x80000000"] --> H1["File 0x020000<br/>VA 0x80020000"]
+    H1 --> H2["File 0x220000<br/>VA 0x80220000"]
+    H2 --> H3["File 0x180000<br/>VA 0x80180000"]
+    H3 --> END["Null pointer"]
+```
+
+These are **embedded image metadata**, not independently obtained BMW
+packaging metadata or a live ECU memory-map read. Their range endings do not
+describe every byte of the file. TriCore code also constructs addresses of
+the structures below and passes them to lookup routines. A public
+[TC1797 linker memory description](https://raw.githubusercontent.com/open-vela/prebuilts_gcc_linux_tricore/refs/heads/dev/lib/gcc/tricore-elf/11.3.1/memory-tc1797.x)
+lists internal flash starting at `0x80000000`, supporting that base. It lists
+its second bank at `0xA0200000`; this alone does not establish that the
+image's `0x80200000` region is the same bank or prove an address alias.
+The TC1797 identity was supplied by the user, not verified from this ECU.
+The working image mapping is therefore well supported but the complete
+physical and runtime ECU map remains unverified.
+
+## XDF-guided differences
+
+All physical values and named functions in this section are **XDF
+interpretations**, supported where noted by matching addresses, layouts and
+code, rather than independently confirmed ECU measurements.
+
+### Modeled torque and DCT-labeled ceilings
+
+For `0x1A7BEE` and `0x1A7D02`, the XDF calls the tables
+`KF_MDKMAX_GANG_MOD2` and `KF_MDKMAX_GANG_MOD1`, respectively, with a
+`0.1 Nm` cell scale and RPM/gear axes. Under that interpretation, both
+uniform tables change from **550 to 650 Nm**. The previously traced
+stateful filter and signed minimum are consistent with a limit-like role;
+the XDF does not prove actual delivered engine or wheel torque.
+
+Another lookup at header `0x1A84A4`, cells `0x1A84D2`, is labeled
+`KL_MDKMX_ATL_DKG` / “Torque request ceiling (DCT)”. Its XDF scale is
+`0.1 Nm` and its axis is RPM. Both axes and cells change, so comparing the
+same array index would be misleading. At shared breakpoints:
+
+| XDF RPM | Base, XDF Nm | CS, XDF Nm |
+|---:|---:|---:|
+| 300 | 550 | 600 |
+| 4,000 | 550 | 605 |
+| 5,000 | 550 | 612 |
+| 6,000 | 505 | 537.9 |
+| 7,000 | 433 | 452 |
+| 7,500 | 385 | 395 |
+
+At `0x802FCDF2–0x802FCE16`, a dynamic condition controls this lookup;
+the code also looks up the curve at `0x1A7FD0`, labeled WMI in the XDF,
+and subsequent conditions select or blend results. The labels alone do not
+establish which branch runs, that water injection is installed, or that
+these numbers are measured torque.
+
+### Load-ceiling-like table
+
+Header `0x1887B6`, cells `0x1887DC–0x18887B`, is called
+`KF_RFMAXATL_KR` / “Load ceiling (main)” by the XDF. Its 10-by-8 axes
+are unchanged. All 80 unsigned raw cells increase: Base range
+`13500–19500`, CS range `18000–22000`; the per-cell increases are
+`500–4500`. The XDF uses `X*0.01`, giving ranges `135–195` and `180–220`,
+but does not specify a cell unit.
+
+At `0x802FC834–0x802FC846`, code supplies `d11` and a stack-held input to
+the table, then blends its result with another lookup and applies a signed
+minimum at `0x802FC84A–0x802FC872`. The helper reads signed cells, whereas
+the XDF marks these cells unsigned; all actual cells here are below `32768`,
+so the interpretations coincide for these images. This supports a
+limit-like role, not a confirmed boost-pressure or power increase.
+
+### Wastegate integral-factor candidate and its state
+
+For `0x1AF8A4`, the XDF identifies the first axis as RPM, the signed second
+axis as pressure difference in hPa (`raw/8`), and the unsigned cells as
+`raw/65536`. Its last two pressure-axis breakpoints change from
+`200, 300` to `300, 600` hPa; 93 of 144 cell values change. The raw
+cell range changes from `0–11470` to `0–4882` (approximately
+`0–0.1750` to `0–0.0745` with the XDF scale). These are table ranges,
+not observed controller output.
+
+At `0x802ECE68–0x802ECE96`, a nonzero byte at `0x801B0924` selects a
+constant instead of the table; the stored byte is zero in both images.
+On the table path the result is multiplied by `[a0+0x601]` and saturated
+to unsigned 16 bits. At `0x802ECECE–0x802ECF0A`, another zero stored
+selector, `0x801B092B`, permits a call to `0x80289E38`. That helper
+uses a signed saturating multiply-add into the 32-bit state
+`[a0-0x3134]`, clamps the state between shifted bounds, stores it, and
+returns a high-word-scale result. The increment is zeroed in one dynamic
+condition; other preceding conditions can reset the state. This is
+consistent with an integral-control path but does not establish its complete
+enable logic or calibrated engineering units. As with the earlier gate,
+runtime overlays and the surrounding control flow remain unverified.
+
+### Compressor-characteristic table: changed axis matters
+
+The XDF names header `0x1AFA84`, cells `0x1AFACE–0x1AFD4D`,
+`KF_ATL_PVERD`, a 20-by-16 compressor/turbine-power characteristic. It
+assigns the first axis `raw/8192`, the second `raw/32/3.6` g/s, and
+cells `raw/1024` kW. The first axis is unchanged. The second loses raw
+breakpoint `0`, shifts its next 15 breakpoints left, and adds `55360`
+at the high end. Under the XDF conversion, the added breakpoint is
+approximately `480.56 g/s`; the preceding shared maximum `51008` is
+approximately `442.78 g/s`.
+
+Although 301 of 320 cells differ at the same storage indices, aligning
+the 15 common flow breakpoints instead reveals **280 of 300 common
+breakpoint cells unchanged**. The other 20 are all at raw flow `51008`,
+one for each first-axis row, and increase by approximately 5%. For example,
+the first row changes from raw `13429` to `14100` at that same flow
+breakpoint. The new highest-flow column has no Base counterpart. This
+distinguishes real changes at shared knots from apparent changes caused
+by the shifted axis; it does not establish behavior between knots or
+outside the axis range.
+
+At `0x802EC220–0x802EC248`, code calls `0x80287752` with unsigned
+halfwords from `[a0-0x11E2]` and `[a0-0x11F2]`; that helper searches
+unsigned axes and interpolates unsigned cells. A subsequent conditional
+division and saturation at `0x802EC250–0x802EC27C` means the table output
+is not necessarily the final downstream quantity.
+
+### Ignition-related tables and the gate
+
+The XDF identifies the changed fallback at `0x1B5B32` as
+`KF_DZWT_PF1`, a temperature correction to the knock-limit ignition
+angle, with signed-byte cells scaled by `0.5°`. For example, the changed
+cell at `0x1B5C1E` is `-4` to `-8` raw, or `-2°` to `-4°` under that
+definition. Its axes are unchanged and are labeled RPM and percent.
+The corresponding unchanged fallback `0x1B5AD0` is labeled
+`KF_FDZWT_PF1`, a temperature correction factor, scaled approximately
+`1/16384`; this is consistent with the downstream `/2^14` multiply
+already observed. Signal names and final ignition effect remain unverified.
+
+The XDF also calls header `0x1B541C` / cells `0x1B546E`
+`KF_ZW_PF1` (“Timing (main)”), with signed-byte cells at `0.5°`.
+Its axes are unchanged and 108 of 400 cells differ. At the XDF's
+`3500 RPM` and `60%` axis entries, for example, the cell changes
+from raw `70` to `68`, or `35°` to `34°`. At
+`0x802F51A4–0x802F521A`, code can look up this table, select or blend
+it with `0x1B4C8A`, and store the result; the dynamic selection is not
+resolved.
+
+Header `0x1B3E76` / cells `0x1B3EB4` is labeled
+`KF_ZW_BEST_BS_PF1` (“Timing component protection 1”), also at `0.5°`.
+All 200 Base cells are raw `120`; 140 CS cells change and the CS range is
+`8–120`. Its load-labeled axis also changes, so same-index comparisons
+do not generally compare the same operating point. At
+`0x802F5EA4–0x802F5ECE`, the table is looked up and stored when the
+enclosing condition holds. The familiar gate at `0x801B2F7C` is checked
+**after** that lookup, at `0x802F5ED0–0x802F5EE4`: a nonzero gate adds a
+separate signed-byte offset, while zero skips that addition. Thus the
+stored zero gate does not, by itself, bypass this changed protection map.
+Its exact role and the effective final timing are not established.
+
+### Coolant-target curves
+
+The XDF labels the four-point curve at header `0x18AFAE`,
+axis `0x18AFB0`, and cells `0x18AFB8` as `KL_KFT_HI` /
+“Coolant target (high)”. Its axis is labeled `Tamb`, suggesting ambient
+temperature, with scale `raw/10`; its cells use `raw/100`. The first
+definition does **not** explicitly specify degrees Celsius for either axis
+or cells. Assuming both are Celsius gives:
+
+| Image | XDF-scaled axis | XDF-scaled target cells |
+|---|---|---|
+| Base | `0, 6, 12, 20` | `100, 100, 95, 95` |
+| CS | `0, 12, 22, 32` | `100, 95, 90, 85` |
+
+Both axes and cells change, so comparisons must use the same input rather
+than the same array index. The lookup helper `0x802884B4` interpolates
+between breakpoints and holds the endpoint outside the range. On the
+temperature interpretation above:
+
+| Same assumed input | Base lookup | CS lookup |
+|---:|---:|---:|
+| `0°` | `100°` | `100°` |
+| `12°` | `95°` | `95°` |
+| `20°` | `95°` | `91°` |
+| `32°` | `95°` (held endpoint) | `85°` |
+
+These are lookup values, not measured coolant temperatures.
+
+At `0x80264FF0–0x80265044`, code reads this curve and the neighboring
+`KL_KFT_HK` / “Coolant target (high + KFT)” curve at `0x18AFC0`, using
+the signed halfword at `0xD000ACA2` as input. The neighboring curve's
+axis and cells are unchanged: XDF-scaled axis `0, 6, 12, 20` and cells
+`95, 95, 85, 80`. At `0x80265078–0x802650D4`, a runtime selector
+chooses among these results and other values. The actual input's physical
+identity, mode selection, final target and ECU behavior remain unverified.
+This analysis does not establish a change to fan or water-pump settings.
+
+```mermaid
+flowchart LR
+    Input["Signed runtime input<br/>0xD000ACA2"] --> High["High curve<br/>0x18AFAE: changed"]
+    Input --> HK["High + KFT curve<br/>0x18AFC0: unchanged"]
+    High --> Select["Runtime selector<br/>and other candidates"]
+    HK --> Select
+    Other["Other candidate values"] --> Select
+    Select --> Result["Selected value<br/>not a measured temperature"]
+```
+
+### Additional XDF-only candidates
+
+These changed entries were compared by XDF cell spans but have not yet been
+independently traced through their full operating paths. Counts are changed
+cells, not changed bytes; changed axes make same-index comparisons unreliable.
+The `0x1BA01E` reference-image difference noted above further limits
+confidence in that particular definition.
+
+| XDF label | Cell offset | Changed cells | Axis status |
+|---|---|---:|---|
+| Driver torque request 2 (AT) | `0x1BA01E` | 96 / 256 | Unchanged |
+| Driver torque request monitoring 2 (AT) | `0x1BA61E` | 240 / 256 | Unchanged |
+| WGDC proportional factor | `0x1AF202` | 51 / 72 | Both changed |
+| WGDC derivative factor | `0x1AF2CC` | 51 / 196 | Unchanged |
+| Burble ignition timing, normal | `0x1B7D14` | 24 / 24 | Both changed |
+| Burble ignition timing, sport | `0x1B7D42` | 18 / 24 | Both changed |
+| Minimum burble ignition angle, cold | `0x1B7DDE` | 64 / 64 | RPM-labeled axis changed |
+| Valvetronic at start | `0x1A1AA2` | 8 / 64 | Unchanged |
+
+Two additional curves labeled “Max load (main)” and “Max load (spool)”
+at `0x196FF4` and `0x196DE0` each change all 12 raw cells from `19600`
+to `25000`, with unchanged axes. The XDF scale is `raw/100`, but it
+does not specify a cell unit. Labels such as “burble” do not prove an
+audible effect, and “AT” does not establish which transmission path runs.
+
+### A definition inconsistency
+
+For the paired 6-by-6 tables `0x1A7E16` and `0x1A7F6E`, the XDF titles
+say “Boost Limit multiplier (RPM)”, but its first-axis unit is `g/s` with
+`raw/3.6`, and its second is `°C` with `raw*0.1`. The first-axis input
+is the same `0xC0000260` used as the RPM-labeled input for the
+`KF_DZWT_PF1` table and the timing maps above. This discrepancy prevents
+confident assignment of that axis's physical unit. The XDF gives the
+6-by-6 cell factor as approximately `raw/16384`; the later `/2^15`
+multiply is a separate operation involving another lookup, not proof of
+the axis or an unambiguous end-to-end physical scaling.
+
+## Traced lookup paths and runtime qualifications
+
+The following describes the unchanged instructions in these files, not a
+measurement from the running ECU. `a0` is a runtime base register whose
+initialization and absolute address have not been resolved. The XDF suggests
+names for some values at `0xC0000260`, `0xC00002D6`, `0xD000BBBC`, and
+other runtime addresses, but their producers and physical units have not
+been independently established.
+
+### Gate and fallbacks for four populated tables
+
+At the four call paths below, code reads a gate byte at `0x801B2F7C` (file
+`0x1B2F7C`). It is `00` in **both** images. If a data read returns that
+stored value, each inspected path skips its alternate table and uses the
+listed fallback instead:
+
+| Alternate header, file offset | Gate check, virtual address | Fallback header, file offset | Comparison |
+|---|---|---|---|
+| `0x1B399C` | `0x80282A6C–0x80282A7E` | `0x1B5AD0` | Fallback unchanged; CS alternate differs from CS fallback in 77 table bytes |
+| `0x1B37B0` | `0x80282AF8–0x80282B02` | `0x1B57D0` | Fallback unchanged; CS alternate equals CS fallback |
+| `0x1B39FE` | `0x802F5648–0x802F565A` | `0x1B5B32` | Fallback changes in 114 signed-byte cells; CS alternate differs from CS fallback in 25 table bytes |
+| `0x1B3812` | `0x802F5784–0x802F5796` | `0x1B5832` | Fallback unchanged; CS alternate equals CS fallback |
+
+The equality and byte counts cover each complete table, including dimensions
+and axes: 98 bytes for each 6-by-6 table and 394 for each 20-by-16 table.
+The changed `0x1B5B32` fallback has unchanged axes; for example, its cell at
+file `0x1B5C1E` changes from `-4` to `-8`. Thus the stored gate does **not**
+make all changes in these paths inactive: if the enclosing path runs and
+the inputs reach affected cells, the fallback lookup can differ. Nor does
+this establish that the alternates have no other consumers.
+
+With a nonzero gate, the byte at `[a0+0x8D5]` also controls selection:
+zero uses the fallback, bit 7 set uses the alternate directly, and otherwise
+the two lookup results are blended. For fallback result `F`, alternate `A`,
+and `flags = [a0+0x8D5]`, the inspected arithmetic is equivalent to
+`F + trunc_toward_zero((A - F) * ((flags & 0x7F) << 1) / 256)`.
+The signed correction before the arithmetic shift matters for negative
+products. See `0x80282AA2–0x80282AD4` and
+`0x802F567E–0x802F56BA`.
+
+The diagram applies only to the **four inspected paths** above. It does not
+describe every use of the gate or establish that a path is executed.
+
+```mermaid
+flowchart TD
+    Start["Inspected lookup path reached"] --> Gate{"Gate 0x801B2F7C is zero?"}
+    Gate -- Yes --> Fallback["Look up fallback"]
+    Gate -- No --> Flags{"Flags at a0 + 0x8D5"}
+    Flags -- Zero --> Fallback
+    Flags -- Bit 7 set --> Alternate["Look up alternate"]
+    Flags -- Otherwise --> Blend["Look up both and blend"]
+    Fallback --> Selected["Selected lookup result"]
+    Alternate --> Selected
+    Blend --> Selected
+```
+
+The gate conclusion assumes the program actually reads the stored flash
+byte. The TC1797 datasheet, section 2.3.7
+([Infineon PDF](https://www.infineon.com/assets/row/public/documents/10/49/infineon-tc1797-datasheet-en.pdf);
+[readable page](https://www.qdatasheet.com/pdf-html/887630/Infineon/34page/SAK-TC1797-512F180EF.html))
+describes data-access overlays that can redirect program-memory calibration
+reads at runtime. It does not show whether an overlay is configured on this
+ECU or covers this address. The enclosing routines also have their own
+conditions; static bytes alone do not prove which paths execute.
+
+### Signed 6-by-6 and 20-by-16 paths
+
+- The two signed 6-by-6 lookups take signed halfwords from `0xC00002D6`
+  and `0xD000BBBC`. Their selected results are stored at `[a0-0xEC0]`
+  for `0x1B399C`/`0x1B5AD0`, and `[a0-0xEBE]` for
+  `0x1B37B0`/`0x1B57D0` (`0x80282A84–0x80282AF6` and
+  `0x80282B08–0x80282B7A`).
+- The 20-by-16 lookups use signed halfwords from `0xC0000260` and
+  `[a0-0xEDE + 2*d10]`. Their selected signed-byte results are stored at
+  `[a0+0x942 + d10]` and `[a0+0x945 + d10]`, respectively. Subsequent
+  code multiplies each result by a signed halfword from
+  `[a0-0xEC0 + 2*d10]` or `[a0-0xEBE + 2*d10]`, divides by `2^14`
+  with truncation toward zero, and saturates to signed 8 bits
+  (`0x802F56E2–0x802F5746`, `0x802F581E–0x802F5882`). Another lookup
+  result is then added and saturated to signed 8 bits, stored at
+  `[a0+0x91A + d10]` or `[a0+0x91B + d10]`.
+- At index `d10 = 0`, these halfword addresses match the two 6-by-6 output
+  addresses above. This is an address-level connection, not proof of
+  scheduling, freshness, or corresponding producers at other indices.
+  The `/2^14` operation is a fixed-point arithmetic fact, not an identified
+  physical conversion.
+
+### Uniform 12-by-10 tables: filtered clamp-like path
+
+At `0x802FD244–0x802FD264`, bit 0 of a dynamic byte, extracted into `d10`
+at `0x802FD0C2–0x802FD0C4`, enables the lookup. Bit 1 of that byte,
+extracted into `d6`, selects `0x1A7BEE` when set and `0x1A7D02` when
+clear. The first lookup argument is `d11`; the second is an unsigned byte
+from `[a0-0x1B0]`. Both selected tables have uniform cells, so their changed
+raw result is 5,500 versus 6,500 regardless of axis position, assuming the
+lookup runs normally.
+
+Earlier in the surrounding routine, `0x802FC462–0x802FC470` loads `d11`
+from `[a0-0x1046]` if the byte at file `0x1A872B` is 1, or from
+`[a0-0x1234]` otherwise. That byte is zero in both images. Linear
+disassembly shows no intervening explicit `d11` assignment before the lookup,
+but a complete control-flow and interprocedural proof was not performed, so
+this is **candidate input provenance**, not a confirmed signal identity.
+The producer of the dynamic enable/selection byte is also unresolved.
+
+The selected result is passed to the stateful helper `0x80289E60` with a
+coefficient and 32-bit state at `[a0-0x3320]`. The helper subtracts the
+signed high-word-scale state from the target, applies a saturating
+multiply-add, stores the updated state, and returns it divided by `2^16`
+with signed truncation toward zero. At `0x802FD2AE–0x802FD2B4` a condition
+can initialize that state before the call. The caller adds the signed
+halfword `[a0-0x10EE]` and saturates to signed 16 bits, storing the result
+at `[a0-0x17DC]`. When enabled, it then takes the signed minimum with
+`[a0-0x17D6]` and stores it at `[a0-0x17DE]`
+(`0x802FD2B8–0x802FD302`); when disabled, it uses `[a0-0x17D6]` instead.
+This is evidence of a filtered, limit/clamp-like path, not proof of an RPM
+limit or any other named physical function.
+
+```mermaid
+flowchart LR
+    Inputs["Lookup inputs<br/>d11 and a0 - 0x1B0"] --> Enable{"d10 enabled?"}
+    Enable -- Yes --> Lookup["Select 12 x 10 table<br/>using d6"]
+    Lookup --> Filter["Stateful filter<br/>0x80289E60"]
+    Filter --> Offset["Add offset and<br/>saturate to signed 16-bit"]
+    Offset --> Minimum["Signed minimum"]
+    Other["Other value<br/>a0 - 0x17D6"] --> Minimum
+    Minimum --> Output["Store at a0 - 0x17DE"]
+    Enable -- "No: use a0 - 0x17D6" --> Output
+```
+
+### Paired unsigned 6-by-6 tables
+
+The `0x1A7E16` table has a second changed peer at `0x1A7F6E`. Its axes
+match the first table, including the last first-axis breakpoint change
+from `7600` to `8000`. Its Base cells are also all `65535`; CS cells
+are six consecutive groups of six values:
+`53747, 46039, 43830, 42402, 41690, 40473`.
+
+At `0x802FC5FE–0x802FC632`, the two lookups are called in sequence
+with the signed halfword at `0xC0000260` and the low 16 bits of the
+halfword at `0xD000B906`, zero-extended. At `0x802FC636–0x802FC65C`,
+bit 7 of `[a0+0x8D5]` selects the second result directly; otherwise,
+the code blends first toward second using the low-seven-bit formula above.
+At `0x802FC6B0–0x802FC6C8`, it multiplies the blended unsigned value by
+another unsigned lookup result, shifts the product right logically by 15,
+applies unsigned-16 saturation, and stores `[a0-0x17BE]`. This is a
+Q15-like arithmetic factor, not a verified physical scale; `0xFFFF` is
+not proven to be a sentinel.
+
+## Appendix: raw lookup-table layouts
+
+The two-dimensional lookup routines read two one-byte dimension fields,
+followed by axes and cells. Inspected paths use `ld.h` for signed 16-bit
+cells, `ld.hu` for unsigned 16-bit cells, and `ld.b` for signed 8-bit
+cells. Multibyte values are little-endian. Storage-order groups shown below
+are not assigned physical axis names.
+
+### Two 12-by-10 tables: all cells 5,500 to 6,500
+
+| Header/file offset | Cell range | Base cells | CS cells |
+|---|---|---|---|
+| `0x1A7BEE` | `0x1A7C12–0x1A7D01` | 120 x 5,500 | 120 x 6,500 |
+| `0x1A7D02` | `0x1A7D26–0x1A7E15` | 120 x 5,500 | 120 x 6,500 |
+
+Both tables have identical, unchanged axes:
+
+- First axis, 12 signed 16-bit values: `1000, 2500, 3000, 4000, 4500, 5000,
+  5250, 5400, 6000, 6500, 7000, 7500`.
+- Second axis, 10 unsigned bytes: `0, 1, 2, 3, 4, 5, 6, 7, 8, 9`.
+
+The raw cell increase is 1,000 (about 18.18%). The XDF labels the axes RPM
+and gear, and labels the cells modeled torque limits with a `0.1 Nm` scale;
+see the [XDF-guided analysis](#modeled-torque-and-dct-labeled-ceilings).
+These are not independently verified signal names or units.
+
+At virtual addresses `0x802FD248–0x802FD264`, unchanged program code selects
+`0x801A7BEE` or `0x801A7D02` according to `d6`, then calls lookup routine
+`0x802870F2`. The lookup is conditional on the surrounding control flow. The
+routine reads the dimensions and axes and branches to interpolation code at
+`0x80287B30`, which loads signed 16-bit cells. This establishes that these
+are code-referenced lookup tables, not merely repeating byte patterns.
+
+### A 6-by-6 unsigned table: formerly all `0xFFFF`
+
+Header: `0x1A7E16`; cells: `0x1A7E30–0x1A7E77`.
+
+| Item | Base | CS |
+|---|---|---|
+| First axis | `4000, 5500, 6000, 6500, 7000, 7600` | `4000, 5500, 6000, 6500, 7000, 8000` |
+| Second axis | `0, 100, 200, 300, 400, 600` | unchanged |
+| 36 cells | all `65535` (`0xFFFF`) | six consecutive groups of six values, below |
+
+CS cells in storage order, with each value repeated six times:
+`53747, 45386, 43256, 41658, 40542, 39109`.
+
+The code at `0x802FC5B4–0x802FC5BA` constructs `0x801A7E16` and passes it to
+`0x80286DF2` at `0x802FC620`; its cell interpolation path uses `ld.hu` at
+`0x80287C60`. Thus the values are unsigned in this lookup. Whether `0xFFFF`
+acts as a sentinel, a maximum, or something else is unknown.
+
+### Two 6-by-6 signed tables: zero cells replaced
+
+The headers are `0x1B37B0` and `0x1B399C`. Their signed 16-bit cell ranges
+are `0x1B37CA–0x1B3811` and `0x1B39B6–0x1B39FD`. In each table, all 36
+Base cells are zero; 35 of the 36 CS cells are nonzero.
+
+| Axis | Base, both tables | CS `0x1B37B0` | CS `0x1B399C` |
+|---|---|---|---|
+| First, signed 16-bit | `100, 300, 500, 700, 900, 1050` | `2000, 8000, 9000, 10000, 11000, 12000` | same as other CS table |
+| Second, signed 16-bit | `-200, 0, 100, 200, 300, 400` | `200, 400, 500, 600, 700, 900` | `200, 300, 350, 400, 500, 700` |
+
+CS cells at `0x1B37CA`, six consecutive groups of six:
+
+```text
+ -4946  -2967  -1125   1319   4269   8622
+     0   5632   8594  12214  16148  24232
+   548   6112   9186  12858  16850  25147
+  1052   6678   9817  13533  17524  25990
+  1577   7350  10377  14445  18468  26940
+  2205   8111  11443  15677  19574  28133
+```
+
+CS cells at `0x1B39B6`, six consecutive groups of six:
+
+```text
+ -3470  -2639  -1063    782   3381   6924
+     0    876   2710   5082  10953  21361
+   384   1684   3597   5986  11771  22082
+   888   2414   4521   6913  12698  23178
+  1413   3250   5542   7898  13709  24068
+  2041   3847   6222   8612  14715  24862
+```
+
+Code at `0x80282B08–0x80282B1A` passes `0x801B37B0` to
+`0x802873F2`; code at `0x80282A84–0x80282A96` similarly passes
+`0x801B399C`. The helper calls `0x80288DE6` for both axes, which uses
+signed halfword loads, and then the signed-cell interpolation code at
+`0x80287B30`. Both call paths are conditional; populated tables alone do not
+prove that a particular operating condition uses them.
+
+### Two 20-by-16 signed-byte tables: zero-filled to populated
+
+| Header | Cell range | Base | CS |
+|---|---|---|---|
+| `0x1B3812` | `0x1B385C–0x1B399B` | 320 zero cells | 277 nonzero; range `-30` to `0` |
+| `0x1B39FE` | `0x1B3A48–0x1B3B87` | 320 zero cells | 285 nonzero; range `-30` to `0` |
+
+Both Base tables have zero-filled axes; both CS tables have the same axes:
+
+- First axis, 20 signed 16-bit values: `650, 750, 1000, 1250, 1500, 1750,
+  2000, 2250, 2500, 2750, 3000, 3250, 3500, 4000, 4500, 5000, 5500, 6000,
+  7000, 7500`.
+- Second axis, 16 signed 16-bit values: `2000, 4000, 6000, 7500, 9000,
+  10000, 11000, 12000, 13000, 14000, 15000, 16000, 17000, 18000, 19000,
+  20000`.
+
+For both CS tables, the first 16 stored signed bytes are:
+`0, -26, -30, -18, -18, -18, -18, -18, -18, -18, -18, -18, -18, -18, -18, -18`.
+The code at `0x802F579C–0x802F57B2` and `0x802F5660–0x802F5676`
+passes the respective structures to `0x80287692`, whose interpolation path
+uses signed byte loads at `0x80287CEE`. The negative raw values are not proof
+of a negative physical quantity: conversion and units are unknown.
+
+### A 12-by-12 table: XDF-labeled integral factor
+
+At `0x1AF8A4`, both images contain dimension bytes `12, 12`, followed by
+two plausible 16-bit axes and 144 16-bit cells at
+`0x1AF8D6–0x1AF9F5`. The first axis is unchanged:
+`800, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6500`.
+Interpreting the second axis as signed, its last two values change from
+`1600, 2400` to `2400, 4800`; the other ten values are unchanged. Of the 144
+candidate cells, 93 change. The first 36 remain zero in both images.
+
+The XDF calls this `KF_FATLR_I`, a wastegate control integral factor, and
+uses unsigned 16-bit cells scaled by `1/65536`. At
+`0x802ECE82–0x802ECE96`, code passes the header to `0x80286D32`, whose
+interpolation path uses unsigned halfword cell loads. See the
+[XDF interpretation and downstream state update](#wastegate-integral-factor-candidate-and-its-state).
+
+## Reproduction
+
+Run the byte diff and inspect the first referenced tables:
+
+```sh
+radiff2 -n Base.bin CS.bin
+radiff2 -q Base.bin CS.bin > Base_vs_CS.new.txt
+r2 -q -c 's 0x1a7bee; px 312' Base.bin
+r2 -q -c 's 0x1a7bee; px 312' CS.bin
+r2 -q -a tricore.cs -b 32 -m 0x80000000 \
+  -c 's 0x802fd248; pd 12; s 0x802870f2; pd 35' Base.bin
+r2 -q -a tricore.cs -b 32 -m 0x80000000 \
+  -c 'pd 48 @ 0x80282a6c; pd 65 @ 0x802fd244' Base.bin
+r2 -q -a tricore.cs -b 32 -m 0x80000000 \
+  -c 'pd 24 @ 0x802ece68; pd 24 @ 0x802f5ea2' Base.bin
+python3 - <<'PY'
+import struct
+base = open("Base.bin", "rb").read()
+cs = open("CS.bin", "rb").read()
+axis_base = struct.unpack_from("<16H", base, 0x1afaae)
+axis_cs = struct.unpack_from("<16H", cs, 0x1afaae)
+assert axis_base[1:] == axis_cs[:-1]
+cells_base = struct.unpack_from("<320H", base, 0x1aface)
+cells_cs = struct.unpack_from("<320H", cs, 0x1aface)
+aligned = [(cells_base[16 * row + col + 1], cells_cs[16 * row + col])
+           for row in range(20) for col in range(15)]
+print("Unchanged cells at common flow knots:",
+      sum(a == b for a, b in aligned), "/", len(aligned))
+PY
+```
+
+## Open questions
+
+| Question | Evidence still needed |
+|---|---|
+| Which lookups actually run? | Trace input producers, gate values, scheduling and overlay state on the ECU |
+| What do the runtime signals mean? | Establish the `a0` base and trace outputs to final consumers |
+| Are names and scales correct? | Obtain an exact-match A2L/DAMOS or independently validated definition |
+| Is the physical memory map correct? | Check matching BMW packaging metadata or ECU observations |
+| What changes in vehicle behavior? | Controlled measurements; static tables alone cannot establish this |
+
+Neither filenames nor table shapes establish a 2014/2022 software comparison,
+an emissions function, a power difference, or a safe calibration to flash.
