@@ -8,6 +8,7 @@
 - [Cross-check against a public XDF](#cross-check-against-a-public-xdf)
 - [Memory map](#memory-map)
 - [XDF-guided differences](#xdf-guided-differences)
+- [Normal, Sport and Sport+](#normal-sport-and-sport)
 - [Traced lookup paths and runtime qualifications](#traced-lookup-paths-and-runtime-qualifications)
 - [Appendix: raw lookup-table layouts](#appendix-raw-lookup-table-layouts)
 - [Reproduction](#reproduction) and [open questions](#open-questions)
@@ -30,7 +31,7 @@ The table below uses names and scales from the third-party XDF. They are
 | Load-curve selector | Stored selector changes `1 → 0`; neither value selects the two changed uniform curves in the inspected path | [Selector](#load-curves-and-their-selector) |
 | Turbo control | Integral, proportional and derivative candidates change; their lookups have conditional paths | [Integral](#wastegate-integral-factor-candidate-and-its-state), [P/D](#proportional-and-derivative-candidates) |
 | Compressor characteristic | Axis shifts; 280 of 300 cells at shared breakpoints remain equal | [Compressor](#compressor-characteristic-table-changed-axis-matters) |
-| Ignition | Main timing and component-protection tables change | [Ignition](#ignition-related-tables-and-the-gate) |
+| Ignition | Main, protection, optimum, minimum-angle and efficiency-related candidates change | [Ignition](#ignition-related-tables-and-the-gate) |
 | Coolant target | At an XDF-scaled input of `32`, the high curve gives `95 → 85` | [Cooling](#coolant-target-curves) |
 
 Some alternate tables are bypassed when the stored zero gate is read, but
@@ -53,9 +54,23 @@ each line gives the Base offset and bytes, then the CS bytes and offset.
 | Evidence | What it establishes | What it does not establish |
 |---|---|---|
 | Binary comparison | Which bytes and raw table cells differ | Runtime use or physical effect |
-| TriCore disassembly | The inspected lookup, selection and arithmetic paths | ECU scheduling, live inputs or overlays |
+| Radare2 and Ghidra TriCore analysis | The inspected lookup, selection and arithmetic paths | ECU scheduling, live inputs or overlays |
 | Third-party XDF | Candidate names, units and conversions | Authoritative definitions for this ECU |
 | ECU or packaging metadata | Not independently obtained for this investigation | The complete live memory map or active calibration |
+
+Ghidra 12.2 was also used through its MCP with the
+`tricore:LE:32:default` language. The reusable local project is
+[`S55_Ghidra.gpr`](S55_Ghidra.gpr), with its required sibling
+`S55_Ghidra.rep` directory. Base reopens at the working base below with
+5,542 discovered functions. CS is being rebased and analyzed at that
+base in the open MCP session, but that analysis holds a transaction lock
+and has not yet been saved; its saved import may reopen at address zero.
+After analysis finishes, save CS in Ghidra and verify its image base is
+`0x80000000`. Raw-image analysis is incomplete, and the project is a
+reusable starting point, not a fully recovered source-level decompilation.
+Selected decompilation findings were checked against instructions.
+Ghidra's output is not treated as authoritative for TriCore saturating
+arithmetic or signed division.
 
 ## Image comparison
 
@@ -107,11 +122,13 @@ The original is 4 MiB and contains `10SW018905` and `6MC9ED0B`, as does
 Base. It is **not** identical to Base: 44,321 bytes differ in
 `0x000000–0x01FFFF`, and 6,333 differ in `0x180000–0x1FFFFF`. All bytes
 from `0x020000–0x3FFFFF` outside that calibration interval match Base.
-The checked primary structures in the detailed sections below, including
-their axes and cells, match between the public original and Base. This does
-not hold for every XDF entry: for example, five bytes of the XDF-only driver
-request table at `0x1BA01E` differ between the reference and Base. These
-facts support using the definitions as leads, but do not validate them.
+The primary structures checked in the earlier comparison, including their
+axes and cells, match between the public original and Base. The additional
+ignition and mode candidates below have not all been checked against that
+reference. This match does not hold for every XDF entry: for example, five
+bytes of the XDF-only driver request table at `0x1BA01E` differ between the
+reference and Base. These facts support using the definitions as leads, but
+do not validate them.
 
 A mechanical cross-check of contiguous 8-, 16-, and 32-bit XDF table `z`
 data spans with zero declared strides finds 4,959 of the 8,393 changed
@@ -231,6 +248,13 @@ the two changed curves in this particular path**. The signed constant at
 select that constant in this path. This does not exclude other consumers
 or runtime overlays.
 
+Ghidra identifies this code inside the routine at `0x802AE686`.
+Its enclosing check at `0x802AE6D6–0x802AE6EC` bypasses the selector
+when the byte at `0x80197060` is nonzero, instead using the signed
+constant at `0x80183E76`. The stored byte is zero in both images;
+the constant is `100` in both. Ghidra also identifies a call to this
+routine at `0x8029EB64`, but this does not establish when it runs.
+
 At `0x802AEA7C–0x802AEA94`, the selected value is used as the upper
 operand of a signed minimum. A candidate producer for the CS fallback
 is at `0x802FCAFA–0x802FCB1A`: it stores the minimum of `d10`, the
@@ -337,10 +361,34 @@ The XDF also calls header `0x1B541C` / cells `0x1B546E`
 `KF_ZW_PF1` (“Timing (main)”), with signed-byte cells at `0.5°`.
 Its axes are unchanged and 108 of 400 cells differ. At the XDF's
 `3500 RPM` and `60%` axis entries, for example, the cell changes
-from raw `70` to `68`, or `35°` to `34°`. At
-`0x802F51A4–0x802F521A`, code can look up this table, select or blend
-it with `0x1B4C8A`, and store the result; the dynamic selection is not
-resolved.
+from raw `70` to `68`, or `35°` to `34°`. The selector chain below
+shows how this changed map can contribute to an intermediate result;
+dynamic selector values are not resolved.
+
+The path at `0x802F5130–0x802F52FA` runs when either of two lookups
+using header `0x1B63FC` returns `1`. It uses signed halfwords from
+`0xC0000260` and `[a0-0xEE8 + 2*d10]` as map inputs. Let `P` be the
+unsigned runtime byte `[a0+0x5F1]`, `S` be `[a0+0x8A8]`, and `T`
+be `[a0+0x89E]`:
+
+- If `P != 0`, look up header `0x1B55FE` and store it at
+  `[a0-0xEBC+d10]`. If `P != 255`, also look up the main path:
+  `S=0` selects `0x1B541C`, `S=255` selects `0x1B4C8A`, and
+  intermediate `S` blends from the main lookup toward the latter using
+  `main + trunc_toward_zero((other-main)*S/256)`.
+- Still for `P != 255`, `T=0` retains that result, `T=255` selects
+  header `0x1B523A`, and intermediate `T` blends toward it with the
+  same signed-truncation rule. The result is stored at
+  `[a0-0xECC+d10]`.
+- `P=0` uses `[a0-0xECC+d10]`, `P=255` uses `[a0-0xEBC+d10]`,
+  and intermediate `P` blends between them. The code adds signed byte
+  `[a0+0x910]`, saturates to signed byte, and stores the result at
+  `[a0-0xECA+d10]`.
+
+The three alternate tables named above are unchanged between these images.
+The branch endpoints select the alternate directly; `255` is not merely
+an ordinary `255/256` blend. These observations do not establish the
+runtime selectors, the provenance of the inputs or the final spark angle.
 
 Header `0x1B3E76` / cells `0x1B3EB4` is labeled
 `KF_ZW_BEST_BS_PF1` (“Timing component protection 1”), also at `0.5°`.
@@ -352,7 +400,101 @@ enclosing condition holds. The familiar gate at `0x801B2F7C` is checked
 **after** that lookup, at `0x802F5ED0–0x802F5EE4`: a nonzero gate adds a
 separate signed-byte offset, while zero skips that addition. Thus the
 stored zero gate does not, by itself, bypass this changed protection map.
-Its exact role and the effective final timing are not established.
+At the shared XDF-labeled `500 RPM`, `170%` knot, Base raw `120`
+becomes CS raw `16` (`60° → 8°` under the XDF definition). Only 3 of
+the 10 load knots are shared, giving 60 common-knot cells, of which
+20 change. The analogous table `0x1B3D70` is unchanged and is looked up
+under its own condition at `0x802F5EF4–0x802F5F34`; it too is looked up
+before the gate-dependent offset. Their exact roles and effective final
+timing are not established.
+
+### Optimum and correction-factor candidates
+
+The XDF labels `0x1B7606` / cells `0x1B7650` `KF_ZWOPT_PF1`,
+“Timing (optimum)”. Its 20-by-16 signed-byte cells use `0.5°` per raw
+unit, its axes are unchanged, and 21 cells change. At the shared
+`3500 RPM`, `170%` knot, raw `29 → 26` (`14.5° → 13°`). At
+`0x802F6ABE–0x802F6B22`, selector `[a0+0x8A8]` chooses or blends this
+table with unchanged header `0x1B7790` using the same zero/255 endpoint
+and intermediate `/256` rule as the main-map selector. The inputs are
+signed halfwords `0xC0000260` and `[a0-0xEE4 + 2*d9]`. This section
+is skipped when the byte at `0xD000C214` is `255`.
+
+If either of the subsequent selector lookups equals `1`, code also
+selects or blends that result with unchanged `0x1B747C` using
+`[a0+0x89E]`, looks up changed header `0x1B77F2`, and selects or blends
+between those results using `[a0+0x5F1]`
+(`0x802F6B22–0x802F6C2C`). The XDF calls `0x1B77F2` /
+`0x1B7814` `KF_ZWOPT_VKOAD_PF1`, “Timing 1 carbon deposit”:
+one of 64 cells changes, at the common `2500 RPM`, `190%` knot,
+raw `25 → 26` (`12.5° → 13°`). At `0x802F6C2C–0x802F6C50`
+the separate offset is added only if the gate is exactly `1`; the
+stored gate is `0` in both files.
+
+Two additional XDF-labeled factors have changed RPM axes:
+
+| XDF label | Header / cells | Same-index changed cells | Example at common XDF-labeled knot |
+|---|---|---:|---|
+| `KF_FZWO_TANKOR` | `0x1B7854` / `0x1B786E` | 11 / 36 | `1000 RPM`, `150%`: raw `16384 → 4096`, approximately `1 → 0.25` |
+| `KF_FZWO_LAMKOR` | `0x1B78B6` / `0x1B78C8` | 6 / 16 | `3000 RPM`, `15%`: raw `16384 → 0`, approximately `1 → 0` |
+
+Both use signed 16-bit cells with XDF scale approximately `1/16384`.
+At `0x802F69E8–0x802F6A7C`, code looks up each using
+`0xC0000260` and `[a0-0xEE4 + 2*d9]`, multiplies each by a different
+curve result, divides by `2^14` with signed truncation, and saturates
+to signed byte. If the `0xD000C214 != 255` branch proceeds, those two
+bytes are later added to another lookup and saturated at
+`0x802F6DB4–0x802F6E0A`. The `0x1B78B6` factor also has another
+lookup at `0x802CB162–0x802CB1A4`, using `0xC0000408` as its second
+input. These uses do not establish actual temperature, lambda, or spark
+effects.
+
+### Minimum ignition and efficiency candidates
+
+The XDF calls the signed-byte 8-by-8 maps `0x1B7D5A` / `0x1B7D7C`
+`KF_ZWMIN_WSOT` (warm) and `0x1B7DBC` / `0x1B7DDE`
+`KF_ZWMIN_KSOT` (cold), both scaled `0.5°`. Their load-labeled axes
+are unchanged, but both RPM axes change from
+`320, 640, 1216, 1600, 2400, 4000, 5600, 6528` to
+`1500, 2000, 2500, 3000, 3500, 4000, 5000, 7000`.
+Only `4000 RPM` is common. At the shared `4000 RPM`, `11.8%` knot,
+warm changes raw `-13 → 0` (`-6.5° → 0°`) and cold changes
+`3 → 0` (`1.5° → 0°`). Warm has 14/64 changed same-index cells but
+2/8 changed common-knot cells; cold has 64/64 and 8/8 respectively.
+
+When bit 3 of `[a0-0x11F]` is set, code looks up both maps using
+`0xC0000260` and `[a0-0xEE4 + 2*d10]` and stores
+`warm + trunc_toward_zero((cold-warm)*w/256)` at
+`[a0+0x983+d10]` (`0x802F8454–0x802F84B8`), with runtime unsigned
+byte `w = [a0+0x98B]`. Unlike the endpoint-special-cased selectors
+above, this arithmetic has no direct-cold special case at `w=255`.
+The normal/sport offset below is added to this minimum-map result and
+saturated, so these changes are related in the inspected code, not
+independent claims about final timing.
+
+The XDF's efficiency-by-timing-difference map `KF_DZW2ETA` at header
+`0x1B898C` / cells `0x1B89BA` has unchanged axes and 4/112 changed
+signed-halfword cells. One common raw-axis knot `(40, 4506)` changes
+`32423 → 32259`; the XDF scales the first axis by `0.1°`, the second
+approximately by `1/4096`, and cells by `0.003051851%`. At
+`0x802F85E8–0x802F8660`, the code blends a prior candidate with the
+minimum-plus-offset result, subtracts it from another signed halfword,
+saturates, and uses that difference and another runtime halfword to
+look up this efficiency map. This is a downstream relationship, not a
+verified ECU-wide final output.
+
+Two further changed ignition-efficiency/knock candidates:
+
+| XDF label | Header / cells | Change and observed use |
+|---|---|---|
+| `KF_DZW_KOEFF_S_PF1` | `0x1A30C8` / `0x1A30EE` | 5/80 unsigned-halfword cells; axes unchanged. At `0x802C8BB0–0x802C8C32`, a guarded lookup is blended with other table results using `[a0+0x89E]` and `[a0+0x5F1]`. |
+| `KL_FK_DZWKR` | `0x1B95E0` / `0x1B95E6` | Both unsigned-halfword cells change `66 → 6554`, axes unchanged; XDF scale is `1/65536`. At `0x8029C4D0–0x8029C4F0` it is looked up using `0xC0000260`; the result is subsequently passed as a coefficient to the stateful helper `0x80289E60`. |
+
+The XDF also labels `0x1BB11B` `KF_DZW2ETA_UM`, an ignition-efficiency
+monitoring table: 13/64 byte cells and one axis entry differ. It has not
+been traced to a verified caller. This inventory covers the named
+candidates investigated here, not every possible ignition calibration or
+every use of each map.
 
 ### Normal and sport ignition-offset candidates
 
@@ -364,7 +506,7 @@ changes `8 → -10` (`4° → -5°` with the XDF scale). At the shared
 sport-table knot labeled `1500 rpm` and `5 km/h`, it changes
 `7 → -4` (`3.5° → -2°`).
 
-When bit 3 of `[a0-0x11F]` is set, `0x802F846E–0x802F851A`
+When bit 3 of `[a0-0x11F]` is set, `0x802F84BA–0x802F852E`
 looks up one of these tables with the signed halfword at
 `0xC0000260` and the unsigned halfword at `[a0-0x29B6]`. Bit 2 of
 `[a0-0x167]` selects sport when set, normal when clear. The sport
@@ -373,6 +515,141 @@ result is additionally multiplied by the runtime byte at
 added to another signed byte and saturated. These paths support
 an offset-like role, not a verified final ignition angle or audible
 effect. Runtime flags, inputs and scheduling are unresolved.
+
+### Normal, Sport and Sport+
+
+The mode names in this section are XDF labels, not a verified mapping
+from the driver's button to every ECU selector. “Normal” and “Comfort”
+are not assumed to be interchangeable. In particular, the XDF has
+separate normal and sport ignition-offset maps, but no independently
+identified Sport+ ignition-offset map. The internal code `3` association
+below is a candidate for Sport+, not proof of its dashboard selection.
+
+#### Side-by-side: what the calibrations and traced paths affect
+
+The columns identify XDF labels and candidate associations, **not**
+measured driver-mode behavior. Where a button mapping is missing, a table
+title is not proof that the corresponding mode selects it. “Unchanged”
+means Base versus CS, not that the Normal, Sport and Sport+ values match.
+
+| Feature | Normal | Sport | Sport+ | Evidence and limits |
+|---|---|---|---|---|
+| Driver torque gradient | Button mapping unknown. | Sport-labeled gradient map `0x1A6A48`. | Sport+-labeled gradient map `0x1A6C90`; selected when internal code is `3`. | At `0x802CBD68`, all codes other than `3` select the Sport-labeled map on this path. Both maps and axes are unchanged Base/CS; code `3` is only a candidate Sport+ association. This is a gradient multiplier, not a measured acceleration change. |
+| Ignition-offset candidate | Normal-labeled map `0x1B7CFE`. | Sport-labeled map `0x1B7D2C`. | No separately identified Sport+ map. For internal code `3`, the traced lookup sets the flag that selects the Sport-labeled map. | Offset is applied only under the runtime enable and other conditions. Code `1` or `2` clears that flag on the traced producer path; button mappings, other writers and scheduling are not established. The Sport result is runtime-weighted. Both maps change Base/CS. |
+| Sound-labeled duration | Normal-labeled curve `0x1AB958`: at shared raw input `50`, `0 → 2 s`. | Sport-labeled curve `0x1AB946`: at shared raw input `50`, `4 → 3 s`. | No separately identified Sport+ duration curve; code `3` sets one input to the Sport-curve selector on the traced path. | Sport curve is selected by the ignition flag **or** `[a0+0x4B5] == 2`; otherwise Normal is selected. Axes also change, input units are uncertain, and multiple enable guards apply. This is not proof of audible exhaust behavior. |
+| Minimum-load candidate | No driver-Normal mapping established. | Sport-labeled curve: XDF `30%` at `5000 RPM`. | Sport+-labeled curve: XDF `40%` at `5000 RPM`. | Both curves and axes are unchanged Base/CS. Mask-controlled code can use both and take a maximum; one-table-per-button selection and physical effect remain unproven. |
+| Pedal / requested torque | Comfort-labeled pedal maps exist, but Comfort is not established as Normal. | Sport-labeled pedal maps and a Sport-labeled rear-wheel requested-torque candidate exist. | No separate Sport+ pedal map identified; internal code `3` influences the same map-selection/blending machinery. | Code traces the selector into flags and blends using both Sport- and Comfort-labeled map pairs, rather than proving a fixed map per button. The four maps are unchanged Base/CS. One cell of the requested-torque candidate changes from XDF `9% → 12.5%` at `0 km/h`, approximately `5%` input; resulting throttle response is unverified. |
+| Boost-bias candidate | No mapping established. | Sport-labeled curve changes from XDF approximately `1.10 → 1.60` at `1500 RPM`. | No separate Sport+ association established. | A different selector chooses this curve for values `1` and `3`; it is not shown to be the driver-mode selector. The value is dimensionless, not a proven boost-pressure command. |
+| Cooling / other vehicle settings | No driver-mode assignment established. | No driver-mode assignment established. | No driver-mode assignment established. | The changed high coolant-target curve has a traced selection path, but its selector is not linked to these buttons. Steering, dampers, transmission and other module behavior are outside what these binary traces establish. |
+
+#### Internal selector trace
+
+At `0x80232B10–0x80232B20`, `[a0+0x485]` initializes from file byte
+`0x1AE825`, which is `1` in both images. At
+`0x802E8C12–0x802E8CFE`, conditional state logic can cycle a candidate
+`1 → 2 → 3 → 1` and write the selector. Its final source depends on
+the stored override byte `0x1AE823`: it is `0` in both images, selecting
+a runtime-derived byte rather than the fixed value `0x1AE824 = 1`, if
+the stored flash bytes are read without overlay. The initiating signal
+and relationship to the driver's controls are not independently verified.
+
+At `0x802D18DE–0x802D1910`, the low nibble is used with the byte lookup
+at file header `0x1A9FA4`; helper `0x80288B04` performs a breakpoint
+lookup. The unchanged axis is `0..15`, and for selector codes `1`, `2`
+and `3` the stored results are `2`, `0` and `1`, respectively. The
+producer writes bit 2 of `[a0-0x167]` according to whether the result
+equals `1`: code `3` sets it, while `1` and `2` clear it on this path.
+Ghidra and radare decode the preceding branch as a test of bit 15 after
+an unsigned byte load; Ghidra eliminates that branch as unreachable.
+Other writers, call order, live state and overlays have not been ruled out.
+The offset consumer and the separate duration selector are detailed below.
+
+The same selector also reaches the XDF-labeled pedal-map calculations.
+At `0x802D19E2–0x802D1A06`, codes `1`, `2`, `3` become internal values
+`2`, `0`, `1`; `0x802D1B8E–0x802D1CBA` uses the value with the
+calibration at `0x1A9B98`, transition state and runtime inputs to prepare
+flags and weights before calling `0x802D128C`. Its gated lookups at
+`0x802D136C–0x802D147C` use the Sport-labeled pair with headers
+`0x1A9650` / `0x1A97A2` and Comfort-labeled pair
+`0x1A98F4` / `0x1A9A46`. The routine can select or blend within each
+pair and then combine the pairs using another weight; it can also combine
+another candidate. This establishes a code path from the internal
+selector to pedal-map calculations, not a one-to-one mapping from buttons
+to maps or a measured throttle response.
+
+| XDF-labeled feature | Base → CS comparison |
+|---|---|
+| Normal ignition offset, cells `0x1B7D14` | 24/24 signed-byte cells change; both axes change. Example at shared `1500 RPM`, `0 km/h`: `4° → -5°`. |
+| Sport ignition offset, cells `0x1B7D42` | 18/24 cells change; both axes change. Example at shared `1500 RPM`, `5 km/h`: `3.5° → -2°`. |
+| Normal duration curve, cells `0x1AB962` | Axis and 3/4 cells change. At the one shared raw axis knot `50`, raw duration `0 → 200`, or `0 → 2 s` by the XDF. |
+| Sport duration curve, cells `0x1AB950` | Axis and 3/4 cells change. At shared raw knot `50`, raw duration `400 → 300`, or `4 → 3 s` by the XDF. |
+| Normal / Sport MT speed thresholds, `0x1889E4` / `0x1889E2` | Both raw `100 → 800`, or `10 → 80 km/h` by the XDF; conditional use is described below. |
+| Sport / Sport+ minimum-load curves, `0x196F9A` / `0x196F80` | Axes and cells are unchanged between images. At their shared `5000 RPM` knot, Sport is raw `3000` and Sport+ `4000`, or `30%` and `40%` by the XDF. |
+| Sport / Sport+ driver-torque gradient multipliers, `0x1A6A64` / `0x1A6CAC` | Both tables and their axes are unchanged between images; this does not mean the two mode tables are identical to one another. |
+| Sport boost-bias curve, `0x1AED98` | Axis unchanged; 7/8 cells change. At `1500 RPM`, raw `36045 → 52429`, approximately `1.10 → 1.60` using the XDF's dimensionless scale. |
+| Sport boost-target offset, `0x1A232C` | The 36 cells and both axes are unchanged between images. |
+| Sport rear-wheel requested-torque candidate, `0x1AC702` | Axes unchanged; 1/120 cells changes at the XDF's `0 km/h`, approximately `5%` input knot: raw `2304 → 3200`, or `9% → 12.5%`. |
+| Sport and Comfort pedal maps, `0x1A9682`, `0x1A97D4`, `0x1A9926`, `0x1A9A78` | The four labeled take-off/ordinary tables and their axes are unchanged between images. |
+
+These are table values, not demonstrated on-road outcomes. The
+normal/sport duration curves have raw axes `50, 70, 500, 800` in Base
+and `50, 300, 600, 1000` in CS; same-index comparisons after the first
+knot compare different inputs. The XDF labels their axis `1/min` and
+scales it by `10`, but code uses the same unsigned runtime input
+`[a0-0x29B2]` for these curves and for comparison against the two
+speed-labeled thresholds. Its physical unit therefore needs independent
+verification. The XDF also gives both duration entries the same
+`KL_TD_SOUND_MX_SPORT` description despite their different titles.
+
+The XDF also uses the word “Normal” in four maximum-torque curve titles
+(`0x1A4A42`, `0x1A4A74`, `0x1ACA28`, `0x1ACA5A`). All four have
+changed axes and 12/12 changed same-index cells. At the shared
+`5000 RPM` knot, the first, second and fourth change `557 → 612 Nm`,
+while `0x1ACA28` changes `560 → 612 Nm`, under the XDF scale. Those
+titles may describe normal operation rather than a driver's Normal mode;
+their runtime mode association has not been established.
+
+At `0x802D632E–0x802D6346`, the duration selector is true if
+bit 2 of `[a0-0x167]` is set **or** `[a0+0x4B5] == 2`.
+At `0x802D6516–0x802D6534`, true selects the Sport-labeled duration
+header `0x1AB946`, false the Normal-labeled `0x1AB958`. The same
+selector chooses the Sport or Normal speed threshold at
+`0x802D63AE–0x802D63E2`, but that comparison is used only in one
+conditional branch. The ignition-offset selector tests only the bit,
+so duration and offset selection are not necessarily identical.
+
+The shared XDF `CW_SOUND` byte at `0x1AB9B6` changes
+`0x1E → 0x3F`; the conditional logic at `0x802D63EC–0x802D6456`
+tests several of its bits along with runtime state. A transmission-mode
+enable curve at `0x1AB998` changes from raw
+`0,0,1,0,1,1,0,0,0,0` to ten `1`s; its unchanged axis includes two
+entries with raw value `8`, so a duplicate knot must not be interpreted
+as two independently selected modes without tracing its lookup.
+
+There is a particularly important static constraint on one enable path:
+at `0x802D6464–0x802D6510`, before bit 2 of `[a0-0x11F]` can be set,
+the same signed runtime value must be at least the halfword at file
+`0x188A06` and at most that at `0x188A04`. The stored bounds are
+`8000` and `200` in Base, versus `1000` and `8000` in CS. Thus this
+particular condition cannot pass with the stored Base values, while CS
+has a nonempty interval. It also has several other guards, and flash
+overlays may change the values read; this is not proof of actual sound
+or of all enable paths.
+
+At `0x802CBD68–0x802CBD9A`, runtime byte `[a0+0x485] == 3`
+selects the Sport+-labeled gradient table, otherwise the Sport-labeled
+one; the caller's other conditions and driver-button mapping remain
+unresolved. At `0x802AE7E8–0x802AE88E`, mask-controlled paths can use
+both the Sport- and Sport+-labeled minimum-load curves and take a
+maximum. This does not establish a simple one-table-per-button mapping.
+The Sport boost-bias curve is one option in a separate runtime
+jump-table selection at `0x802EB290–0x802EB2E4`. Selector
+`[a0+0x5F0]` values `1` and `3` select it, while `2`, `4` and
+out-of-range values choose other curves. Its input is derived from a
+lookup at `0x1AEBE6` using `[a0-0x16F]` and `[a0+0x4B2]`, then
+modified by runtime flags and conditional overrides including forced
+values `1`, `2`, `3` or `4`. It is not established as the same selector
+as `[a0+0x485]` or as a physical driver mode.
 
 ### Coolant-target curves
 
@@ -406,19 +683,31 @@ At `0x80264FF0–0x80265044`, code reads this curve and the neighboring
 `KL_KFT_HK` / “Coolant target (high + KFT)” curve at `0x18AFC0`, using
 the signed halfword at `0xD000ACA2` as input. The neighboring curve's
 axis and cells are unchanged: XDF-scaled axis `0, 6, 12, 20` and cells
-`95, 95, 85, 80`. At `0x80265078–0x802650D4`, a runtime selector
-chooses among these results and other values. The actual input's physical
-identity, mode selection, final target and ECU behavior remain unverified.
-This analysis does not establish a change to fan or water-pump settings.
+`95, 95, 85, 80`.
+
+Ghidra's decompilation of the routine at `0x80264EA4`, checked against
+its instructions and jump table, shows two mapped selector codes. At
+`0x80264EB0–0x80264F2E`, it indexes bytes at `0x801B35CD` using the
+runtime bytes at `0xD000C690` and `0xD000C692`; the first index is
+raised to at least 1. In both selector dispatches, code `3` chooses
+the changed high curve, code `4` chooses the unchanged high + KFT
+curve, and other codes choose other candidates. When both codes are
+below 11 and differ, the two selected values are blended using a
+runtime byte at `0xD000C698`. The result is stored at `0xD000BAAC`
+and `0xD000BABC`. These selector codes are not established physical
+operating modes; the inputs, blend state, final target and ECU behavior
+remain unverified. This analysis does not establish a change to fan
+or water-pump settings.
 
 ```mermaid
 flowchart LR
     Input["Signed runtime input<br/>0xD000ACA2"] --> High["High curve<br/>0x18AFAE: changed"]
     Input --> HK["High + KFT curve<br/>0x18AFC0: unchanged"]
-    High --> Select["Runtime selector<br/>and other candidates"]
+    High --> Select["Two mapped selector codes<br/>and other candidates"]
     HK --> Select
     Other["Other candidate values"] --> Select
-    Select --> Result["Selected value<br/>not a measured temperature"]
+    Select --> Blend["Conditional blend<br/>0xD000C698"]
+    Blend --> Result["Stored result<br/>not a measured temperature"]
 ```
 
 ### Additional XDF-only candidates
@@ -433,7 +722,6 @@ confidence in that particular definition.
 |---|---|---:|---|
 | Driver torque request 2 (AT) | `0x1BA01E` | 96 / 256 | Unchanged |
 | Driver torque request monitoring 2 (AT) | `0x1BA61E` | 240 / 256 | Unchanged |
-| Minimum burble ignition angle, cold | `0x1B7DDE` | 64 / 64 | RPM-labeled axis changed |
 | Valvetronic at start | `0x1A1AA2` | 8 / 64 | Unchanged |
 
 Labels such as “burble” do not prove an audible effect, and “AT” does not
@@ -771,12 +1059,70 @@ print("Unchanged cells at common flow knots:",
 PY
 ```
 
+For the ignition and mode-specific comparisons, this independent check
+reads the dimensions, axes and row-major cells from each image and
+aligns shared knots before comparing values:
+
+```sh
+r2 -q -a tricore.cs -b 32 -m 0x80000000 \
+  -c 'pD 0x1ac @ 0x802f5150; pD 0xe4 @ 0x802f8454' Base.bin
+r2 -q -a tricore.cs -b 32 -m 0x80000000 \
+  -c 'pD 0x200 @ 0x802f69b0; pD 0x126 @ 0x802d640e' Base.bin
+python3 - <<'PY'
+import struct
+
+base = open("Base.bin", "rb").read()
+cs = open("CS.bin", "rb").read()
+
+def table(data, offset, cell_format):
+    rows, cols = data[offset:offset + 2]
+    row_axis = struct.unpack_from(f"<{rows}H", data, offset + 2)
+    col_axis = struct.unpack_from(f"<{cols}H", data, offset + 2 + 2 * rows)
+    cells = struct.unpack_from(
+        f"<{rows * cols}{cell_format}", data, offset + 2 + 2 * (rows + cols))
+    return row_axis, col_axis, cells
+
+def compare(offset, cell_format, expected_index, expected_common):
+    r1, c1, z1 = table(base, offset, cell_format)
+    r2, c2, z2 = table(cs, offset, cell_format)
+    index = sum(a != b for a, b in zip(z1, z2))
+    common = [(z1[i * len(c1) + j], z2[r2.index(r) * len(c2) + c2.index(c)])
+              for i, r in enumerate(r1) for j, c in enumerate(c1)
+              if r in r2 and c in c2]
+    changed = sum(a != b for a, b in common)
+    assert (index, changed, len(common)) == (expected_index, *expected_common)
+    print(hex(offset), "same-index:", index,
+          "common knots:", changed, "/", len(common))
+
+compare(0x1b541c, "b", 108, (108, 400))
+compare(0x1b5b32, "b", 114, (114, 320))
+compare(0x1b3e76, "b", 140, (20, 60))
+compare(0x1b7606, "b", 21, (21, 320))
+compare(0x1b77f2, "b", 1, (1, 64))
+compare(0x1b7854, "h", 11, (6, 18))
+compare(0x1b78b6, "h", 6, (4, 8))
+compare(0x1b7d5a, "b", 14, (2, 8))
+compare(0x1b7dbc, "b", 64, (8, 8))
+compare(0x1b898c, "h", 4, (4, 112))
+compare(0x1a30c8, "H", 5, (5, 80))
+
+u16 = lambda data, offset: struct.unpack_from("<H", data, offset)[0]
+assert [(u16(d, 0x188a06), u16(d, 0x188a04)) for d in (base, cs)] == [
+    (8000, 200), (1000, 8000)]
+assert [(u16(d, 0x1889e2), u16(d, 0x1889e4)) for d in (base, cs)] == [
+    (100, 100), (800, 800)]
+assert (base[0x1ab9b6], cs[0x1ab9b6]) == (0x1e, 0x3f)
+print("Mode thresholds and codeword verified")
+PY
+```
+
 ## Open questions
 
 | Question | Evidence still needed |
 |---|---|
 | Which lookups actually run? | Trace input producers, gate values, scheduling and overlay state on the ECU |
 | What do the runtime signals mean? | Verify the candidate `a0` base at the inspected calls and trace inputs and outputs |
+| How are Normal, Sport and Sport+ encoded? | Trace the producers of `[a0-0x167]`, `[a0+0x485]`, `[a0+0x4B5]`, selectors and overlay state |
 | Are names and scales correct? | Obtain an exact-match A2L/DAMOS or independently validated definition |
 | Is the physical memory map correct? | Check matching BMW packaging metadata or ECU observations |
 | What changes in vehicle behavior? | Controlled measurements; static tables alone cannot establish this |
