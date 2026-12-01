@@ -233,7 +233,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, default=Path("Base.bin"))
     parser.add_argument("--cs", type=Path, default=Path("CS.bin"))
-    parser.add_argument("--output-dir", type=Path, default=Path("."))
+    parser.add_argument("--output-dir", type=Path, default=Path("images"))
     args = parser.parse_args()
     images = {}
     for name, path in (("Base", args.base), ("CS", args.cs)):

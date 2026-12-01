@@ -34,11 +34,11 @@ rounding, map blending, other corrections and live operating conditions
 can change the result. The vertical axis is **map output**, not verified
 delivered torque.
 
-![Interpolated Normal, Sport and conditional Sport+ curves at 400–1500 RPM](S55_pedal_lines_low.svg)
+![Interpolated Normal, Sport and conditional Sport+ curves at 400–1500 RPM](../../images/S55_pedal_lines_low.svg)
 
-![Interpolated Normal, Sport and conditional Sport+ curves at 2000–3500 RPM](S55_pedal_lines_mid.svg)
+![Interpolated Normal, Sport and conditional Sport+ curves at 2000–3500 RPM](../../images/S55_pedal_lines_mid.svg)
 
-![Interpolated Normal, Sport and conditional Sport+ curves at 4000–6500 RPM](S55_pedal_lines_high.svg)
+![Interpolated Normal, Sport and conditional Sport+ curves at 4000–6500 RPM](../../images/S55_pedal_lines_high.svg)
 
 For example, at 3,000 RPM and common pedal inputs:
 
@@ -53,7 +53,7 @@ For example, at 3,000 RPM and common pedal inputs:
 Header `0x1A9A46`, cells `0x1A9A78`; the take-off map at header `0x1A98F4`
 is identical.
 
-![Comfort-labeled pedal map heatmap](S55_pedal_comfort.svg)
+![Comfort-labeled pedal map heatmap](../../images/S55_pedal_comfort.svg)
 
 | RPM \ pedal % | 0.000 | 5.005 | 10.010 | 19.995 | 30.005 | 39.990 | 50.000 | 60.010 | 69.995 | 80.005 | 89.990 | 100.000 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -76,7 +76,7 @@ Header `0x1A97A2`, cells `0x1A97D4`; the take-off map at header `0x1A9650`
 is identical. The last stored pedal breakpoint is approximately 95%, not
 100%.
 
-![Sport-labeled pedal map heatmap](S55_pedal_sport.svg)
+![Sport-labeled pedal map heatmap](../../images/S55_pedal_sport.svg)
 
 | RPM \ pedal % | 0.000 | 5.005 | 10.010 | 17.993 | 25.000 | 35.010 | 43.994 | 53.003 | 62.012 | 71.997 | 82.007 | 94.995 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -102,7 +102,7 @@ the candidate values are as follows. This is a conditional copy of
 The owner's accepted Sport/Sport+ association for the separate 10x6
 tables does not itself establish this 12x12 selection.
 
-![Sport+ conditional candidate heatmap; this duplicates the Sport-labeled map](S55_pedal_sport_plus.svg)
+![Sport+ conditional candidate heatmap; this duplicates the Sport-labeled map](../../images/S55_pedal_sport_plus.svg)
 
 | RPM \ pedal % | 0.000 | 5.005 | 10.010 | 17.993 | 25.000 | 35.010 | 43.994 | 53.003 | 62.012 | 71.997 | 82.007 | 94.995 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

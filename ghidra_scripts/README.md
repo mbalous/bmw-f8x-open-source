@@ -18,7 +18,7 @@ function names or signatures. The import hash does not detect later memory edits
 
 The `forum_ref` labels reflect the owner's accepted working reference; `xdf_candidate`
 labels reflect external map names. Neither establishes live vehicle behavior.
-See [the research notes](../S55_sport_torque_map_research.md) for limitations.
+See [the research notes](../research/driver-modes/S55_sport_torque_map_research.md) for limitations.
 
 The existing local project is `/home/mb/s55_bins_stock/S55_Ghidra.gpr`; Ghidra's
 headless instance may hold its lock, preventing simultaneous GUI opening.

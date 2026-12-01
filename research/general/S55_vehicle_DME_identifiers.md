@@ -59,9 +59,9 @@ The owner's generated stock file, if available, could be compared with the
 local files; an MHD-generated stock file is not necessarily a readout of the
 currently flashed tune.
 
-The existing [Base-versus-CS research](S55_CS_comparison_research.md) provides
+The existing [Base-versus-CS research](../differences/S55_CS_comparison_research.md) provides
 a detailed analysis of those two files, including its limitations.
-The [Sport torque-map follow-up](S55_sport_torque_map_research.md) compares
+The [Sport torque-map follow-up](../driver-modes/S55_sport_torque_map_research.md) compares
 the reported map addresses and related code across all four local images.
 
 ## File hashes

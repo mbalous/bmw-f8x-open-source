@@ -6,8 +6,8 @@ This read-only investigation focuses on local `Base.bin` and
 `CS.bin`; earlier comparisons also included `ZCP.bin`
 and `GTS.bin`. The owner reports a 2014 F82 M4 with a manual
 transmission; the four local images are labeled DKG. See the
-[vehicle identifier comparison](S55_vehicle_DME_identifiers.md) and
-[earlier Base/CS investigation](S55_CS_comparison_research.md).
+[vehicle identifier comparison](../general/S55_vehicle_DME_identifiers.md) and
+[earlier Base/CS investigation](../differences/S55_CS_comparison_research.md).
 
 **The binaries are the source of truth** for their bytes and the code
 analyzed here. At the owner's request, the four forum table names and
@@ -89,7 +89,7 @@ plus the offset. The code regions `0x2D6C14–0x2D7F33`,
 the four images. This does not establish live ECU scheduling or overlay state.
 
 The local Ghidra project contains saved research names for Base and CS. The
-[annotation replay script](ghidra_scripts/README.md) versions those names without
+[annotation replay script](../../ghidra_scripts/README.md) versions those names without
 uploading the firmware-containing project databases.
 
 In `FUN_802d6c14`, the conditional path at `0x802D789C–0x802D790A`:
@@ -415,11 +415,11 @@ See [the interpolated line comparisons and complete RPM/pedal breakpoint
 tables](S55_pedal_map_tables.md) for the Comfort- and Sport-labeled maps
 and a conditional Sport+ candidate.
 
-![Comfort-labeled pedal-map output heatmap](S55_pedal_comfort.svg)
+![Comfort-labeled pedal-map output heatmap](../../images/S55_pedal_comfort.svg)
 
-![Sport-labeled pedal-map output heatmap](S55_pedal_sport.svg)
+![Sport-labeled pedal-map output heatmap](../../images/S55_pedal_sport.svg)
 
-![Sport+ conditional candidate; this duplicates the Sport-labeled map](S55_pedal_sport_plus.svg)
+![Sport+ conditional candidate; this duplicates the Sport-labeled map](../../images/S55_pedal_sport_plus.svg)
 
 The four 10x6 structures above do not by themselves establish a direct
 pedal-position-to-delivered-torque curve. Separate 12x12 structures are
@@ -485,7 +485,7 @@ table values and unresolved live-mode mapping.
 
 ## Reproduce the raw comparisons
 
-Run from this directory; this reads the binaries without modifying them:
+Run from the repository root; this reads the binaries without modifying them:
 
 ```sh
 python3 - <<'PY'
