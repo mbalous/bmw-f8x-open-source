@@ -3,6 +3,7 @@
 ## Contents
 
 - [Sport torque-map follow-up](S55_sport_torque_map_research.md)
+- [Turbo, compressor and ignition comparison charts](S55_base_cs_visual_comparison.md)
 - [At a glance](#at-a-glance)
 - [Scope and confidence](#scope-and-confidence)
 - [Image comparison](#image-comparison)

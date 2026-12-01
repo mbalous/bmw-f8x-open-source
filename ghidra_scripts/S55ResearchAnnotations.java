@@ -55,7 +55,13 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x801a230eL, "offset_selector_3_enable"},
         {0x801a230fL, "offset_selector_2_enable"},
         {0x801a2310L, "offset_output_rescale_enable"},
-        {0x801a2311L, "offset_output_override_enable"}
+        {0x801a2311L, "offset_output_override_enable"},
+        {0x801af8a4L, "xdf_candidate_turbo_i_factor"},
+        {0x801af1dcL, "xdf_candidate_turbo_p_factor"},
+        {0x801af292L, "xdf_candidate_turbo_d_factor"},
+        {0x801afa84L, "xdf_candidate_compressor_power"},
+        {0x801b541cL, "xdf_candidate_ignition_main"},
+        {0x801b3e76L, "xdf_candidate_ignition_protection"}
     };
 
     @Override
