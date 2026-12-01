@@ -476,11 +476,12 @@ property of the inspected stock structures and helper, not a proven
 drivability problem or a CS-specific difference. Runtime gating and
 interpolation between first-axis rows may change whether it matters.
 
-The previous research identified a Sport-labeled boost-target offset at
-`0x1A232C` and a separate Sport-labeled boost-bias candidate at
-`0x1AED98`. It did not establish that either is selected by the same live
-driver-mode state as these tables. See
-[Normal, Sport and Sport+](S55_CS_comparison_research.md#normal-sport-and-sport).
+The Sport-labeled boost-target offset at `0x1A232C` and boost-bias
+candidate at `0x1AED98` share an internal selector, which has a
+conditional data-flow link to the driver-mode state. The offset table
+is unchanged Base/CS, but a downstream switch differs. See the
+[boost-offset trace](S55_boost_offset_research.md) for the conditions,
+table values and unresolved live-mode mapping.
 
 ## Reproduce the raw comparisons
 

@@ -27,7 +27,13 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x80286d32L, "LookupTable2DWithSignedAxes"},
         {0x802d128cL, "ComputeBlendedPedalMapCandidates"},
         {0x802e8c12L, "UpdateThreeStateModeSelector"},
-        {0x802ea452L, "UpdateConfigurationSelectorFlags"}
+        {0x802ea452L, "UpdateConfigurationSelectorFlags"},
+        {0x802c41faL, "UpdateSelectorGatedOffsetCandidate"},
+        {0x802c40d2L, "ComputeOffsetAdjustedRatioCandidate"},
+        {0x802d18deL, "UpdatePedalAndMappedModeState"},
+        {0x802ebabaL, "UpdateBoostRelatedSelectorAndControls"},
+        {0x80286df2L, "LookupTable2DSignedUnsignedAxes"},
+        {0x80288270L, "LookupByteTableLowerBracket"}
     };
 
     private static final Object[][] LABELS = {
@@ -42,7 +48,14 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x801abb84L, "selector_blend_target_table"},
         {0x801abad0L, "selector_blend_step_table"},
         {0x801a9fa4L, "mode_selector_code_map"},
-        {0x801ac982L, "signed_blend_weight_curve"}
+        {0x801ac982L, "signed_blend_weight_curve"},
+        {0x801a2312L, "xdf_candidate_boost_sport_offset_6x6"},
+        {0x801aed86L, "xdf_candidate_boost_sport_bias_curve"},
+        {0x801aebe6L, "active_mode_to_boost_selector_map"},
+        {0x801a230eL, "offset_selector_3_enable"},
+        {0x801a230fL, "offset_selector_2_enable"},
+        {0x801a2310L, "offset_output_rescale_enable"},
+        {0x801a2311L, "offset_output_override_enable"}
     };
 
     @Override
@@ -90,24 +103,8 @@ public class S55ResearchAnnotations extends GhidraScript {
                     throw new IllegalStateException("Axis bracket signature has unexpected types or register storage");
                 }
             }
-            boolean foundLocal = false;
-            for (Variable local : bracket.getLocalVariables()) {
-                if (local.getRegister() != null && "a2".equalsIgnoreCase(local.getRegister().getName()) &&
-                    local.getFirstUseOffset() == 6) {
-                    foundLocal = true;
-                    if (!"axis_end".equals(local.getName())) {
-                        if (local.getSource() == SourceType.USER_DEFINED) {
-                            throw new IllegalStateException("Conflicting user-defined local: " + local.getName());
-                        }
-                        local.setName("axis_end", SourceType.USER_DEFINED);
-                    }
-                }
-            }
-            if (!foundLocal) {
-                bracket.addLocalVariable(new LocalVariableImpl("axis_end", 6,
-                    Undefined4DataType.dataType, currentProgram.getRegister("a2"), currentProgram),
-                    SourceType.USER_DEFINED);
-            }
+            applyLocal(bracket, "axis_end", "a2", 6);
+            applyLocal(getFunctionAt(toAddr(0x802d18deL)), "pending_mode_ptr", "d14", 10);
 
             for (Object[] entry : LABELS) {
                 monitor.checkCancelled();
@@ -129,6 +126,26 @@ public class S55ResearchAnnotations extends GhidraScript {
             currentProgram.endTransaction(transaction, success);
         }
         println("S55 annotations applied. Save the program to persist them.");
+    }
+
+    private void applyLocal(Function function, String name, String register, int firstUse)
+            throws Exception {
+        for (Variable local : function.getLocalVariables()) {
+            if (local.getRegister() != null &&
+                register.equalsIgnoreCase(local.getRegister().getName()) &&
+                local.getFirstUseOffset() == firstUse) {
+                if (!name.equals(local.getName())) {
+                    if (local.getSource() == SourceType.USER_DEFINED) {
+                        throw new IllegalStateException("Conflicting user-defined local: " + local.getName());
+                    }
+                    local.setName(name, SourceType.USER_DEFINED);
+                }
+                return;
+            }
+        }
+        function.addLocalVariable(new LocalVariableImpl(name, firstUse,
+            Undefined4DataType.dataType, currentProgram.getRegister(register), currentProgram),
+            SourceType.USER_DEFINED);
     }
 
     private boolean matchesBracketSignature(Function function) {

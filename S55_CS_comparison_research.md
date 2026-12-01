@@ -538,7 +538,7 @@ means Base versus CS, not that the Normal, Sport and Sport+ values match.
 | Sound-labeled duration | Normal-labeled curve `0x1AB958`: at shared raw input `50`, `0 → 2 s`. | Sport-labeled curve `0x1AB946`: at shared raw input `50`, `4 → 3 s`. | No separately identified Sport+ duration curve; code `3` sets one input to the Sport-curve selector on the traced path. | Sport curve is selected by the ignition flag **or** `[a0+0x4B5] == 2`; otherwise Normal is selected. Axes also change, input units are uncertain, and multiple enable guards apply. This is not proof of audible exhaust behavior. |
 | Minimum-load candidate | No driver-Normal mapping established. | Sport-labeled curve: XDF `30%` at `5000 RPM`. | Sport+-labeled curve: XDF `40%` at `5000 RPM`. | Both curves and axes are unchanged Base/CS. Mask-controlled code can use both and take a maximum; one-table-per-button selection and physical effect remain unproven. |
 | Pedal / requested torque | Comfort-labeled pedal maps exist, but Comfort is not established as Normal. | Sport-labeled pedal maps and a Sport-labeled rear-wheel requested-torque candidate exist. | No separate Sport+ pedal map identified; internal code `3` influences the same map-selection/blending machinery. | Code traces the selector into flags and blends using both Sport- and Comfort-labeled map pairs, rather than proving a fixed map per button. The four maps are unchanged Base/CS. One cell of the requested-torque candidate changes from XDF `9% → 12.5%` at `0 km/h`, approximately `5%` input; resulting throttle response is unverified. |
-| Boost-bias candidate | No mapping established. | Sport-labeled curve changes from XDF approximately `1.10 → 1.60` at `1500 RPM`. | No separate Sport+ association established. | A different selector chooses this curve for values `1` and `3`; it is not shown to be the driver-mode selector. The value is dimensionless, not a proven boost-pressure command. |
+| Boost-bias candidate | No physical button mapping established. | Sport-labeled curve changes from XDF approximately `1.10 → 1.60` at `1500 RPM`. | No independently verified Sport+ association. | A different selector chooses this curve for values `1` and `3`; a delayed driver-mode code can feed it, subject to overrides. See the [boost trace](S55_boost_offset_research.md). The value is dimensionless, not a proven boost-pressure command. |
 | Cooling / other vehicle settings | No driver-mode assignment established. | No driver-mode assignment established. | No driver-mode assignment established. | The changed high coolant-target curve has a traced selection path, but its selector is not linked to these buttons. Steering, dampers, transmission and other module behavior are outside what these binary traces establish. |
 
 #### Internal selector trace
@@ -647,8 +647,10 @@ jump-table selection at `0x802EB290–0x802EB2E4`. Selector
 out-of-range values choose other curves. Its input is derived from a
 lookup at `0x1AEBE6` using `[a0-0x16F]` and `[a0+0x4B2]`, then
 modified by runtime flags and conditional overrides including forced
-values `1`, `2`, `3` or `4`. It is not established as the same selector
-as `[a0+0x485]` or as a physical driver mode.
+values `1`, `2`, `3` or `4`. It is a different byte from
+`[a0+0x485]`, and its physical driver mode is not established. A later
+trace established a conditional data-flow link through a delayed mode code; see the
+[boost-offset research](S55_boost_offset_research.md).
 
 ### Coolant-target curves
 

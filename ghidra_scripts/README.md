@@ -3,8 +3,8 @@
 The local `S55_Ghidra.gpr` project contains the imported firmware, so its
 database, project archives and raw binaries are excluded from Git. The project
 itself is not versioned. This script versions the research names added to both
-programs: six functions, twelve data labels, the axis-bracket signature, and
-its `axis_end` local. It does not back up other project changes or analysis.
+programs: twelve functions, nineteen data labels, the axis-bracket signature,
+and two locals. It does not back up other project changes or analysis.
 Changes made later in the GUI must also be added to this script to be
 versioned; they are not exported automatically.
 
