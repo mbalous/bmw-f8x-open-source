@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1110" viewBox="0 0 1480 1110" role="img" aria-labelledby="title description">
+<title id="title">LOW RPM: pedal map output comparisons</title>
+<desc id="description">Comparison of interpolated Comfort and Sport map outputs at four stored RPM breakpoints. Sport+ is an unverified conditional copy of Sport. Values are map outputs, not verified delivered torque.</desc>
+<rect width="1480" height="1110" rx="24" fill="#0b1526"/>
+<rect x="30" y="30" width="1420" height="1050" rx="20" fill="#101e32" stroke="#2a3d54"/>
+<g font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect x="75" y="69" width="6" height="73" rx="3" fill="#3ecbc3"/>
+<text x="101" y="92" fill="#9aadc1" font-size="16" font-weight="700" text-anchor="start" letter-spacing="1.8">S55  /  PEDAL RESPONSE RESEARCH</text>
+<text x="101" y="135" fill="#f4f8fc" font-size="36" font-weight="700" text-anchor="start" >LINE COMPARISON  /  LOW RPM</text>
+<text x="102" y="166" fill="#9aadc1" font-size="14" font-weight="700" text-anchor="start" letter-spacing="0.8">IDEAL LINEAR INTERPOLATION  |  STORED MAPS: BASE = CS</text>
+<line x1="88" y1="202" x2="1392" y2="202" stroke="#30455b"/>
+<line x1="90" y1="225" x2="145" y2="225" stroke="#3edbd2" stroke-width="5"/>
+<text x="157" y="231" fill="#e1ecf5" font-size="15" font-weight="600" text-anchor="start" >Normal / Comfort-labeled</text>
+<line x1="455" y1="225" x2="510" y2="225" stroke="#ffc36d" stroke-width="6"/>
+<text x="522" y="231" fill="#e1ecf5" font-size="15" font-weight="600" text-anchor="start" >Sport-labeled</text>
+<line x1="765" y1="225" x2="820" y2="225" stroke="#ffc36d" stroke-width="7"/>
+<line x1="765" y1="225" x2="820" y2="225" stroke="#ab8dff" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="832" y="231" fill="#e1ecf5" font-size="15" font-weight="600" text-anchor="start" >Sport+ candidate = Sport (unverified)</text>
+<rect x="70" y="260" width="650" height="337" rx="14" fill="#14253a" stroke="#30455b"/>
+<text x="94" y="294" fill="#f4f8fc" font-size="22" font-weight="700" text-anchor="start" >400 RPM</text>
+<text x="695" y="292" fill="#90a8bd" font-size="12" font-weight="700" text-anchor="end" letter-spacing="1">OUTPUT %</text>
+<rect x="637.975" y="319" width="26.025" height="230" fill="#24364a"/>
+<line x1="144" y1="549.00" x2="664" y2="549.00" stroke="#334a60" stroke-width="1"/>
+<line x1="144.00" y1="319" x2="144.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="554.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >0</text>
+<text x="144.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >0</text>
+<line x1="144" y1="491.50" x2="664" y2="491.50" stroke="#334a60" stroke-width="1"/>
+<line x1="274.00" y1="319" x2="274.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="496.5" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >25</text>
+<text x="274.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >25</text>
+<line x1="144" y1="434.00" x2="664" y2="434.00" stroke="#334a60" stroke-width="1"/>
+<line x1="404.00" y1="319" x2="404.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="439.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >50</text>
+<text x="404.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >50</text>
+<line x1="144" y1="376.50" x2="664" y2="376.50" stroke="#334a60" stroke-width="1"/>
+<line x1="534.00" y1="319" x2="534.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="381.5" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >75</text>
+<text x="534.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >75</text>
+<line x1="144" y1="319.00" x2="664" y2="319.00" stroke="#334a60" stroke-width="1"/>
+<line x1="664.00" y1="319" x2="664.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="324.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >100</text>
+<text x="664.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >100</text>
+<polyline points="144.000,549.000 170.025,514.500 196.051,480.000 237.564,452.417 247.975,445.500 274.000,434.000 300.025,422.500 326.051,410.972 351.949,399.500 372.770,390.300 404.000,376.500 419.615,369.600 456.051,353.500 466.461,351.194 507.975,342.000 518.385,338.320 560.025,323.600 570.436,323.139 611.949,321.300 637.975,320.150 664.000,319.000" fill="none" stroke="#3edbd2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<polyline points="144.000,549.000 170.025,514.500 196.051,480.000 237.564,445.500 247.975,438.929 274.000,422.500 300.025,411.000 326.051,399.500 351.949,386.750 372.770,376.500 404.000,361.167 419.615,353.500 456.051,344.556 466.461,342.000 507.975,327.289 518.385,323.600 560.025,321.760 570.436,321.300 611.949,319.886 637.975,319.000 664.000,319.000" fill="none" stroke="#ffc36d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<polyline points="144.000,549.000 170.025,514.500 196.051,480.000 237.564,445.500 247.975,438.929 274.000,422.500 300.025,411.000 326.051,399.500 351.949,386.750 372.770,376.500 404.000,361.167 419.615,353.500 456.051,344.556 466.461,342.000 507.975,327.289 518.385,323.600 560.025,321.760 570.436,321.300 611.949,319.886 637.975,319.000 664.000,319.000" fill="none" stroke="#ab8dff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<text x="404.0" y="593" fill="#a9bbcc" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.8">PEDAL-AXIS INPUT (%)</text>
+<rect x="760" y="260" width="650" height="337" rx="14" fill="#14253a" stroke="#30455b"/>
+<text x="784" y="294" fill="#f4f8fc" font-size="22" font-weight="700" text-anchor="start" >500 RPM</text>
+<text x="1385" y="292" fill="#90a8bd" font-size="12" font-weight="700" text-anchor="end" letter-spacing="1">OUTPUT %</text>
+<rect x="1327.975" y="319" width="26.025" height="230" fill="#24364a"/>
+<line x1="834" y1="549.00" x2="1354" y2="549.00" stroke="#334a60" stroke-width="1"/>
+<line x1="834.00" y1="319" x2="834.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="554.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >0</text>
+<text x="834.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >0</text>
+<line x1="834" y1="491.50" x2="1354" y2="491.50" stroke="#334a60" stroke-width="1"/>
+<line x1="964.00" y1="319" x2="964.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="496.5" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >25</text>
+<text x="964.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >25</text>
+<line x1="834" y1="434.00" x2="1354" y2="434.00" stroke="#334a60" stroke-width="1"/>
+<line x1="1094.00" y1="319" x2="1094.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="439.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >50</text>
+<text x="1094.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >50</text>
+<line x1="834" y1="376.50" x2="1354" y2="376.50" stroke="#334a60" stroke-width="1"/>
+<line x1="1224.00" y1="319" x2="1224.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="381.5" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >75</text>
+<text x="1224.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >75</text>
+<line x1="834" y1="319.00" x2="1354" y2="319.00" stroke="#334a60" stroke-width="1"/>
+<line x1="1354.00" y1="319" x2="1354.00" y2="549" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="324.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >100</text>
+<text x="1354.0" y="571" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >100</text>
+<polyline points="834.000,549.000 860.025,514.500 886.051,480.000 927.564,461.611 937.975,457.000 964.000,445.500 990.025,434.000 1016.051,422.472 1041.949,411.000 1062.770,397.200 1094.000,376.500 1109.615,369.600 1146.051,353.500 1156.461,348.889 1197.975,330.500 1208.385,329.120 1250.025,323.600 1260.436,323.139 1301.949,321.300 1327.975,320.150 1354.000,319.000" fill="none" stroke="#3edbd2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<polyline points="834.000,549.000 860.025,514.500 886.051,480.000 927.564,457.000 937.975,450.429 964.000,434.000 990.025,422.500 1016.051,411.000 1041.949,398.250 1062.770,388.000 1094.000,372.667 1109.615,365.000 1146.051,347.111 1156.461,342.000 1197.975,327.289 1208.385,323.600 1250.025,321.760 1260.436,321.300 1301.949,319.886 1327.975,319.000 1354.000,319.000" fill="none" stroke="#ffc36d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<polyline points="834.000,549.000 860.025,514.500 886.051,480.000 927.564,457.000 937.975,450.429 964.000,434.000 990.025,422.500 1016.051,411.000 1041.949,398.250 1062.770,388.000 1094.000,372.667 1109.615,365.000 1146.051,347.111 1156.461,342.000 1197.975,327.289 1208.385,323.600 1250.025,321.760 1260.436,321.300 1301.949,319.886 1327.975,319.000 1354.000,319.000" fill="none" stroke="#ab8dff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<text x="1094.0" y="593" fill="#a9bbcc" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.8">PEDAL-AXIS INPUT (%)</text>
+<rect x="70" y="620" width="650" height="337" rx="14" fill="#14253a" stroke="#30455b"/>
+<text x="94" y="654" fill="#f4f8fc" font-size="22" font-weight="700" text-anchor="start" >900 RPM</text>
+<text x="695" y="652" fill="#90a8bd" font-size="12" font-weight="700" text-anchor="end" letter-spacing="1">OUTPUT %</text>
+<rect x="637.975" y="679" width="26.025" height="230" fill="#24364a"/>
+<line x1="144" y1="909.00" x2="664" y2="909.00" stroke="#334a60" stroke-width="1"/>
+<line x1="144.00" y1="679" x2="144.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="914.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >0</text>
+<text x="144.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >0</text>
+<line x1="144" y1="851.50" x2="664" y2="851.50" stroke="#334a60" stroke-width="1"/>
+<line x1="274.00" y1="679" x2="274.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="856.5" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >25</text>
+<text x="274.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >25</text>
+<line x1="144" y1="794.00" x2="664" y2="794.00" stroke="#334a60" stroke-width="1"/>
+<line x1="404.00" y1="679" x2="404.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="799.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >50</text>
+<text x="404.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >50</text>
+<line x1="144" y1="736.50" x2="664" y2="736.50" stroke="#334a60" stroke-width="1"/>
+<line x1="534.00" y1="679" x2="534.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="741.5" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >75</text>
+<text x="534.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >75</text>
+<line x1="144" y1="679.00" x2="664" y2="679.00" stroke="#334a60" stroke-width="1"/>
+<line x1="664.00" y1="679" x2="664.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="132" y="684.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >100</text>
+<text x="664.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >100</text>
+<polyline points="144.000,909.000 170.025,897.500 196.051,886.000 237.564,849.222 247.975,840.000 274.000,828.500 300.025,817.000 326.051,805.472 351.949,794.000 372.770,780.200 404.000,759.500 419.615,752.600 456.051,736.500 466.461,731.889 507.975,713.500 518.385,711.200 560.025,702.000 570.436,697.850 611.949,681.300 637.975,680.150 664.000,679.000" fill="none" stroke="#3edbd2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<polyline points="144.000,909.000 170.025,897.500 196.051,886.000 237.564,840.000 247.975,833.429 274.000,817.000 300.025,805.500 326.051,794.000 351.949,781.250 372.770,771.000 404.000,755.667 419.615,748.000 456.051,730.111 466.461,725.000 507.975,706.611 518.385,702.000 560.025,685.440 570.436,681.300 611.949,679.886 637.975,679.000 664.000,679.000" fill="none" stroke="#ffc36d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<polyline points="144.000,909.000 170.025,897.500 196.051,886.000 237.564,840.000 247.975,833.429 274.000,817.000 300.025,805.500 326.051,794.000 351.949,781.250 372.770,771.000 404.000,755.667 419.615,748.000 456.051,730.111 466.461,725.000 507.975,706.611 518.385,702.000 560.025,685.440 570.436,681.300 611.949,679.886 637.975,679.000 664.000,679.000" fill="none" stroke="#ab8dff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<text x="404.0" y="953" fill="#a9bbcc" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.8">PEDAL-AXIS INPUT (%)</text>
+<rect x="760" y="620" width="650" height="337" rx="14" fill="#14253a" stroke="#30455b"/>
+<text x="784" y="654" fill="#f4f8fc" font-size="22" font-weight="700" text-anchor="start" >1,500 RPM</text>
+<text x="1385" y="652" fill="#90a8bd" font-size="12" font-weight="700" text-anchor="end" letter-spacing="1">OUTPUT %</text>
+<rect x="1327.975" y="679" width="26.025" height="230" fill="#24364a"/>
+<line x1="834" y1="909.00" x2="1354" y2="909.00" stroke="#334a60" stroke-width="1"/>
+<line x1="834.00" y1="679" x2="834.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="914.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >0</text>
+<text x="834.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >0</text>
+<line x1="834" y1="851.50" x2="1354" y2="851.50" stroke="#334a60" stroke-width="1"/>
+<line x1="964.00" y1="679" x2="964.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="856.5" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >25</text>
+<text x="964.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >25</text>
+<line x1="834" y1="794.00" x2="1354" y2="794.00" stroke="#334a60" stroke-width="1"/>
+<line x1="1094.00" y1="679" x2="1094.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="799.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >50</text>
+<text x="1094.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >50</text>
+<line x1="834" y1="736.50" x2="1354" y2="736.50" stroke="#334a60" stroke-width="1"/>
+<line x1="1224.00" y1="679" x2="1224.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="741.5" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >75</text>
+<text x="1224.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >75</text>
+<line x1="834" y1="679.00" x2="1354" y2="679.00" stroke="#334a60" stroke-width="1"/>
+<line x1="1354.00" y1="679" x2="1354.00" y2="909" stroke="#293d53" stroke-width="1"/>
+<text x="822" y="684.0" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="end" >100</text>
+<text x="1354.0" y="931" fill="#a9bbcc" font-size="13" font-weight="500" text-anchor="middle" >100</text>
+<polyline points="834.000,909.000 860.025,897.500 886.051,886.000 927.564,867.611 937.975,863.000 964.000,848.050 990.025,833.100 1016.051,823.878 1041.949,814.700 1062.770,805.500 1094.000,791.700 1109.615,786.870 1146.051,775.600 1156.461,770.067 1197.975,748.000 1208.385,743.400 1250.025,725.000 1260.436,720.389 1301.949,702.000 1327.975,690.500 1354.000,679.000" fill="none" stroke="#3edbd2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<polyline points="834.000,909.000 860.025,897.500 886.051,886.000 927.564,863.000 937.975,854.457 964.000,833.100 990.025,823.900 1016.051,814.700 1041.949,801.950 1062.770,791.700 1094.000,780.967 1109.615,775.600 1146.051,754.133 1156.461,748.000 1197.975,729.611 1208.385,725.000 1250.025,706.600 1260.436,702.000 1301.949,687.863 1327.975,679.000 1354.000,679.000" fill="none" stroke="#ffc36d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+<polyline points="834.000,909.000 860.025,897.500 886.051,886.000 927.564,863.000 937.975,854.457 964.000,833.100 990.025,823.900 1016.051,814.700 1041.949,801.950 1062.770,791.700 1094.000,780.967 1109.615,775.600 1146.051,754.133 1156.461,748.000 1197.975,729.611 1208.385,725.000 1250.025,706.600 1260.436,702.000 1301.949,687.863 1327.975,679.000 1354.000,679.000" fill="none" stroke="#ab8dff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<text x="1094.0" y="953" fill="#a9bbcc" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.8">PEDAL-AXIS INPUT (%)</text>
+<line x1="75" y1="997" x2="1405" y2="997" stroke="#30455b"/>
+<text x="76" y="1024" fill="#dce8f1" font-size="15" font-weight="600" text-anchor="start" >Sport+ is a conditional duplicate of the Sport curve, not a separately verified map.</text>
+<text x="76" y="1050" fill="#9aadc1" font-size="13" font-weight="400" text-anchor="start" >XDF labels/scales; values are map outputs, not verified delivered torque. Sport clamps above its ~95% final breakpoint.</text>
+<text x="1404" y="1050" fill="#9aadc1" font-size="12" font-weight="600" text-anchor="end" >DKG-LABELED</text>
+</g>
+</svg>

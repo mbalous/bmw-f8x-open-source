@@ -88,6 +88,10 @@ plus the offset. The code regions `0x2D6C14–0x2D7F33`,
 `0x287572–0x2875D1`, and `0x287A0A–0x287A69` are byte-identical across
 the four images. This does not establish live ECU scheduling or overlay state.
 
+The local Ghidra project contains saved research names for Base and CS. The
+[annotation replay script](ghidra_scripts/README.md) versions those names without
+uploading the firmware-containing project databases.
+
 In `FUN_802d6c14`, the conditional path at `0x802D789C–0x802D790A`:
 
 1. Selects header `0x1AC5A0` when the byte at `[a0+0x4B9]` is zero, or
@@ -407,8 +411,9 @@ pedal position, throttle angle, rear-wheel torque, or vehicle response.
 
 ### Example: pedal-map output at 3,000 RPM
 
-See [the complete RPM/pedal breakpoint tables](S55_pedal_map_tables.md)
-for the Comfort- and Sport-labeled maps and a conditional Sport+ candidate.
+See [the interpolated line comparisons and complete RPM/pedal breakpoint
+tables](S55_pedal_map_tables.md) for the Comfort- and Sport-labeled maps
+and a conditional Sport+ candidate.
 
 ![Comfort-labeled pedal-map output heatmap](S55_pedal_comfort.svg)
 

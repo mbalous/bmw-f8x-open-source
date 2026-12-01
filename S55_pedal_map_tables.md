@@ -17,6 +17,37 @@ interpolated estimates. ECU interpolation and rounding apply between
 breakpoints. Comfort is the XDF's label; its exact dashboard association
 has not been independently established.
 
+## Interpolated line comparisons
+
+The curves compare the XDF's Comfort-labeled map (used here as the Normal
+candidate) with its Sport-labeled map at every stored RPM breakpoint.
+Sport+ is shown as a **conditional copy of Sport**, not a separately
+verified map. The dashed line therefore overlaps Sport exactly; it cannot
+establish that their live responses are equal.
+
+Each curve uses ideal linear interpolation between the actual stored pedal
+breakpoints, rescaled with the XDF factors above. The helper
+`FUN_80288de6` clamps inputs outside the endpoint breakpoints, so the
+Sport-labeled curve remains at its last cell above approximately 94.995%
+pedal input. The plots are not a bit-exact ECU emulation: fixed-point
+rounding, map blending, other corrections and live operating conditions
+can change the result. The vertical axis is **map output**, not verified
+delivered torque.
+
+![Interpolated Normal, Sport and conditional Sport+ curves at 400–1500 RPM](S55_pedal_lines_low.svg)
+
+![Interpolated Normal, Sport and conditional Sport+ curves at 2000–3500 RPM](S55_pedal_lines_mid.svg)
+
+![Interpolated Normal, Sport and conditional Sport+ curves at 4000–6500 RPM](S55_pedal_lines_high.svg)
+
+For example, at 3,000 RPM and common pedal inputs:
+
+| Pedal input % | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Comfort-labeled output % | 0.0 | 13.0 | 15.0 | 25.0 | 33.0 | 43.0 | 50.0 | 62.0 | 80.0 | 90.0 | 100.0 |
+| Sport-labeled output % | 0.0 | 10.0 | 14.9 | 26.0 | 35.6 | 46.7 | 59.3 | 76.4 | 88.0 | 96.2 | 100.0 |
+| Sport+ candidate output % | 0.0 | 10.0 | 14.9 | 26.0 | 35.6 | 46.7 | 59.3 | 76.4 | 88.0 | 96.2 | 100.0 |
+
 ## Comfort-labeled map
 
 Header `0x1A9A46`, cells `0x1A9A78`; the take-off map at header `0x1A98F4`
