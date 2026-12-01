@@ -712,6 +712,105 @@ flowchart LR
     Blend --> Result["Stored result<br/>not a measured temperature"]
 ```
 
+### Start-valve-lift candidate: lookup and input traced
+
+The [public XDF](#cross-check-against-a-public-xdf) labels the 8-by-8
+structure at header `0x1A1A80`, cells `0x1A1AA2`, `KF_HUBESTM`,
+“Valvetronic at start”. It assigns the first axis to RPM, the second
+to start temperature (`raw/100 °C`), and the unsigned cells to valve
+lift (`raw/1000 mm`). These are **XDF interpretations**, not
+independently proven physical quantities.
+
+The dimensions and both axes are identical in Base and CS. The first
+axis is `120, 230, 320, 480, 660, 720, 900, 1200`; the signed second
+axis is `-3000, -2000, -1000, 0, 1000, 3000, 6000, 9000`. All eight
+changed cells are at the second-axis `9000` knot:
+
+| First-axis raw / XDF rpm | Base raw | CS raw | Base → CS per XDF, mm |
+|---:|---:|---:|---:|
+| 120 | 1600 | 4600 | 1.6 → 4.6 |
+| 230 | 1600 | 4600 | 1.6 → 4.6 |
+| 320 | 1500 | 4500 | 1.5 → 4.5 |
+| 480 | 1400 | 4400 | 1.4 → 4.4 |
+| 660 | 1000 | 4000 | 1.0 → 4.0 |
+| 720 | 1200 | 4200 | 1.2 → 4.2 |
+| 900 | 1500 | 4500 | 1.5 → 4.5 |
+| 1200 | 1600 | 4600 | 1.6 → 4.6 |
+
+Ghidra confirms a conditional lookup of this exact header at
+`0x802C3722–0x802C3736`, using signed halfwords from `[a0-0x1DA4]`
+and `0xC00002DA`. The helper `0x80286D32` brackets signed 16-bit axes
+and interpolates unsigned halfword cells. The XDF marks the first axis
+unsigned; its stored values are all below `32768`, so that distinction
+does not change these knots.
+
+The path is reachable with the stored bytes in both images: `0x1A22A8`
+is `0x18`, allowing the enclosing table branch; `0x1A22A1` is `0x05`,
+enabling the candidate selection and its separate multiplier curve.
+For this specific lookup, bit 3 of `[a0-0xBC7]` and bit 2 of
+`[a0-0x860]` must both be clear. Other runtime branches and possible
+flash overlays remain important.
+
+The selected result is multiplied by the unchanged unsigned curve at
+header `0x188324`, indexed by `0xD000AC5E`, shifted right 15, and
+saturated unsigned (`0x802C3702–0x802C3746`). Another conditional
+addition uses halfword `0x18834C`, stored zero in both images, before
+the result is copied to `[a0-0x1DAE]`. For a **hypothetical** exact
+first input of `900`, second input of `9000`, and multiplier-curve
+input `4800`, the curve cell is `55378` in both files. Assuming the
+stored bytes and stated guards, that calculation gives raw
+`2535 → 7605` at `[a0-0x1DAE]`; it is not a measured or final valve
+position.
+
+The first input comes from `[a0-0x1DA4]`: with the stored zero byte at
+`0x1A229F`, the routine obtains it through a stateful filter of
+`0xC0000260`, with a coefficient from the unchanged curve at `0x1A2148`.
+The second input has two inspected producers,
+`0x80354316–0x80354330` and `0x803545E4–0x803545FE`, both computing
+`75 * unsigned_byte[0xC0003CA3] - 4800` and storing the low halfword
+at `0xC00002DA`. For example, byte `184` produces raw `9000`. One
+producer of `0xC0003CA3` selects among other runtime bytes and a fallback
+(`0x80319AE2–0x80319C27`); other writers exist, so this does not prove a
+sensor identity, a start-time capture, or scheduling. The conversion is
+consistent with, but does not independently establish, the XDF's
+temperature scale. The table's only changed column is the XDF-labeled
+`90 °C` knot; ideal interpolation between `60` and `90 °C` would also
+differ, but actual fixed-point rounding and live values matter.
+
+The full lookup routine `0x802C3284–0x802C402B` and the two conversion
+producer routines are byte-identical across the images. These
+observations close the **lookup-path** gap for this XDF candidate, not
+the physical-signal, activation, or vehicle-behavior gaps. Both
+headers are also labeled in the local Ghidra project and
+[annotation replay script](ghidra_scripts/README.md).
+
+To reproduce the raw comparisons from the two local files:
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from struct import unpack_from
+
+base, cs = (Path(name).read_bytes() for name in ("Base.bin", "CS.bin"))
+assert base[0x1a1a80:0x1a1aa2] == cs[0x1a1a80:0x1a1aa2]
+assert base[0x1a1a80:0x1a1a82] == bytes((8, 8))
+axes = unpack_from("<8h", base, 0x1a1a82), unpack_from("<8h", base, 0x1a1a92)
+cells = [unpack_from("<64H", image, 0x1a1aa2) for image in (base, cs)]
+changes = [(axes[0][i // 8], axes[1][i % 8], a, b)
+           for i, (a, b) in enumerate(zip(*cells)) if a != b]
+assert len(changes) == 8 and all(second == 9000 and b - a == 3000
+                                 for _, second, a, b in changes)
+assert changes[6] == (900, 9000, 1500, 4500)
+assert all(image[0x1a229f] == 0 and image[0x1a22a1] == 5
+           and image[0x1a22a8] == 0x18 for image in (base, cs))
+assert base[0x188324:0x188336] == cs[0x188324:0x188336]
+assert unpack_from("<H", base, 0x18832e)[0] == 55378
+assert base[0x2c3284:0x2c402c] == cs[0x2c3284:0x2c402c]
+print("Changed knots (first axis, second axis, Base, CS):", changes)
+print("Example scaled raw:", (1500 * 55378) >> 15, (4500 * 55378) >> 15)
+PY
+```
+
 ### Additional XDF-only candidates
 
 These changed entries were compared by XDF cell spans but have not yet been
@@ -724,7 +823,6 @@ confidence in that particular definition.
 |---|---|---:|---|
 | Driver torque request 2 (AT) | `0x1BA01E` | 96 / 256 | Unchanged |
 | Driver torque request monitoring 2 (AT) | `0x1BA61E` | 240 / 256 | Unchanged |
-| Valvetronic at start | `0x1A1AA2` | 8 / 64 | Unchanged |
 
 Labels such as “burble” do not prove an audible effect, and “AT” does not
 establish which transmission path runs.

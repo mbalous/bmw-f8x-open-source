@@ -61,7 +61,9 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x801af292L, "xdf_candidate_turbo_d_factor"},
         {0x801afa84L, "xdf_candidate_compressor_power"},
         {0x801b541cL, "xdf_candidate_ignition_main"},
-        {0x801b3e76L, "xdf_candidate_ignition_protection"}
+        {0x801b3e76L, "xdf_candidate_ignition_protection"},
+        {0x801a1a80L, "xdf_candidate_start_valve_lift_8x8"},
+        {0x80188324L, "shared_curve_start_map_multiplier"}
     };
 
     @Override
