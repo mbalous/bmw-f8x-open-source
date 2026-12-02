@@ -32,6 +32,13 @@ That makes transmission configuration a plausible explanation for the
 `260a` versus `260b` difference, but the identifiers alone do not prove it.
 No reliable match for the reported coding identifier was established.
 
+The subsequently supplied PSdZData `260a` XML explicitly labels that
+calibration `HG-EU6`, while `260b` is labeled `DKG-EU6`. Both reference
+program `1a84-029.040.001`. The
+[manual-versus-CS gap analysis](../differences/S55_manual_CS_gap_analysis.md)
+compares those packages with `4911` and Competition controls; package
+identification still does not independently establish the live car's state.
+
 The file metadata contains the following byte sequences at the same offsets
 in all four files. The final three bytes are the reported version components
 encoded as hexadecimal bytes: for example, `1d 28 fe` corresponds to

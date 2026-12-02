@@ -428,6 +428,78 @@ are simultaneously active. On the negative-state branch, their alternate
 `0x1AC230` structure has 40 changed cells for zero selector, while its
 nonzero counterpart `0x1AC2CA` is unchanged.
 
+### Factory manual EU6 comparison of companion structures
+
+The supplied `260a` calibration makes a three-way comparison possible.
+The table gives differing **bytes**, including headers, axes and cells;
+`260b` and `4911` are the Base and CS DKG controls. The `38a8`/`38aa`
+Competition manual/DKG pair and the `260c`/`260d` and `38ac`/`38ae`
+US pairs match the respective Base manual/DKG structures in every row
+below. US CS `4913` matches EU CS `4911` in each listed structure.
+This is corroborating byte evidence, not proof of a physical gearbox signal.
+
+| Structure header | Size | `260a` / `260b` | `260b` / `4911` | `260a` / `4911` |
+|---|---:|---:|---:|---:|
+| `0x1AC6D4` | 286 | 24 | 2 | 22 |
+| `0x1AC7F2` | 286 | 2 | 0 | 2 |
+| `0x1ABFF4` | 286 | 0 | 47 | 47 |
+| `0x1AC112` | 286 | 19 | 0 | 19 |
+| `0x1AC230` | 154 | 0 | 40 | 40 |
+| `0x1AC2CA` | 154 | 0 | 0 | 0 |
+| `0x1AC364` | 286 | 2 | 45 | 45 |
+| `0x1AC482` | 286 | 16 | 0 | 16 |
+
+An important overlap is at cell `0x1AC706` in `0x1AC6D4`: the manual
+`260a` already has raw **3200**, matching CS `4911`, while DKG Base
+`260b` has raw **2304**. This is the one Base-to-CS cell change noted
+above. Its stored axes are identical across the ten checked variants, so
+this is the same stored knot, not a shifted-index comparison. The XDF's
+`/256` interpretation is `12.5` versus `9`; neither that label nor the
+live output is independently established. The rest of the manual table is
+not identical to CS.
+
+Conversely, one second-axis knot in header `0x1AC112` is raw `82` in
+manual Base and `123` in DKG Base and CS. Its other 11 second-axis knots
+and first axis match. Some cells also differ; do not compare identical
+array indices as the same operating point at that changed knot.
+
+The existing conditional lookup trace still distinguishes the zero and
+nonzero `[a0+0x4B9]` branches. Although the user's working reference
+associates them with automatic and manual respectively, their live physical
+mapping is not proven. The manual factory data and this overlap therefore
+do not establish which of these CS-associated tables runs in the car.
+
+To reproduce the raw bytes from the supplied packages:
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from struct import unpack_from
+
+p = Path("s55_psdz/s55_psdz/swfl")
+ids = ("260a", "260b", "4911", "38a8", "38aa",
+       "260c", "260d", "4913", "38ac", "38ae")
+d = {i: (p / f"swfl_0000{i}.bin.029_040_254").read_bytes() for i in ids}
+checks = ((0x1AC6D4, 286, 24, 2, 22), (0x1AC7F2, 286, 2, 0, 2),
+          (0x1ABFF4, 286, 0, 47, 47), (0x1AC112, 286, 19, 0, 19),
+          (0x1AC230, 154, 0, 40, 40), (0x1AC2CA, 154, 0, 0, 0),
+          (0x1AC364, 286, 2, 45, 45), (0x1AC482, 286, 16, 0, 16))
+for offset, length, ab, bc, ac in checks:
+    s = offset - 0x180000
+    table = {i: b[s:s + length] for i, b in d.items()}
+    difference = lambda x, y: sum(a != b for a, b in zip(x, y))
+    assert tuple(difference(table[x], table[y]) for x, y in
+                 (("260a", "260b"), ("260b", "4911"), ("260a", "4911"))) == (ab, bc, ac)
+    assert all(table[i] == table["260a"] for i in ("38a8", "260c", "38ac"))
+    assert all(table[i] == table["260b"] for i in ("38aa", "260d", "38ae"))
+    assert table["4913"] == table["4911"]
+u16 = lambda i, offset: unpack_from("<H", d[i], offset - 0x180000)[0]
+assert [u16(i, 0x1AC706) for i in ("260a", "260b", "4911")] == [3200, 2304, 3200]
+assert [u16(i, 0x1AC112 + 24) for i in ("260a", "260b", "4911")] == [82, 123, 123]
+print("Factory companion structures and selected values verified.")
+PY
+```
+
 ### Axis and output scale: supported hypothesis, not a confirmed definition
 
 The third-party XDF describes `0x1AC6D4` as a 10x12 relative
