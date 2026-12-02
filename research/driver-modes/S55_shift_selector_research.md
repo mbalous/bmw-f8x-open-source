@@ -107,7 +107,7 @@ container offsets derived from the matching XML.
 python3 - <<'PY'
 from pathlib import Path
 
-path = Path("s55_psdz/s55_psdz/swfl")
+path = Path("bmw/swe/swfl")
 ids = ("260a", "260b", "4911", "38a8", "38aa",
        "260c", "260d", "4913", "38ac", "38ae")
 data = {i: (path / f"swfl_0000{i}.bin.029_040_254").read_bytes()

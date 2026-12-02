@@ -72,15 +72,15 @@ def xdf_spans(path):
     return spans
 
 
-def classification(a, b, c):
-    if a == b == c:
+def classification(bg2_hg_eu6, bg2_dkg_eu6, csl_dkg_eu6):
+    if bg2_hg_eu6 == bg2_dkg_eu6 == csl_dkg_eu6:
         return "same"
-    if a == b:
-        return "a=b"
-    if b == c:
-        return "b=c"
-    if a == c:
-        return "a=c"
+    if bg2_hg_eu6 == bg2_dkg_eu6:
+        return "BG2_HG_EU6=BG2_DKG_EU6!=CSL_DKG_EU6"
+    if bg2_dkg_eu6 == csl_dkg_eu6:
+        return "BG2_DKG_EU6=CSL_DKG_EU6!=BG2_HG_EU6"
+    if bg2_hg_eu6 == csl_dkg_eu6:
+        return "BG2_HG_EU6=CSL_DKG_EU6!=BG2_DKG_EU6"
     return "all-different"
 
 
@@ -99,8 +99,9 @@ def verify_radiff(path, maps):
             if addr in expected or x == y:
                 raise ValueError(f"duplicate or unchanged radiff byte at {addr:#x}")
             expected[addr] = (x, y)
-    a, b = maps["260b"], maps["4911"]
-    actual = {addr: (a[addr], b[addr]) for addr in a if a[addr] != b[addr]}
+    base_dkg, csl_dkg = maps["260b"], maps["4911"]
+    actual = {addr: (base_dkg[addr], csl_dkg[addr]) for addr in base_dkg
+              if base_dkg[addr] != csl_dkg[addr]}
     if expected != actual:
         missing, extra = expected.keys() - actual.keys(), actual.keys() - expected.keys()
         mismatched = sum(expected[k] != actual[k] for k in expected.keys() & actual.keys())
@@ -125,20 +126,23 @@ def compare_markets(vectors):
         raise ValueError("market payload lengths differ")
     counts = Counter()
     order = ("260a", "260b", "4911", "260c", "260d", "4913", "38a8", "38aa", "38ac", "38ae")
-    for a, b, cs, ua, ub, ucs, cm, cd, um, ud in zip(*(vectors[i] for i in order)):
-        if a == b != cs:
+    for (base_hg_eu, base_dkg_eu, csl_dkg_eu, base_hg_us, base_dkg_us,
+         csl_dkg_us, comp_hg_eu, comp_dkg_eu, comp_hg_us, comp_dkg_us) in zip(
+             *(vectors[identifier] for identifier in order)):
+        if base_hg_eu == base_dkg_eu != csl_dkg_eu:
             counts["eu_cs_associated"] += 1
-            if b == ub and cs == ucs:
+            if base_dkg_eu == base_dkg_us and csl_dkg_eu == csl_dkg_us:
                 counts["eu_cs_same_us_dkg_values"] += 1
-            if ub != ucs:
+            if base_dkg_us != csl_dkg_us:
                 counts["eu_cs_us_dkg_also_differs"] += 1
-        if b == cs != a:
+        if base_dkg_eu == csl_dkg_eu != base_hg_eu:
             counts["eu_manual_associated"] += 1
-            if a == cm and b == cd:
+            if base_hg_eu == comp_hg_eu and base_dkg_eu == comp_dkg_eu:
                 counts["eu_manual_same_eu_competition_values"] += 1
-            if a == ua and b == ub:
+            if base_hg_eu == base_hg_us and base_dkg_eu == base_dkg_us:
                 counts["eu_manual_same_us_base_values"] += 1
-            if a == cm == ua == um and b == cd == ub == ud:
+            if (base_hg_eu == comp_hg_eu == base_hg_us == comp_hg_us
+                    and base_dkg_eu == comp_dkg_eu == base_dkg_us == comp_dkg_us):
                 counts["eu_manual_same_all_four_pairs"] += 1
     return counts
 
@@ -199,7 +203,7 @@ def main():
             current = [addr, addr, signature]
             runs.append(current)
     for (region, pattern), count in sorted(counts.items()):
-        print(f"{region:10} {pattern:13} {count}")
+        print(f"{region:10} {pattern:36} {count}")
     print(f"changed runs: {len(runs)}")
     if args.csv:
         with args.csv.open("w", newline="", encoding="utf-8") as file:

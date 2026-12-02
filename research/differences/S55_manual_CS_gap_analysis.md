@@ -9,21 +9,41 @@ branch runs in this car, and retaining some protection bytes does not prove that
 changed upstream requests would preserve their behavior.
 
 This study does not produce a modified image or change the car. The working
-baseline is `260a` (Base, HG/manual, EU6); controls are `260b` (Base, DKG,
-EU6), `4911` (CS, XML label `CSL`, DKG, EU6), and the Competition
-manual/DKG pair `38a8`/`38aa`. Labels come from the supplied XMLs; the
-owner's reported DME identifiers have not independently been read from the
-car. All five calibration XMLs reference `1a84-029.040.001`.
+baseline is the Base manual EU6 calibration; the Base DKG, CS DKG and
+Competition manual/DKG calibrations are controls. The owner's reported DME
+identifiers have not independently been read from the car. All five
+calibration XMLs reference program `1a84-029.040.001`.
+
+### Names used in this report
+
+These readable aliases combine the XML's variant, gearbox and market labels;
+they are **not** verbatim BMW identifiers. `BG2` denotes the Base packages
+here, `Comp` the Competition packages, `CSL` the CS reference, `HG` the
+manual gearbox and `DKG` the dual-clutch gearbox. The XML's developer
+comment distinguishes `Comp` from `BG2`, although the Competition XML's
+variant field also says `BG2`.
+
+| Alias | SWFL | XML developer comment |
+|---|---|---|
+| `BG2_HG_EU6` | `260a` | `510_S55_BG2_EU6_254` |
+| `BG2_DKG_EU6` | `260b` | `510_S55_BG2_EU6_DKG_254` |
+| `CSL_DKG_EU6` | `4911` | `510_S55_CSL_EU6_DKG_254` |
+| `COMP_HG_EU6` | `38a8` | `510_S55_Comp_EU6_254` |
+| `COMP_DKG_EU6` | `38aa` | `510_S55_Comp_EU6_DKG_254` |
+
+All five are version `029.040.254`. The transmission and market in each
+alias also appear in its XML variant field. The `CSL` label is the
+package's wording; it does not independently identify the car.
 
 ## Package and comparison evidence
 
-| SWFL | SHA-256 of `.bin` |
+| Calibration | SHA-256 of `.bin` |
 |---|---|
-| `260a` | `73bf0287b34265a63017c5c56812a54dc56e35c7bfbd6ca35b9936265d185e96` |
-| `260b` | `da9bff31e85f54ff310f50c9c87c717e434f7615060d6ab019bedfa5381ea64c` |
-| `4911` | `90a00986d2aacab30499e23eda8ef626fb2cefb0e4cb9d0951c4cfc9e2485aa7` |
-| `38a8` | `258ef7ebc9d76c75b95f9ab44eaac6a2525a8ade4f0394253ee209fa730241df` |
-| `38aa` | `e2546aa7d9cdf56c013f34ca839bea4bbd40ea3ed38ac3f932578c47d28a6f60` |
+| `BG2_HG_EU6` | `73bf0287b34265a63017c5c56812a54dc56e35c7bfbd6ca35b9936265d185e96` |
+| `BG2_DKG_EU6` | `da9bff31e85f54ff310f50c9c87c717e434f7615060d6ab019bedfa5381ea64c` |
+| `CSL_DKG_EU6` | `90a00986d2aacab30499e23eda8ef626fb2cefb0e4cb9d0951c4cfc9e2485aa7` |
+| `COMP_HG_EU6` | `258ef7ebc9d76c75b95f9ab44eaac6a2525a8ade4f0394253ee209fa730241df` |
+| `COMP_DKG_EU6` | `e2546aa7d9cdf56c013f34ca839bea4bbd40ea3ed38ac3f932578c47d28a6f60` |
 | Program `1a84` | `f077f4002d2f592042f7bd0c4107dd72ccbbf612d489b1df04fbaef40580ed73` |
 
 The XML maps source `0x000000–0x07FBFF` to target
@@ -34,7 +54,7 @@ segment contains descriptor/signature metadata; it is reported separately.
 Existing full-image offsets equal target addresses minus `0x80000000`;
 container offsets are not full-image offsets after the gap.
 
-The packaged `260b`/`4911` comparison matches all **8,393** differing
+The `BG2_DKG_EU6` versus `CSL_DKG_EU6` comparison matches all **8,393** differing
 address/value pairs in [the earlier full-image diff](Base_vs_CS.radiff.txt)
 exactly, including the descriptor segment. The four `1a84` XML-mapped
 program segments also match the previously researched
@@ -45,13 +65,14 @@ or prove the car currently contains those bytes.
 ### Three-way equality patterns
 
 Counts are **individual bytes**, not maps or independently meaningful
-calibration parameters. `a`, `b`, and `c` mean `260a`, `260b`, and `4911`.
+calibration parameters. Each row describes which of the three named
+calibrations have the same value at a changed byte.
 
-| Pattern | Main payload bytes | Descriptor-segment bytes | Interpretation |
+| Matching values | Main payload bytes | Descriptor-segment bytes | Interpretation |
 |---|---:|---:|---|
-| `a = b != c` | 8,141 | 7 | CS-associated lead, not proof it is independent of DKG |
-| `b = c != a` | 4,800 | 15 | Manual/DKG-associated lead, not proof of function |
-| `a = c != b` | 41 | 1 | Ambiguous |
+| `BG2_HG_EU6` = `BG2_DKG_EU6` ≠ `CSL_DKG_EU6` | 8,141 | 7 | CS-associated lead, not proof it is independent of DKG |
+| `BG2_DKG_EU6` = `CSL_DKG_EU6` ≠ `BG2_HG_EU6` | 4,800 | 15 | Manual/DKG-associated lead, not proof of function |
+| `BG2_HG_EU6` = `CSL_DKG_EU6` ≠ `BG2_DKG_EU6` | 41 | 1 | Ambiguous |
 | All different | 72 | 131 | Ambiguous; descriptor bytes include opaque metadata |
 
 In the payload, **4,918 of 8,141** CS-associated bytes and **463 of
@@ -65,14 +86,16 @@ irrelevant. An overlap is a lead, not a verified map or function.
 
 The supplied US Base manual/DKG pair (`260c`/`260d`), US CS DKG `4913`,
 and US Competition manual/DKG pair (`38ac`/`38ae`) provide additional
-controls. Of the 8,141 EU `a = b != c` payload bytes, **8,062** have
+controls. Of the 8,141 payload bytes where both EU Base calibrations match
+and CS differs, **8,062** have
 exactly the same DKG Base-to-CS byte values in the US pair. The other
 79 do not differ between the US DKG Base and CS at that byte; 29 of those
 also differ between EU and US Base values. This supports a repeated
 variant-associated pattern, not market-independent emissions or hardware
 compatibility.
 
-Of the 4,800 EU `b = c != a` payload bytes, **4,786** have identical
+Of the 4,800 payload bytes where EU Base DKG and CS match and Base manual
+differs, **4,786** have identical
 manual/DKG values in the EU Competition pair; **4,566** retain those exact
 values in all four Base/Competition manual/DKG pairs across EU and US.
 These are byte-level associations, not proof that any particular byte
@@ -88,7 +111,7 @@ Counts below are differing bytes over the indicated whole structure or
 explicit cell span, not cells. Existing XDF names and scales are hypotheses;
 the cited code traces establish only conditional paths, not live activation.
 
-| Candidate | Full-image offset and span | `260a` vs `260b` | `260b` vs `4911` | Evidence and boundary |
+| Candidate | Full-image offset and span | `BG2_HG_EU6` vs `BG2_DKG_EU6` | `BG2_DKG_EU6` vs `CSL_DKG_EU6` | Evidence and boundary |
 |---|---|---:|---:|---|
 | Load ceiling candidate | `0x1887B6`, 198 bytes | 0 | 160 | Same Base structure in the manual calibration; CS values change. Existing trace finds a conditional lookup and minimum, not a proven physical boost or power command. |
 | Modeled torque-limit pair | `0x1A7BEE` and `0x1A7D02`, 276 bytes each | 0 | 240 each | Manual cells are raw 5,500, CS 6,500; XDF labels them `0.1 Nm`. Stateful filtering and minimum logic are traced, but operating limits and drivetrain capacity are not established. |
@@ -99,12 +122,12 @@ the cited code traces establish only conditional paths, not live activation.
 | Start valve-lift candidate | `0x1A1A80`, 162 | 0 | 16 | Eight cell values change at one shared XDF-labeled temperature knot. The lookup is conditional; sensor identity and start-up/emissions effects remain unverified. |
 | Boost offset; eight pedal structures | `0x1A2312`, 98; `0x1A9108`, 2,704 | 0 | 0 | Stored maps match all three; `0x1A2310` changes `0 → 1` from Base to CS, so matching offset cells do not imply matching downstream behavior. |
 | Manual torque-request candidates | `0x1AC63A` and `0x1ABF5A`, 154 each | 0 each | 0 each | Same stored structures, but manual selection, live mode inputs, blend state and downstream behavior remain unverified. |
-| Sport / Sport+ gradient candidates | `0x1A6A48` / `0x1A6C90`, 188 each | 30 / 14 | 0 each | Manual and DKG variants differ; the corresponding `38a8`/`38aa` structures exactly match the `260a`/`260b` pair respectively. Preserve as manual-associated leads, not proven driver feel. |
+| Sport / Sport+ gradient candidates | `0x1A6A48` / `0x1A6C90`, 188 each | 30 / 14 | 0 each | Manual and DKG variants differ; the corresponding `COMP_HG_EU6` and `COMP_DKG_EU6` structures exactly match `BG2_HG_EU6` and `BG2_DKG_EU6`, respectively. Preserve as manual-associated leads, not proven driver feel. |
 | XDF “Rev match - 1” cells | `0x1A882E`, 180 | 102 | 0 | A conditional common-program lookup and separate associated timer value are now traced. Its physical signals and live role remain unverified; see the [shift-selector trace](../driver-modes/S55_shift_selector_research.md). |
 | XDF MT driver-request 3 cells | `0x1BA31E`, 256 | 72 | 0 | Competition manual/DKG cells exactly match the respective Base values. The name is unverified and surrounding gates and shared dependencies remain open. |
 
 In a related request structure at `0x1AC6D4`, the one cell that differs
-between DKG Base and CS already has the CS value in `260a`. Other cells
+between DKG Base and CS already has the CS value in `BG2_HG_EU6`. Other cells
 still differ, and a companion structure has a manual-specific axis
 breakpoint. The [manual companion comparison](../driver-modes/S55_sport_torque_map_research.md#factory-manual-eu6-comparison-of-companion-structures)
 records the three-way values and branch limitations.
@@ -115,11 +138,11 @@ and limitations, see [Base vs CS](S55_CS_comparison_research.md), the
 [pedal-map analysis](../driver-modes/S55_pedal_map_tables.md),
 [torque/mode traces](../driver-modes/S55_sport_torque_map_research.md),
 and [boost trace](../driver-modes/S55_boost_offset_research.md). The
-`260a` results above extend only the spans and stored switches checked
+`BG2_HG_EU6` results above extend only the spans and stored switches checked
 here, not every claim in those documents.
 
-One relevant switch difference is `0x1AE824 = 2` in `260a` and `1` in
-both `260b` and `4911`; the adjacent override switch `0x1AE823` is `0`
+One relevant switch difference is `0x1AE824 = 2` in `BG2_HG_EU6` and `1` in
+both `BG2_DKG_EU6` and `CSL_DKG_EU6`; the adjacent override switch `0x1AE823` is `0`
 in all three. The existing conditional trace uses the runtime-derived
 source when the stored switch is clear. That does not prove an override
 can never be active or the physical identity of the mode selector.
@@ -138,7 +161,7 @@ can never be active or the physical identity of the mode selector.
 
 No identified cluster currently satisfies all of: supported semantics,
 verified active manual path, and demonstrated independence from DKG,
-hardware, emissions/OBD and protection dependencies. **Retain `260a` as
+hardware, emissions/OBD and protection dependencies. **Retain `BG2_HG_EU6` as
 the research baseline; treat all transfer ideas as unresolved.**
 
 ### Hardware catalog leads, not a VIN match
@@ -160,11 +183,15 @@ establish safe boost, cooling capacity, or calibration interchangeability.
 ## Reproduce the inventory
 
 The script reads local user-supplied packages and does not construct an image.
-It writes only addresses, equality patterns, a Competition-pair equality
+It writes only addresses, named equality patterns, a Competition-pair equality
 flag, and overlapping XDF labels. Each CSV run groups consecutive changed
 bytes with the same three-way pattern and Competition flag; an XDF label
 means it overlaps at least one byte in the run, not necessarily every byte.
-No CSV row proves a map's identity or a safe transfer.
+No CSV row proves a map's identity or a safe transfer. The `equality` field
+names all three EU calibrations, for example
+`BG2_HG_EU6=BG2_DKG_EU6!=CSL_DKG_EU6`; `all-different` means all three
+values differ. This replaces the earlier single-letter values in the CSV
+and console output.
 
 Use the [pinned XDF](https://github.com/dmacpro91/BMW-XDFs/blob/54af7a610fc9df0270f4796feb16eceae36a9003/F%20series%20N55%20S55%20N13/00001A841D2801.xdf)
 (SHA-256 `b613f6ab706d25887e0a39b8deb047b1a8343a0c0e9cd96f672cdf716eac3560`)
@@ -172,7 +199,7 @@ and the linked public reference (SHA-256
 `54833b9029b46fdccb0985aef7d55166635510c63e00567f672db1fc80f99786`):
 
 ```sh
-python3 scripts/compare_s55_swfl.py s55_psdz/s55_psdz/swfl \
+python3 scripts/compare_s55_swfl.py bmw/swe/swfl \
   --xdf /path/to/00001A841D2801.xdf \
   --reference /path/to/00001A841D2801_original.bin \
   --radiff research/differences/Base_vs_CS.radiff.txt \

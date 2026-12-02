@@ -436,9 +436,11 @@ The table gives differing **bytes**, including headers, axes and cells;
 Competition manual/DKG pair and the `260c`/`260d` and `38ac`/`38ae`
 US pairs match the respective Base manual/DKG structures in every row
 below. US CS `4913` matches EU CS `4911` in each listed structure.
+The [calibration aliases](../differences/S55_manual_CS_gap_analysis.md#names-used-in-this-report)
+combine the XML variant, gearbox and market labels.
 This is corroborating byte evidence, not proof of a physical gearbox signal.
 
-| Structure header | Size | `260a` / `260b` | `260b` / `4911` | `260a` / `4911` |
+| Structure header | Size | `BG2_HG_EU6` / `BG2_DKG_EU6` | `BG2_DKG_EU6` / `CSL_DKG_EU6` | `BG2_HG_EU6` / `CSL_DKG_EU6` |
 |---|---:|---:|---:|---:|
 | `0x1AC6D4` | 286 | 24 | 2 | 22 |
 | `0x1AC7F2` | 286 | 2 | 0 | 2 |
@@ -476,7 +478,7 @@ python3 - <<'PY'
 from pathlib import Path
 from struct import unpack_from
 
-p = Path("s55_psdz/s55_psdz/swfl")
+p = Path("bmw/swe/swfl")
 ids = ("260a", "260b", "4911", "38a8", "38aa",
        "260c", "260d", "4913", "38ac", "38ae")
 d = {i: (p / f"swfl_0000{i}.bin.029_040_254").read_bytes() for i in ids}
@@ -484,12 +486,13 @@ checks = ((0x1AC6D4, 286, 24, 2, 22), (0x1AC7F2, 286, 2, 0, 2),
           (0x1ABFF4, 286, 0, 47, 47), (0x1AC112, 286, 19, 0, 19),
           (0x1AC230, 154, 0, 40, 40), (0x1AC2CA, 154, 0, 0, 0),
           (0x1AC364, 286, 2, 45, 45), (0x1AC482, 286, 16, 0, 16))
-for offset, length, ab, bc, ac in checks:
+for offset, length, manual_vs_dkg, dkg_vs_csl, manual_vs_csl in checks:
     s = offset - 0x180000
     table = {i: b[s:s + length] for i, b in d.items()}
-    difference = lambda x, y: sum(a != b for a, b in zip(x, y))
+    difference = lambda first, second: sum(left != right for left, right in zip(first, second))
     assert tuple(difference(table[x], table[y]) for x, y in
-                 (("260a", "260b"), ("260b", "4911"), ("260a", "4911"))) == (ab, bc, ac)
+                 (("260a", "260b"), ("260b", "4911"), ("260a", "4911"))) == (
+                     manual_vs_dkg, dkg_vs_csl, manual_vs_csl)
     assert all(table[i] == table["260a"] for i in ("38a8", "260c", "38ac"))
     assert all(table[i] == table["260b"] for i in ("38aa", "260d", "38ae"))
     assert table["4913"] == table["4911"]

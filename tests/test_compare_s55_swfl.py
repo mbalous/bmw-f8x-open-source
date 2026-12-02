@@ -48,8 +48,10 @@ class CompareSwflTests(unittest.TestCase):
                 rows = list(csv.DictReader(file))
             self.assertEqual(
                 [(row["target_start"], row["equality"], row["competition_pair_equal"]) for row in rows],
-                [("0x80180000", "a=b", "True"), ("0x80180001", "b=c", "False"),
-                 ("0x80180100", "a=c", "True"), ("0x80180101", "all-different", "True")],
+                [("0x80180000", "BG2_HG_EU6=BG2_DKG_EU6!=CSL_DKG_EU6", "True"),
+                 ("0x80180001", "BG2_DKG_EU6=CSL_DKG_EU6!=BG2_HG_EU6", "False"),
+                 ("0x80180100", "BG2_HG_EU6=CSL_DKG_EU6!=BG2_DKG_EU6", "True"),
+                 ("0x80180101", "all-different", "True")],
             )
 
     def test_segment_gaps_use_target_addresses(self):

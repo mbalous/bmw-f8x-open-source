@@ -40,6 +40,10 @@ The local `bmw/swe/swfl/` directory contains one S55 program package,
 | `4911`, `4913` | CSL-labeled DKG EU6 and US |
 | `4a33`, `4a37`, `4a3b` | CSL CN5, BG2 CN6 and Competition CN6, all DKG |
 
+The [gap analysis](research/differences/S55_manual_CS_gap_analysis.md#names-used-in-this-report)
+defines readable aliases such as `BG2_HG_EU6` and `CSL_DKG_EU6` alongside
+the exact XML labels and SWFL identifiers.
+
 Each package has a `.bin.<version>` payload, an `.xml.<version>` manifest,
 and an empty `.bsw.<version>` companion. The local `bmw/swe/swfk/`
 directory is empty. These packages are not stored in Git and do not
