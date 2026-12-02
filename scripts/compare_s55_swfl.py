@@ -17,7 +17,7 @@ VERSION = "029_040_254"
 BASE = 0x80000000
 
 
-def load_package(directory, identifier, version=VERSION):
+def package_layout(directory, identifier, version=VERSION):
     stem = f"swfl_0000{identifier}"
     binary = (directory / f"{stem}.bin.{version}").read_bytes()
     root = ET.parse(directory / f"{stem}.xml.{version}").getroot()
@@ -25,8 +25,7 @@ def load_package(directory, identifier, version=VERSION):
     xml_version = root.find(".//{*}SD[@SI='Version']")
     if ident is None or ident.text != f"0000{identifier}" or xml_version is None or xml_version.text != version:
         raise ValueError(f"{stem}: XML identity or version mismatch")
-    segments = {}
-    source_used = set()
+    segments = []
     for segment in root.findall(".//{*}FLASH-SEGMENT"):
         if segment.get("COMPRESSION-STATUS") != "UNCOMPRESSED":
             raise ValueError(f"{stem}: compressed segment is unsupported")
@@ -37,16 +36,22 @@ def load_package(directory, identifier, version=VERSION):
             return int(node.text, 16)
         first, last = number("SOURCE-START-ADDRESS"), number("SOURCE-END-ADDRESS")
         target, target_end = number("TARGET-START-ADDRESS"), number("TARGET-END-ADDRESS")
-        if last < first or target_end - target != last - first or last >= len(binary):
+        if first < 0 or target < 0 or last < first or target_end - target != last - first or last >= len(binary):
             raise ValueError(f"{stem}: invalid segment bounds")
-        for src, addr in zip(range(first, last + 1), range(target, target_end + 1)):
-            if src in source_used or addr in segments:
-                raise ValueError(f"{stem}: overlapping segments")
-            source_used.add(src)
-            segments[addr] = binary[src]
-    if len(source_used) != len(binary):
+        segments.append((first, last + 1, target, target_end + 1))
+    for column in (0, 2):
+        ordered = sorted(segments, key=lambda span: span[column])
+        if any(left[column + 1] > right[column] for left, right in zip(ordered, ordered[1:])):
+            raise ValueError(f"{stem}: overlapping segments")
+    if sum(last - first for first, last, _, _ in segments) != len(binary):
         raise ValueError(f"{stem}: segment coverage does not match binary size")
-    return binary, segments
+    return binary, root, sorted(segments, key=lambda span: span[2])
+
+
+def load_package(directory, identifier, version=VERSION):
+    binary, _, layout = package_layout(directory, identifier, version)
+    return binary, {target + offset: value for first, last, target, _ in layout
+                    for offset, value in enumerate(binary[first:last])}
 
 
 def xdf_spans(path):

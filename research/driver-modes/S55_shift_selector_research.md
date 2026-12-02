@@ -21,6 +21,18 @@ signal, operating mode, or safe calibration change.
 
 ## Conditional path in the common program
 
+Ghidra MCP confirmed the calls at `0x8029EA90`, `0x8029EAB0` and
+`0x8029EAB8` in the CSL DKG analysis copy. The shared `0x802CFF2E`
+routine is annotated `UpdateShiftRelatedControlCandidates`; this name does
+not identify a physical rev-match signal. Both DKG imports report a read
+reference from `0x802D0192` to `0x801888B2`. The table pointer at
+`0x802D0174–0x802D017E` is formed by `movh.a`/`lea` even though Ghidra
+lists no direct xref to `0x801A8810`. A stock `260a` payload view
+confirmed the zero timer and zero sample cells. A separate sparse `260a`
+and `1a84` import, built from the XML target ranges, reproduced the timer
+and code bytes and left the calibration hole unreadable. Neither view
+establishes how the live car enters this path.
+
 The supplied program `1a84-029.040.001` matches the mapped program bytes
 in the [previously analyzed public reference](../differences/S55_manual_CS_gap_analysis.md#package-and-comparison-evidence).
 Radare2 6.2.7 decodes the path below in that reference. A call to

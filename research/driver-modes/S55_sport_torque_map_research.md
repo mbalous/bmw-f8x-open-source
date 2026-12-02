@@ -569,7 +569,7 @@ the HG-US image is the owner's particular calibration.
 
 ### A separate Sport+ gradient candidate
 
-`FUN_802cb9de` reads selector `[a0+0x485]` at
+`UpdateStateShapedControlValue` (`0x802CB9DE`) reads selector `[a0+0x485]` at
 `0x802CBD68–0x802CBD9A`. Code `3` selects the XDF's
 `KF_F_SPORT_PLUS` table at header `0x1A6C90`; all other codes select
 `KF_F_SPORT` at `0x1A6A48`. The inputs are unsigned byte
@@ -612,6 +612,10 @@ and used to modify another intermediate; otherwise that factor is
 `0x10`. Its physical meaning and units are not identified. These
 separate gradient-related paths explain why selecting the same pedal
 family would not, by itself, prove identical dynamic response.
+The [priority-table trace](../differences/S55_manual_CS_gap_analysis.md#downstream-trace-bounded-control-update-and-bulk-range-check)
+shows which bounded stateful value these guarded paths can affect and
+where later routines consume it. It does not identify a physical torque
+signal or a direct actuator command.
 
 The XDF also has three “Rev match” tables at headers `0x1A8810`,
 `0x1A88E2` and `0x1A89B4`; their selection, mode association and
@@ -729,7 +733,8 @@ r2 -q -a tricore.cs -b 32 -m 0x80000000 \
 - Independently establish the four 10x6 tables' axis units, cell scale,
   and relationship to driver-request and boost-offset signals.
 - Compare a stock file generated for the owner's manual car; it would not
-  necessarily be a readout of any currently installed MHD tune.
+  necessarily be a readout of the installed calibration, which the owner
+  reports is currently not tuned.
 - If supported read-only logging is available, compare the selector byte
   and relevant configuration bits against known gearbox configurations
   and dashboard modes, including overlay state. A manual-car stock file

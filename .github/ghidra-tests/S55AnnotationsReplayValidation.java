@@ -4,6 +4,7 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 
 import ghidra.app.script.GhidraScript;
+import ghidra.program.model.listing.BookmarkType;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.Variable;
 import ghidra.program.model.symbol.Symbol;
@@ -25,6 +26,35 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
         for (int i = 0; i < 2; i++) {
             runScript("S55ResearchAnnotations.java");
             verifyAnnotations();
+            expectFunction(0x802cff2eL, "UpdateShiftRelatedControlCandidates");
+            expectFunction(0x802870f2L, "LookupSigned16TableSigned16Unsigned8Axes");
+            expectFunction(0x8029918aL, "StoreSignedControlAxisInput");
+            expectFunction(0x802cb9deL, "UpdateStateShapedControlValue");
+            expectFunction(0x800dfd20L, "AccumulateMemoryWordsViaPeripheral");
+            expectFunction(0x803562d0L, "ScaleAndCapPairedControlWords");
+            expectFunction(0x80356362L, "UpdateOrClearScaledControlPair");
+            expectFunction(0x80289e38L, "AccumulateBoundedQ16Step");
+            expectLabel(0x801a6538L, "state2_scaled_lookup_bit4_set");
+            expectLabel(0x801ffb78L, "variant_tail_copy_source");
+            expectLabel(0x80048404L, "bulk_accumulator_full_range_bounds");
+            expectLabel(0x801a90edL, "shift_candidate_extra_clamp_selector");
+            if (currentProgram.getBookmarkManager().getBookmark(toAddr(0x800eb1bcL),
+                    BookmarkType.NOTE, "S55 priority dataflow") == null) {
+                throw new AssertionError("Missing tail bulk-read bookmark");
+            }
+            if (currentProgram.getBookmarkManager().getBookmark(toAddr(0x8012e59cL),
+                    BookmarkType.NOTE, "S55 priority dataflow") == null) {
+                throw new AssertionError("Missing exported contribution consumer bookmark");
+            }
+            for (long address : new long[] {
+                    0x80356330L, 0x8035634cL, 0x800eb4e8L, 0x802d0f18L, 0x802c792aL,
+                    0x802d0fcaL, 0x8012e562L, 0x80148b80L, 0x8013aaaaL, 0x802d3822L,
+                    0x80357f20L, 0x80368df2L, 0x8013a9feL, 0x8034aa3aL, 0x8032c9a8L}) {
+                if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
+                        BookmarkType.NOTE, "S55 priority dataflow") == null) {
+                    throw new AssertionError("Missing priority bookmark at " + Long.toHexString(address));
+                }
+            }
         }
         println("S55 annotation replay validation passed");
     }

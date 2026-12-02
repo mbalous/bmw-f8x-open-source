@@ -3,9 +3,9 @@
 Research comparing local S55 DME binaries, especially Base and CS. The
 binaries are the source of truth for their contents; third-party XDF names
 and units are working interpretations, not proof of live vehicle behavior.
-The original full images are DKG-labeled. A matching reported manual
-calibration is now available as a separate PSdZData package, but neither
-it nor the comparison establishes what is currently flashed to the car.
+The original full images are DKG-labeled. The owner reports an untuned car
+running `260a`, matching a separate manual PSdZData package's identifiers;
+the installed bytes have not been independently verified.
 
 ## Repository layout
 
@@ -14,6 +14,14 @@ it nor the comparison establishes what is currently flashed to the car.
 - [`ghidra_scripts/`](ghidra_scripts/): annotation script and instructions.
 - [`research/`](research/): notes, raw comparison and [figures](research/figures/).
 - [`scripts/`](scripts/): comparison and chart tools; [`tests/`](tests/): Python tests.
+- [`xdf/F series N55 S55 N13/`](xdf/F%20series%20N55%20S55%20N13/):
+  tracked definitions and research notes from the
+  [BMW-XDFs fork](https://github.com/mbalous/BMW-XDFs) at revision
+  `bc6e33c1b1716a1a30e265ae8a8f25244f20016e`. The fork's
+  [binary index](https://github.com/mbalous/BMW-XDFs/blob/docs/bin-index/F%20series%20N55%20S55%20N13/BIN_INDEX.md)
+  identifies the paired reference binaries, which are not included
+  with these definitions. Its S55 examples are US manual, not the owner's
+  reported EU6 calibration. `MapSwitchBase` binaries are modified images.
 
 The Ghidra project moved from the repository root to `ghidra/`, and
 `images/` moved to `research/figures/`. Update external recent-project entries,

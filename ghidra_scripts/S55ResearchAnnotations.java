@@ -8,6 +8,7 @@ import ghidra.program.model.data.ShortDataType;
 import ghidra.program.model.data.Undefined2DataType;
 import ghidra.program.model.data.Undefined4DataType;
 import ghidra.program.model.data.UnsignedIntegerDataType;
+import ghidra.program.model.listing.BookmarkType;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.LocalVariableImpl;
 import ghidra.program.model.listing.ParameterImpl;
@@ -32,6 +33,7 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x802c41faL, "UpdateSelectorGatedOffsetCandidate"},
         {0x802c40d2L, "ComputeOffsetAdjustedRatioCandidate"},
         {0x802d18deL, "UpdatePedalAndMappedModeState"},
+        {0x802cff2eL, "UpdateShiftRelatedControlCandidates"},
         {0x80288138L, "LookupSignedByteTable2D"},
         {0x802ebabaL, "UpdateBoostRelatedSelectorAndControls"},
         {0x80286df2L, "LookupTable2DSignedUnsignedAxes"},
@@ -39,7 +41,17 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x8013a7a4L, "CopyRuntimeFlagsToControlInputs"},
         {0x80287272L, "LookupUnsigned16TableByteSigned16Axes"},
         {0x80286e52L, "LookupUnsigned8TableByteSigned16Axes"},
-        {0x80287bb0L, "InterpolateUnsigned8Table2D"}
+        {0x80287bb0L, "InterpolateUnsigned8Table2D"},
+        {0x80287b30L, "InterpolateSigned16Table2D"},
+        {0x802870f2L, "LookupSigned16TableSigned16Unsigned8Axes"},
+        {0x8029918aL, "StoreSignedControlAxisInput"},
+        {0x802cb9deL, "UpdateStateShapedControlValue"},
+        {0x802ea1e6L, "NormalizeIndexedControlInputs"},
+        {0x800eb0b6L, "CopyModeSelectedRangeBounds"},
+        {0x800dfd20L, "AccumulateMemoryWordsViaPeripheral"},
+        {0x803562d0L, "ScaleAndCapPairedControlWords"},
+        {0x80356362L, "UpdateOrClearScaledControlPair"},
+        {0x80289e38L, "AccumulateBoundedQ16Step"}
     };
 
     private static final Object[][] LABELS = {
@@ -78,7 +90,58 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x801b541cL, "xdf_candidate_ignition_main"},
         {0x801b3e76L, "xdf_candidate_ignition_protection"},
         {0x801a1a80L, "xdf_candidate_start_valve_lift_8x8"},
-        {0x80188324L, "shared_curve_start_map_multiplier"}
+        {0x80188324L, "shared_curve_start_map_multiplier"},
+        {0x801a5bd2L, "state1_below_threshold_bit4_set"},
+        {0x801a5cf2L, "state3_at_or_above_threshold_bit4_set"},
+        {0x801a6538L, "state2_scaled_lookup_bit4_set"},
+        {0x801a6658L, "state1_scaled_lookup_bit4_set"},
+        {0x801ffb78L, "variant_tail_copy_source"},
+        {0x801a53b8L, "control_selector_flag_lookup"},
+        {0x80048404L, "bulk_accumulator_full_range_bounds"},
+        {0x80048414L, "bulk_accumulator_split_range_bounds"},
+        {0x801a90edL, "shift_candidate_extra_clamp_selector"}
+    };
+
+    private static final Object[][] TRACE_BOOKMARKS = {
+        {0x802cbbd6L, "Stores table 0x801A53B8 bit 0 as selector bit 4 at [a0-0x1F2]."},
+        {0x802ccf68L, "Writes bit 4 of separate status byte [a0-0x1F0], not the table selector."},
+        {0x802cd558L, "Bit 6 at [a0-0x1F3] gates threshold and bounded step updates."},
+        {0x802cdb5cL, "Writes bounded signed step [a0-0x18CE] before integration into [a0-0x1880]."},
+        {0x802ce5eaL, "Publishes the selected control value, floored by [a0-0x1684], at [a0-0x1868]."},
+        {0x802c7712L, "Subtracts the published value from a guarded correction before clamping."},
+        {0x802ea286L, "Stores normalized gear-index candidate at [a0+0x4B1]; vehicle encoding unverified."},
+        {0x802cd5e0L, "State uses pre-reset comparison: 1 below first threshold, else 3 at/above second, else 2."},
+        {0x802d383cL, "Stores saturated sum of max(0, d1-d10) and the guarded difference addend at [a0-0x164A]."},
+        {0x8013afeaL, "Reads [a0-0x164A] as signed at the application a0 base; converts and exports it to 0xC0003574."},
+        {0x8012e59cL, "Caps unsigned 0xC0003574 contribution before addition and final limit selection."},
+        {0x8018003cL, "Stock calibration header endpoint is 0x801FFBFF; this is a range bound, not a decoded tail-field read."},
+        {0x800eb1bcL, "Bulk accumulator mode-4 span includes both copied tail words; no per-field read identified."},
+        {0x800eb536L, "Guarded bulk copy to 0x8087FB78 includes both conflict words; not a lookup."},
+        {0x8012e5faL, "Exports the base in the second control word. Status bit 4 can substitute 0xFFFF in both words."},
+        {0x80356308L, "First paired output: min(10000, (word * shared unsigned byte * 5) >> 11). Physical signal unknown."},
+        {0x80356330L, "Second paired output uses the same unsigned scaling and cap on the sibling base word."},
+        {0x8035634cL, "Loads shared scaling byte from offset 0x38 through the pointer at [a9+0x814]."},
+        {0x80356382L, "This wrapper writes zero to both normalized endpoints when its status bit is clear."},
+        {0x800eb4e8L, "Compares the bulk accumulation against a separate record slot, not a direct read of either tail word."},
+        {0x802d0ec0L, "One arbitration branch caps the signed sum from [a0-0x1758] against [a0-0x1762]."},
+        {0x802d0f18L, "Stores the selected candidate, floored by [a0-0x1760], into [a0-0x175E]; physical signal unknown."},
+        {0x802c780aL, "Alternate correction path updates the same Q16 state by a bounded saturating multiply-add."},
+        {0x802c7818L, "Publishes the signed correction to [a0-0x1D28] via a14, set at 0x802C7418."},
+        {0x802c792aL, "Stores a bounded candidate at [a0-0x1D2A], after adding and scaling the correction through [a0-0x1D26]."},
+        {0x802cffa2L, "Reads the same [a0-0x1D2A] slot as the correction path can write; adds it to the published control copy."},
+        {0x802d0f92L, "Reads back [a0-0x175E] indirectly through a3 set at 0x802D0F06."},
+        {0x802d0fcaL, "Publishes the later candidate to [a0-0x1828]; selector 0 at 0x801A90ED enables the extra signed clamp."},
+        {0x802d0fd6L, "Stores signed saturated difference of the later candidate and [a0-0x1696] into [a0-0x182A]."},
+        {0x8012e562L, "Stores paired base before contribution: unsigned saturated sum of helper result and shifted table lookup."},
+        {0x80148b80L, "Exports a scaled and offset form of [a0-0x1828] from its application RAM address 0xD00075D8."},
+        {0x8013aaaaL, "Exports the converted [a0-0x182A] difference; 0xC000354C receives the same result."},
+        {0x802d3822L, "Subtracts the original [a0-0x182A] value held in d10 before adding the guarded contribution."},
+        {0x80357f20L, "Sets status bit 2 only when 0xC00035C4 equals 0xC00029FE and is below the candidate export 0xC0003BB2."},
+        {0x80368df2L, "One path adds 0xC0003BB2 to a candidate and caps before this export to 0xC0003A68."},
+        {0x8013a9feL, "Exports a scaled difference from 0xC0003966 and 0xC000354E to 0xD000638E; physical identity unverified."},
+        {0x8034aa3aL, "Mirrors comparison status bit 2 of 0xD0000A4E as a byte at 0xC0005431."},
+        {0x8032c8acL, "Status bit 2 gates the table comparison that sets bit 0 of 0xD00009E8."},
+        {0x8032c9a8L, "The derived status bit 0 is one of several conditions that can set bit 0 of 0xD00009E7."}
     };
 
     @Override
@@ -146,6 +209,10 @@ public class S55ResearchAnnotations extends GhidraScript {
                 if (!found) {
                     currentProgram.getSymbolTable().createLabel(address, name, SourceType.USER_DEFINED);
                 }
+            }
+            for (Object[] entry : TRACE_BOOKMARKS) {
+                currentProgram.getBookmarkManager().setBookmark(toAddr((Long) entry[0]),
+                    BookmarkType.NOTE, "S55 priority dataflow", (String) entry[1]);
             }
             success = true;
         }
