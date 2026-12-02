@@ -12,7 +12,8 @@ it nor the comparison establishes what is currently flashed to the car.
 - **Base vs CS:** [comparison and Ghidra traces](research/differences/S55_CS_comparison_research.md),
   [turbo, compressor and ignition charts](research/differences/S55_base_cs_visual_comparison.md),
   and [raw byte diff](research/differences/Base_vs_CS.radiff.txt).
-- **Manual EU6 vs CS:** [three-way comparison and remaining gaps](research/differences/S55_manual_CS_gap_analysis.md).
+- **Manual EU6 vs CS:** [three-way comparison and remaining gaps](research/differences/S55_manual_CS_gap_analysis.md)
+  and [manual, DKG and CSL charts](research/differences/S55_manual_dkg_csl_charts.md).
 - **Driver modes:** [Sport torque-map research](research/driver-modes/S55_sport_torque_map_research.md),
   [shift-selector trace](research/driver-modes/S55_shift_selector_research.md),
   [pedal-map tables and charts](research/driver-modes/S55_pedal_map_tables.md),

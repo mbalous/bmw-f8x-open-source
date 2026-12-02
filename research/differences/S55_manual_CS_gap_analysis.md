@@ -111,6 +111,7 @@ records the three-way values and branch limitations.
 
 For detailed common-knot comparisons, formulas, individual branch addresses
 and limitations, see [Base vs CS](S55_CS_comparison_research.md), the
+[three-way charts](S55_manual_dkg_csl_charts.md), the
 [pedal-map analysis](../driver-modes/S55_pedal_map_tables.md),
 [torque/mode traces](../driver-modes/S55_sport_torque_map_research.md),
 and [boost trace](../driver-modes/S55_boost_offset_research.md). The

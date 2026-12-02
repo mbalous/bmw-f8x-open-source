@@ -92,8 +92,8 @@ FIGURES = {
 }
 
 
-def decode(image, table):
-    offset = table.offset
+def decode(image, table, origin=0):
+    offset = table.offset - origin
     n, m = struct.unpack_from("<BB", image, offset)
     if (n, m) != table.dimensions:
         raise ValueError(f"Unexpected dimensions at {offset:#x}: {n} x {m}")
@@ -108,9 +108,9 @@ def decode(image, table):
     return first, second, cells
 
 
-def slice_points(image, panel):
+def slice_points(image, panel, origin=0):
     table = TABLES[panel.table]
-    first, second, cells = decode(image, table)
+    first, second, cells = decode(image, table, origin)
     fixed_axis = (second, first)[panel.varying_axis]
     fixed_index = fixed_axis.index(panel.fixed_raw)
     varying = (first, second)[panel.varying_axis]
@@ -148,8 +148,8 @@ def text(x, y, value, css, anchor="start"):
     return f'<text x="{x}" y="{y}" class="{css}" text-anchor="{anchor}">{html.escape(value)}</text>'
 
 
-def render_panel(panel, images, x, y):
-    series = {name: slice_points(image, panel) for name, image in images.items()}
+def render_panel(panel, images, x, y, origin=0, series_names=("Base", "CS")):
+    series = {name: slice_points(images[name], panel, origin) for name in series_names}
     all_points = [point for points in series.values() for point in points]
     xticks = ticks(min(p[0] for p in all_points), max(p[0] for p in all_points))
     yticks = ticks(min(p[1] for p in all_points), max(p[1] for p in all_points))
@@ -175,7 +175,7 @@ def render_panel(panel, images, x, y):
         out.append(f'<line x1="{xx:.4f}" y1="{top}" x2="{xx:.4f}" y2="{top + height}" class="grid"/>')
         out.append(text(f"{xx:.4f}", top + height + 21, number(v), "tick", "middle"))
     out.append(f'<path d="M {left} {top} V {top + height} H {left + width}" class="axis"/>')
-    for name in ("Base", "CS"):
+    for name in series_names:
         points = series[name]
         coords = " ".join(f"{sx(p[0]):.4f},{sy(p[1]):.4f}" for p in points)
         out.append(f'<polyline points="{coords}" class="line {name.lower()}"/>')
