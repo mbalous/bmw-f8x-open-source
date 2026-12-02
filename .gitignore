@@ -1,9 +1,0 @@
-*.bin
-
-# Ghidra projects and exports contain the imported firmware.
-*.gpr
-*.rep/
-*.lock
-*.lock~
-*.gar
-*.gzf
