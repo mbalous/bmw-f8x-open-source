@@ -801,7 +801,8 @@ python3 - <<'PY'
 from pathlib import Path
 from struct import unpack_from
 
-base, cs = (Path(name).read_bytes() for name in ("Base.bin", "CS.bin"))
+base, cs = (Path(name).read_bytes() for name in (
+    "bmw/510_S55_BG2_EU6_DKG_254.bin", "bmw/510_S55_CSL_EU6_DKG_254.bin"))
 assert base[0x1a1a80:0x1a1aa2] == cs[0x1a1a80:0x1a1aa2]
 assert base[0x1a1a80:0x1a1a82] == bytes((8, 8))
 axes = unpack_from("<8h", base, 0x1a1a82), unpack_from("<8h", base, 0x1a1a92)
@@ -1137,22 +1138,22 @@ interpolation path uses unsigned halfword cell loads. See the
 From the repository root, run the byte diff and inspect the first referenced tables:
 
 ```sh
-radiff2 -n Base.bin CS.bin
-radiff2 -q Base.bin CS.bin > Base_vs_CS.new.txt
-r2 -q -c 's 0x1a7bee; px 312' Base.bin
-r2 -q -c 's 0x1a7bee; px 312' CS.bin
+radiff2 -n bmw/510_S55_BG2_EU6_DKG_254.bin bmw/510_S55_CSL_EU6_DKG_254.bin
+radiff2 -q bmw/510_S55_BG2_EU6_DKG_254.bin bmw/510_S55_CSL_EU6_DKG_254.bin > Base_vs_CS.new.txt
+r2 -q -c 's 0x1a7bee; px 312' bmw/510_S55_BG2_EU6_DKG_254.bin
+r2 -q -c 's 0x1a7bee; px 312' bmw/510_S55_CSL_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 's 0x802fd248; pd 12; s 0x802870f2; pd 35' Base.bin
+  -c 's 0x802fd248; pd 12; s 0x802870f2; pd 35' bmw/510_S55_BG2_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pd 48 @ 0x80282a6c; pd 65 @ 0x802fd244' Base.bin
+  -c 'pd 48 @ 0x80282a6c; pd 65 @ 0x802fd244' bmw/510_S55_BG2_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pd 24 @ 0x802ece68; pd 24 @ 0x802f5ea2' Base.bin
+  -c 'pd 24 @ 0x802ece68; pd 24 @ 0x802f5ea2' bmw/510_S55_BG2_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pd 125 @ 0x802ae8fa; pd 55 @ 0x802ec2de; pd 45 @ 0x802f84ba' Base.bin
+  -c 'pd 125 @ 0x802ae8fa; pd 55 @ 0x802ec2de; pd 45 @ 0x802f84ba' bmw/510_S55_BG2_EU6_DKG_254.bin
 python3 - <<'PY'
 import struct
-base = open("Base.bin", "rb").read()
-cs = open("CS.bin", "rb").read()
+base = open("bmw/510_S55_BG2_EU6_DKG_254.bin", "rb").read()
+cs = open("bmw/510_S55_CSL_EU6_DKG_254.bin", "rb").read()
 print("Load selectors:", base[0x197067], cs[0x197067])
 print("Load constants:",
       struct.unpack_from("<h", base, 0x183e72)[0],
@@ -1175,14 +1176,14 @@ aligns shared knots before comparing values:
 
 ```sh
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pD 0x1ac @ 0x802f5150; pD 0xe4 @ 0x802f8454' Base.bin
+  -c 'pD 0x1ac @ 0x802f5150; pD 0xe4 @ 0x802f8454' bmw/510_S55_BG2_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pD 0x200 @ 0x802f69b0; pD 0x126 @ 0x802d640e' Base.bin
+  -c 'pD 0x200 @ 0x802f69b0; pD 0x126 @ 0x802d640e' bmw/510_S55_BG2_EU6_DKG_254.bin
 python3 - <<'PY'
 import struct
 
-base = open("Base.bin", "rb").read()
-cs = open("CS.bin", "rb").read()
+base = open("bmw/510_S55_BG2_EU6_DKG_254.bin", "rb").read()
+cs = open("bmw/510_S55_CSL_EU6_DKG_254.bin", "rb").read()
 
 def table(data, offset, cell_format):
     rows, cols = data[offset:offset + 2]

@@ -21,12 +21,12 @@ it nor the comparison establishes what is currently flashed to the car.
 - **General:** [vehicle and DME identifiers](research/general/S55_vehicle_DME_identifiers.md).
 
 SVG charts are in [`images/`](images/). To regenerate the Base/CS comparison
-charts, place the matching local `Base.bin` and `CS.bin` in the repository
-root and run `python3 scripts/render_comparison_charts.py` from that directory.
+charts, run `python3 scripts/render_comparison_charts.py` from the repository
+root. The script defaults to the matching full images in `bmw/`.
 
 ## BMW software packages
 
-The local `bmw/swe/swfl/` directory contains one S55 program package,
+The `bmw/swe/swfl/` directory contains one S55 program package,
 `00001a84-029.040.001`, and 15 calibration packages, all version
 `029.040.254`:
 
@@ -45,9 +45,8 @@ defines readable aliases such as `BG2_HG_EU6` and `CSL_DKG_EU6` alongside
 the exact XML labels and SWFL identifiers.
 
 Each package has a `.bin.<version>` payload, an `.xml.<version>` manifest,
-and an empty `.bsw.<version>` companion. The local `bmw/swe/swfk/`
-directory is empty. These packages are not stored in Git and do not
-establish the car's current software or suitability for flashing.
+and an empty `.bsw.<version>` companion. These packages do not establish the
+car's current software or suitability for flashing.
 
 To regenerate the three-way charts from these packages:
 
@@ -55,7 +54,9 @@ To regenerate the three-way charts from these packages:
 python3 scripts/render_manual_cs_charts.py --packages bmw/swe/swfl
 ```
 
-The firmware, full-image binaries and Ghidra project are not stored in Git. The
-Ghidra project remains at the repository root; the
-[Ghidra annotation script](ghidra_scripts/README.md) records selected
-firmware-free research names for replay on matching imports.
+The full-image binaries are in [`bmw/`](bmw/). Open
+[`S55_Ghidra.gpr`](S55_Ghidra.gpr) alongside its required `S55_Ghidra.rep/`
+directory in Ghidra. Its `Base.bin` and `CS.bin` programs correspond to the
+BG2 and CSL full images, respectively. The
+[Ghidra annotation script](ghidra_scripts/README.md) can replay selected
+research names on matching imports.

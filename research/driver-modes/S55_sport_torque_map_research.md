@@ -655,8 +655,10 @@ python3 - <<'PY'
 from pathlib import Path
 import struct
 
-images = {name: Path(name + ".bin").read_bytes()
-          for name in ("Base", "CS")}
+images = {
+    "Base": Path("bmw/510_S55_BG2_EU6_DKG_254.bin").read_bytes(),
+    "CS": Path("bmw/510_S55_CSL_EU6_DKG_254.bin").read_bytes(),
+}
 tables = (0x1AC63A, 0x1AC5A0, 0x1ABEC0, 0x1ABF5A,
           0x1AC6D4, 0x1AC7F2, 0x1ABFF4, 0x1AC112,
           0x1AC230, 0x1AC2CA, 0x1AC364, 0x1AC482)
@@ -716,7 +718,7 @@ print("Base/CS selector code and state structures match; state cells verified")
 PY
 
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pD 0x36 @ 0x802D19AC; pD 0x76 @ 0x802D75AE; pD 0xB0 @ 0x802D788C; pD 0xB0 @ 0x802D7B84; pD 0x50 @ 0x802EA452' Base.bin
+  -c 'pD 0x36 @ 0x802D19AC; pD 0x76 @ 0x802D75AE; pD 0xB0 @ 0x802D788C; pD 0xB0 @ 0x802D7B84; pD 0x50 @ 0x802EA452' bmw/510_S55_BG2_EU6_DKG_254.bin
 ```
 
 ## Open questions

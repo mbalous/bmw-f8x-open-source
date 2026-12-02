@@ -16,6 +16,8 @@ owner; they have not been independently read from the car:
 
 ## Comparison with local binaries
 
+The file names in the table are the original analysis aliases; the corresponding
+images are in `bmw/` under their embedded variant labels with a `.bin` suffix.
 All four 4 MiB files contain identifiers matching the reported bootloader
 and software versions. Their apparent calibration identifiers differ from
 the reported `0000260a-029.040.254`:
