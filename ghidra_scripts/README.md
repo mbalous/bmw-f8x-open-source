@@ -8,6 +8,10 @@ and six locals. It does not back up other project changes or analysis.
 Changes made later in the GUI must also be added to this script to be
 versioned; they are not exported automatically.
 
+GitHub Actions compiles the script against Ghidra 11.4.2 and runs headless
+checks with a synthetic binary. These checks cover import guards and missing
+functions, not annotation replay against the copyrighted firmware.
+
 To reapply the annotations, import your own matching `Base.bin` or `CS.bin`
 into Ghidra as TriCore little-endian (`tricore:LE:32:default`), with image base
 `0x80000000`, and run analysis. Open the program, add `ghidra_scripts` to the
