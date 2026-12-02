@@ -16,6 +16,25 @@ reference** for this investigation. They have not been independently
 proven by the binary traces; other external names and units remain leads.
 Static files alone do not establish the running car's state or calibration.
 
+## Driver-facing behavior versus ECU evidence
+
+[BMW M's M4 setup description](https://www.bmw-m.com/en/topics/magazine-article-pool/how-to-use-m-setup.html)
+identifies Efficient as the default engine setting and Sport and Sport
+Plus as progressively sportier choices. It also describes wider exhaust
+flap opening in both Sport settings. This vehicle-level description does
+not identify the calibration tables or internal selector codes below.
+
+The F80/F82 technical training manual describes manual-transmission
+engine-speed adaptation for gear changes and states that engine
+Sport Plus disables it:
+[manual-transmission description](https://www.manualslib.com/manual/4598445/Bmw-F80.html?page=42#manual),
+[Sport Plus behavior](https://www.manualslib.com/manual/4598445/Bmw-F80.html?page=43#manual).
+This supports the owner's rev-matching observation for the documented
+vehicle, but it does not identify its switch in these firmware images.
+The owner's observations of more off-throttle burbles and frequent fan
+operation in Sport Plus remain leads, not verified DME command traces
+or evidence that the fan must run continuously.
+
 The owner supplied a forum description of four S55 tables and asked that
 the following associations be used as the reference for torque request
 and Sport-mode sensitivity. Offsets point to **cells**, not headers:
@@ -245,6 +264,27 @@ to `0xD001C837`. These paths do not identify what that runtime byte
 represents, whether it is the last writer, or when the producer runs
 relative to the selector.
 
+There is also a conditional trace to the counter input. If `a0` retains
+the startup value `0xD0008E00`, `[a0-0xBC1]` is `0xD000823F`.
+`CopyRuntimeFlagsToControlInputs` at `0x8013A874–0x8013A894` copies
+bit 6 of `0xD0000B1C` into bit 0 of that byte. The same routine copies
+bit 5 of `0xD0000A54` into bit 0 of `0xD0008209`; it is not the only
+observed writer of that gate.
+
+One producer of `0xD0000B1C` bit 6 is the code at
+`0x800A232C–0x800A24CE`, subject to its entry guards. It compares the
+unsigned halfword `[a0-0x58FA]` with two halfwords at offsets `+4`
+and `+0xA` in a structure addressed through `[a9+0x660]`. Above
+the latter threshold it sets `0xC0005320` to `1`; below the former
+it clears that byte; between thresholds it retains its previous value.
+It then sets bit 6 when the retained byte is zero and clears it
+otherwise. This is a threshold/hysteresis path, not an identified
+button signal. The pointer's target, input units, other writers and
+execution order remain unresolved. The code at `0x80063504` contains
+a data reference to this routine; that does not establish when it runs.
+These producer and copy instruction ranges are identical in Base, CS
+and the supplied HG-US file.
+
 The selector can therefore be reset or overridden rather than simply
 cycling on every input. Neither the counter input nor the override
 sources has been identified as a physical dashboard control. The nearby
@@ -412,14 +452,8 @@ pedal position, throttle angle, rear-wheel torque, or vehicle response.
 ### Example: pedal-map output at 3,000 RPM
 
 See [the interpolated line comparisons and complete RPM/pedal breakpoint
-tables](S55_pedal_map_tables.md) for the Comfort- and Sport-labeled maps
-and a conditional Sport+ candidate.
-
-![Comfort-labeled pedal-map output heatmap](../../images/S55_pedal_comfort.svg)
-
-![Sport-labeled pedal-map output heatmap](../../images/S55_pedal_sport.svg)
-
-![Sport+ conditional candidate; this duplicates the Sport-labeled map](../../images/S55_pedal_sport_plus.svg)
+tables](S55_pedal_map_tables.md) for the Comfort-, Sport- and Eco-labeled
+maps and the internal selector's relationship to them.
 
 The four 10x6 structures above do not by themselves establish a direct
 pedal-position-to-delivered-torque curve. Separate 12x12 structures are
@@ -452,9 +486,63 @@ by this example.
 All four 12x12 structures, including axes and cells, are identical in
 Base and CS. Within these binaries the Sport take-off and ordinary
 structures are also identical to each other, as are the two
-Comfort-labeled structures. This does not imply the complete Base and CS
-torque response is identical: other related tables differ, and both
-images are DKG-labeled rather than the owner's 6MT calibration.
+Comfort-labeled structures. The supplied HG-US image shares those four
+structures and the Eco pairs; see the linked pedal-map comparison for
+the selector trace and a differing upstream override constant. This does
+not imply identical complete torque response across these images or that
+the HG-US image is the owner's particular calibration.
+
+### A separate Sport+ gradient candidate
+
+`FUN_802cb9de` reads selector `[a0+0x485]` at
+`0x802CBD68–0x802CBD9A`. Code `3` selects the XDF's
+`KF_F_SPORT_PLUS` table at header `0x1A6C90`; all other codes select
+`KF_F_SPORT` at `0x1A6A48`. The inputs are unsigned byte
+`[a0+0x4B1]` and signed halfword `[a0-0x1234]`. The XDF does not give
+these axes physical units, and their live sources are not established.
+The helper brackets the axes and interpolates unsigned 16-bit cells.
+Cells use the XDF scale `raw/4096`, with the first-axis index varying
+slowly in memory.
+
+Both tables and axes are identical between Base and CS, but **not**
+identical to each other. Examples at shared raw axis knots:
+
+| First axis, raw | Second axis, raw | Sport, raw (XDF-scaled) | Sport+, raw (XDF-scaled) |
+|---:|---:|---:|---:|
+| 1 | 2400 | 4096 (1.000) | 4915 (1.200) |
+| 1 | 3600 | 4915 (1.200) | 6144 (1.500) |
+| 0 | 2400 | 4915 (1.200) | 4915 (1.200) |
+
+These are lookup cells, not a prediction of acceleration or throttle
+angle. The Sport signed axis contains `4800` where Sport+ contains
+`4000`; comparing array indices at that knot would compare different
+inputs. In the supplied HG-US image, both tables differ from Base/CS;
+its Sport+ byte axis ends `7, 7, 7`, so duplicate knots need special
+care and must not be interpreted as three distinct input values.
+
+The multiplier is used only on guarded branches. For example, at
+`0x802CE470–0x802CE4E2`, when the runtime condition and bit 5 of
+`0x1A74D2` are set, code multiplies the lookup by the selected byte at
+`0x1A74C2` for code `3` or `0x1A74C8` otherwise, shifts right 7 and
+saturates. Otherwise it uses unity (`0x1000`). The result scales another
+intermediate and is shifted right 12 and saturated. In Base and CS
+`0x1A74D2 = 0x3F` and those respective scale bytes are `0xC0` and
+`0x9A`; the runtime condition still matters. Other branches use
+different enable bits and scale bytes.
+
+The same selector and inputs also choose a separate unsigned-byte 10x8
+table at `0x1A6C24` for code `3`, or `0x1A6172` otherwise, at
+`0x802CBDA8–0x802CBDC6`. In one guarded branch its output is scaled
+and used to modify another intermediate; otherwise that factor is
+`0x10`. Its physical meaning and units are not identified. These
+separate gradient-related paths explain why selecting the same pedal
+family would not, by itself, prove identical dynamic response.
+
+The XDF also has three “Rev match” tables at headers `0x1A8810`,
+`0x1A88E2` and `0x1A89B4`; their selection, mode association and
+effect on a particular transmission remain untraced. The documented
+vehicle behavior above does not establish that these tables control it.
+No fan or exhaust-valve command has been tied to the selector above.
 
 ### A non-monotonic row matters for the inverse lookup
 

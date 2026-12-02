@@ -524,6 +524,8 @@ are not assumed to be interchangeable. In particular, the XDF has
 separate normal and sport ignition-offset maps, but no independently
 identified Sport+ ignition-offset map. The internal code `3` association
 below is a candidate for Sport+, not proof of its dashboard selection.
+For the separately documented vehicle-level modes, exhaust flaps and
+manual rev matching, see the [driver-facing summary](../driver-modes/S55_sport_torque_map_research.md#driver-facing-behavior-versus-ecu-evidence).
 
 #### Side-by-side: what the calibrations and traced paths affect
 
@@ -534,11 +536,11 @@ means Base versus CS, not that the Normal, Sport and Sport+ values match.
 
 | Feature | Normal | Sport | Sport+ | Evidence and limits |
 |---|---|---|---|---|
-| Driver torque gradient | Button mapping unknown. | Sport-labeled gradient map `0x1A6A48`. | Sport+-labeled gradient map `0x1A6C90`; selected when internal code is `3`. | At `0x802CBD68`, all codes other than `3` select the Sport-labeled map on this path. Both maps and axes are unchanged Base/CS; code `3` is only a candidate Sport+ association. This is a gradient multiplier, not a measured acceleration change. |
+| Driver torque gradient | Button mapping unknown. | Sport-labeled gradient map `0x1A6A48`. | Sport+-labeled gradient map `0x1A6C90`; selected when internal code is `3`. | Other codes select the Sport-labeled map; its downstream application is guarded. At raw axes `(1, 2400)` the cells are `1.000` and approximately `1.200` respectively by the XDF scale. Both maps and axes are unchanged Base/CS, but differ in the supplied HG-US image. Code `3` remains a candidate Sport+ association, not a measured acceleration change. |
 | Ignition-offset candidate | Normal-labeled map `0x1B7CFE`. | Sport-labeled map `0x1B7D2C`. | No separately identified Sport+ map. For internal code `3`, the traced lookup sets the flag that selects the Sport-labeled map. | Offset is applied only under the runtime enable and other conditions. Code `1` or `2` clears that flag on the traced producer path; button mappings, other writers and scheduling are not established. The Sport result is runtime-weighted. Both maps change Base/CS. |
 | Sound-labeled duration | Normal-labeled curve `0x1AB958`: at shared raw input `50`, `0 → 2 s`. | Sport-labeled curve `0x1AB946`: at shared raw input `50`, `4 → 3 s`. | No separately identified Sport+ duration curve; code `3` sets one input to the Sport-curve selector on the traced path. | Sport curve is selected by the ignition flag **or** `[a0+0x4B5] == 2`; otherwise Normal is selected. Axes also change, input units are uncertain, and multiple enable guards apply. This is not proof of audible exhaust behavior. |
 | Minimum-load candidate | No driver-Normal mapping established. | Sport-labeled curve: XDF `30%` at `5000 RPM`. | Sport+-labeled curve: XDF `40%` at `5000 RPM`. | Both curves and axes are unchanged Base/CS. Mask-controlled code can use both and take a maximum; one-table-per-button selection and physical effect remain unproven. |
-| Pedal / requested torque | Comfort-labeled pedal maps exist, but Comfort is not established as Normal. | Sport-labeled pedal maps and a Sport-labeled rear-wheel requested-torque candidate exist. | No separate Sport+ pedal map identified; internal code `3` influences the same map-selection/blending machinery. | Code traces the selector into flags and blends using both Sport- and Comfort-labeled map pairs, rather than proving a fixed map per button. The four maps are unchanged Base/CS. One cell of the requested-torque candidate changes from XDF `9% → 12.5%` at `0 km/h`, approximately `5%` input; resulting throttle response is unverified. |
+| Pedal / requested torque | Dashboard mapping unknown; the internal selector can settle on an Eco-labeled family. | Sport-labeled pedal maps and a Sport-labeled rear-wheel requested-torque candidate exist. | No separately labeled Sport+ pedal map identified; internal code `3` settles on the Sport-labeled family. | Codes `1`, `2`, `3` lead to Eco, Comfort, Sport respectively after settling; the dashboard mapping is unverified and transitions can blend. All eight Eco, Comfort and Sport structures are unchanged Base/CS. One cell of the requested-torque candidate changes from XDF `9% → 12.5%` at `0 km/h`, approximately `5%` input; resulting throttle response is unverified. |
 | Boost-bias candidate | No physical button mapping established. | Sport-labeled curve changes from XDF approximately `1.10 → 1.60` at `1500 RPM`. | No independently verified Sport+ association. | A different selector chooses this curve for values `1` and `3`; a delayed driver-mode code can feed it, subject to overrides. See the [boost trace](../driver-modes/S55_boost_offset_research.md). The value is dimensionless, not a proven boost-pressure command. |
 | Cooling / other vehicle settings | No driver-mode assignment established. | No driver-mode assignment established. | No driver-mode assignment established. | The changed high coolant-target curve has a traced selection path, but its selector is not linked to these buttons. Steering, dampers, transmission and other module behavior are outside what these binary traces establish. |
 
@@ -571,11 +573,14 @@ calibration at `0x1A9B98`, transition state and runtime inputs to prepare
 flags and weights before calling `0x802D128C`. Its gated lookups at
 `0x802D136C–0x802D147C` use the Sport-labeled pair with headers
 `0x1A9650` / `0x1A97A2` and Comfort-labeled pair
-`0x1A98F4` / `0x1A9A46`. The routine can select or blend within each
-pair and then combine the pairs using another weight; it can also combine
-another candidate. This establishes a code path from the internal
-selector to pedal-map calculations, not a one-to-one mapping from buttons
-to maps or a measured throttle response.
+`0x1A98F4` / `0x1A9A46`. It also uses Eco-labeled pairs
+`0x1A9108` / `0x1A925A` and `0x1A93AC` / `0x1A94FE`, selected by
+`[a0+0x4B7]`. The entries at `0x1A9B98` set the blend targets:
+after settling, codes `1`, `2`, `3` select Eco, Comfort, Sport
+respectively. Transitions can blend them. This is not a one-to-one
+mapping from dashboard buttons to maps or a measured throttle response.
+See the [pedal-map comparison](../driver-modes/S55_pedal_map_tables.md)
+for the table entries and the supplied HG-US comparison.
 
 | XDF-labeled feature | Base → CS comparison |
 |---|---|
@@ -590,6 +595,7 @@ to maps or a measured throttle response.
 | Sport boost-target offset, `0x1A232C` | The 36 cells and both axes are unchanged between images. |
 | Sport rear-wheel requested-torque candidate, `0x1AC702` | Axes unchanged; 1/120 cells changes at the XDF's `0 km/h`, approximately `5%` input knot: raw `2304 → 3200`, or `9% → 12.5%`. |
 | Sport and Comfort pedal maps, `0x1A9682`, `0x1A97D4`, `0x1A9926`, `0x1A9A78` | The four labeled take-off/ordinary tables and their axes are unchanged between images. |
+| Eco pedal maps, headers `0x1A9108`, `0x1A925A`, `0x1A93AC`, `0x1A94FE` | The four labeled take-off/ordinary structures and their axes are unchanged between images. |
 
 These are table values, not demonstrated on-road outcomes. The
 normal/sport duration curves have raw axes `50, 70, 500, 800` in Base
@@ -639,7 +645,10 @@ or of all enable paths.
 At `0x802CBD68–0x802CBD9A`, runtime byte `[a0+0x485] == 3`
 selects the Sport+-labeled gradient table, otherwise the Sport-labeled
 one; the caller's other conditions and driver-button mapping remain
-unresolved. At `0x802AE7E8–0x802AE88E`, mask-controlled paths can use
+unresolved. Its guarded downstream scaling, shared-knot examples and
+the differing HG-US tables are described in the
+[gradient trace](../driver-modes/S55_sport_torque_map_research.md#a-separate-sport-gradient-candidate).
+At `0x802AE7E8–0x802AE88E`, mask-controlled paths can use
 both the Sport- and Sport+-labeled minimum-load curves and take a
 maximum. This does not establish a simple one-table-per-button mapping.
 The Sport boost-bias curve is one option in a separate runtime

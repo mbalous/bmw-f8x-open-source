@@ -7,7 +7,9 @@ map to Ghidra addresses by adding `0x80000000`. The third-party XDF's names
 and units are useful interpretations, not proof of the physical signals.
 The owner's four accepted torque-map associations are a separate working
 reference; they do not prove which dashboard button produces a selector
-value. The stock files are DKG-labeled, not the owner's 6MT calibration.
+value. Base and CS are DKG-labeled; a separate supplied HG-US image is
+discussed in the [pedal-map comparison](S55_pedal_map_tables.md), but
+its boost paths have not been evaluated here.
 
 ## The offset table and its use
 
@@ -115,3 +117,8 @@ between Base and CS. Flash overlays, missed writers, runtime guards and
 live inputs remain limitations. Verify the selector and resulting
 pressure with compatible read-only logging before making physical or
 vehicle-specific claims.
+
+Separately, internal driver state `3` selects a Sport+-labeled gradient
+table, while its settled pedal family is Sport-labeled. Those paths
+have their own guards and must not be conflated with boost-selector
+code `3`; see the [gradient trace](S55_sport_torque_map_research.md#a-separate-sport-gradient-candidate).

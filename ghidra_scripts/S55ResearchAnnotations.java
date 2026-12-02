@@ -5,6 +5,7 @@ import ghidra.app.script.GhidraScript;
 import ghidra.program.model.data.IntegerDataType;
 import ghidra.program.model.data.PointerDataType;
 import ghidra.program.model.data.ShortDataType;
+import ghidra.program.model.data.Undefined2DataType;
 import ghidra.program.model.data.Undefined4DataType;
 import ghidra.program.model.data.UnsignedIntegerDataType;
 import ghidra.program.model.listing.Function;
@@ -31,12 +32,26 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x802c41faL, "UpdateSelectorGatedOffsetCandidate"},
         {0x802c40d2L, "ComputeOffsetAdjustedRatioCandidate"},
         {0x802d18deL, "UpdatePedalAndMappedModeState"},
+        {0x80288138L, "LookupSignedByteTable2D"},
         {0x802ebabaL, "UpdateBoostRelatedSelectorAndControls"},
         {0x80286df2L, "LookupTable2DSignedUnsignedAxes"},
-        {0x80288270L, "LookupByteTableLowerBracket"}
+        {0x80288270L, "LookupByteTableLowerBracket"},
+        {0x8013a7a4L, "CopyRuntimeFlagsToControlInputs"},
+        {0x80287272L, "LookupUnsigned16TableByteSigned16Axes"},
+        {0x80286e52L, "LookupUnsigned8TableByteSigned16Axes"},
+        {0x80287bb0L, "InterpolateUnsigned8Table2D"}
     };
 
     private static final Object[][] LABELS = {
+        {0x801a9108L, "xdf_candidate_pedal_eco_takeoff_at"},
+        {0x801a925aL, "xdf_candidate_pedal_eco_at"},
+        {0x801a93acL, "xdf_candidate_pedal_eco_takeoff"},
+        {0x801a94feL, "xdf_candidate_pedal_eco"},
+        {0x801a9b98L, "pedal_map_blend_target_table"},
+        {0x801a6a48L, "xdf_candidate_gradient_sport"},
+        {0x801a6c90L, "xdf_candidate_gradient_sport_plus"},
+        {0x801a6172L, "mode_other_gradient_companion_table"},
+        {0x801a6c24L, "mode_3_gradient_companion_table"},
         {0x801a9650L, "xdf_candidate_pedal_sport_takeoff"},
         {0x801a97a2L, "xdf_candidate_pedal_sport"},
         {0x801a98f4L, "xdf_candidate_pedal_comfort_takeoff"},
@@ -113,6 +128,10 @@ public class S55ResearchAnnotations extends GhidraScript {
             }
             applyLocal(bracket, "axis_end", "a2", 6);
             applyLocal(getFunctionAt(toAddr(0x802d18deL)), "pending_mode_ptr", "d14", 10);
+            applyLocal(getFunctionAt(toAddr(0x802d18deL)), "xdf_rpm_axis_input", "d13", 16);
+            applyStackLocal(getFunctionAt(toAddr(0x802d128cL)), "eco_map_output", -4, 2);
+            applyStackLocal(getFunctionAt(toAddr(0x802cb9deL)), "mode_gradient_lookup", -0x18, 4);
+            applyStackLocal(getFunctionAt(toAddr(0x802cb9deL)), "mode_companion_lookup", -0x1c, 4);
 
             for (Object[] entry : LABELS) {
                 monitor.checkCancelled();
@@ -134,6 +153,27 @@ public class S55ResearchAnnotations extends GhidraScript {
             currentProgram.endTransaction(transaction, success);
         }
         println("S55 annotations applied. Save the program to persist them.");
+    }
+
+    private void applyStackLocal(Function function, String name, int stackOffset, int size)
+            throws Exception {
+        for (Variable local : function.getLocalVariables()) {
+            if (local.isStackVariable() && local.getStackOffset() == stackOffset) {
+                if (local.getLength() != size) {
+                    throw new IllegalStateException("Conflicting stack local size at " + stackOffset);
+                }
+                if (!name.equals(local.getName())) {
+                    if (local.getSource() == SourceType.USER_DEFINED) {
+                        throw new IllegalStateException("Conflicting user-defined local: " + local.getName());
+                    }
+                    local.setName(name, SourceType.USER_DEFINED);
+                }
+                return;
+            }
+        }
+        function.addLocalVariable(new LocalVariableImpl(name,
+            size == 2 ? Undefined2DataType.dataType : Undefined4DataType.dataType,
+            stackOffset, currentProgram), SourceType.USER_DEFINED);
     }
 
     private void applyLocal(Function function, String name, String register, int firstUse)
