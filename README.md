@@ -76,3 +76,7 @@ The full-image binaries are in [`bmw/`](bmw/). Open
 programs correspond to the BG2 and CSL full images, respectively. The
 [Ghidra annotation script](ghidra_scripts/README.md) can replay selected
 research names on matching imports.
+
+GitHub Actions checks annotation replay on copies of the saved programs,
+runs the Python tests, validates the SWFL mappings and image comparisons, and
+checks that the six generated comparison charts match the committed SVGs.

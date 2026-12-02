@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '27'
       - name: Install Ghidra
         shell: bash
         run: |
@@ -25,19 +25,20 @@ jobs:
           archive="$RUNNER_TEMP/ghidra.zip"
           curl --fail --location --retry 3 \
             --output "$archive" \
-            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_11.4.2_build/ghidra_11.4.2_PUBLIC_20250826.zip
-          echo "795a02076af16257bd6f3f4736c4fc152ce9ff1f95df35cd47e2adc086e037a6  $archive" | sha256sum --check
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip
+          echo "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  $archive" | sha256sum --check
           unzip -q "$archive" -d "$RUNNER_TEMP"
       - name: Compile and exercise annotations
         shell: bash
         run: |
           set -euo pipefail
-          ghidra="$RUNNER_TEMP/ghidra_11.4.2_PUBLIC"
+          ghidra="$RUNNER_TEMP/ghidra_12.2_PUBLIC"
           classpath="$(find "$ghidra" -name '*.jar' -type f -print | paste -sd: -)"
           mkdir -p "$RUNNER_TEMP/classes" "$RUNNER_TEMP/project"
           javac -proc:none -cp "$classpath" -d "$RUNNER_TEMP/classes" \
             ghidra_scripts/S55ResearchAnnotations.java \
-            .github/ghidra-tests/S55AnnotationsValidation.java
+            .github/ghidra-tests/S55AnnotationsValidation.java \
+            .github/ghidra-tests/S55AnnotationsReplayValidation.java
           printf '\0\0\0\0' > "$RUNNER_TEMP/synthetic.bin"
           "$ghidra/support/analyzeHeadless" "$RUNNER_TEMP/project" S55Validation \
             -import "$RUNNER_TEMP/synthetic.bin" \
@@ -50,3 +51,53 @@ jobs:
             exit 1
           fi
           grep -Fq 'S55 annotation validation passed' "$RUNNER_TEMP/headless.log"
+      - name: Replay annotations on the saved programs
+        shell: bash
+        run: |
+          set -euo pipefail
+          ghidra="$RUNNER_TEMP/ghidra_12.2_PUBLIC"
+          mkdir -p "$RUNNER_TEMP/project"
+          cp -a ghidra/S55_Ghidra.gpr ghidra/S55_Ghidra.rep "$RUNNER_TEMP/project/"
+          for program in Base CS; do
+            case "$program" in
+              Base) image="$GITHUB_WORKSPACE/bmw/510_S55_BG2_EU6_DKG_254.bin" ;;
+              CS) image="$GITHUB_WORKSPACE/bmw/510_S55_CSL_EU6_DKG_254.bin" ;;
+            esac
+            log="$RUNNER_TEMP/$program-replay.log"
+            "$ghidra/support/analyzeHeadless" "$RUNNER_TEMP/project" S55_Ghidra \
+              -process "$program.bin" -noanalysis \
+              -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts;$GITHUB_WORKSPACE/.github/ghidra-tests" \
+              -postScript S55AnnotationsReplayValidation.java "$image" \
+              2>&1 | tee "$log"
+            if grep -Fq 'REPORT SCRIPT ERROR:' "$log"; then
+              exit 1
+            fi
+            grep -Fq 'S55 annotation replay validation passed' "$log"
+          done
+
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Python tests
+        run: python -m unittest discover -s tests -v
+      - name: Check SWFL comparison against the images
+        run: |
+          python scripts/compare_s55_swfl.py bmw/swe/swfl \
+            --radiff research/differences/Base_vs_CS.radiff.txt \
+            --reference bmw/510_S55_BG2_EU6_DKG_254.bin \
+            --cross-market
+      - name: Check generated charts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/figures"
+          python scripts/render_comparison_charts.py --output-dir "$RUNNER_TEMP/figures"
+          python scripts/render_manual_cs_charts.py --output-dir "$RUNNER_TEMP/figures"
+          for figure in "$RUNNER_TEMP"/figures/*.svg; do
+            cmp "$figure" "research/figures/$(basename "$figure")"
+          done

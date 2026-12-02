@@ -14,10 +14,11 @@ It does not back up other project changes or analysis. Save and version the
 project database to retain later GUI changes; they are not exported to this
 script automatically.
 
-GitHub Actions compiles the script against Ghidra 11.4.2 and runs headless
-checks with a synthetic binary, independently of the saved project. These
-checks cover import guards and missing functions, not annotation replay
-against the copyrighted firmware.
+GitHub Actions compiles the script against Ghidra 12.2, checks import guards
+and missing functions with a synthetic binary, and replays annotations twice
+on copies of both saved programs. It checks their hashes against the matching
+full images and verifies representative annotations, the signature and locals.
+The repository's saved project is not modified.
 
 To reapply the annotations, import either matching full image from `bmw/`
 into Ghidra as TriCore little-endian (`tricore:LE:32:default`), with image base
