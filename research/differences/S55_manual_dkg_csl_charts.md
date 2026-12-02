@@ -11,7 +11,7 @@ working interpretations, not confirmed physical definitions.
 
 ## Turbo control candidates
 
-![Manual, DKG and CSL turbo lookup slices](../../images/S55_manual_dkg_csl_turbo.svg)
+![Manual, DKG and CSL turbo lookup slices](../figures/S55_manual_dkg_csl_turbo.svg)
 
 The two Base packages contain identical structures for these selected
 tables; their lines therefore overlap. The CSL structures differ. Each
@@ -21,7 +21,7 @@ Conditional lookup results are not final wastegate commands.
 
 ## Ignition candidates
 
-![Manual, DKG and CSL ignition lookup slices](../../images/S55_manual_dkg_csl_ignition.svg)
+![Manual, DKG and CSL ignition lookup slices](../figures/S55_manual_dkg_csl_ignition.svg)
 
 Both Base packages again have identical structures for these selected
 maps. The protection panel fixes the common raw load knot `17000`;
@@ -30,7 +30,7 @@ These lookup slices are not final commanded spark timing.
 
 ## Shift-related table candidate
 
-![Manual, DKG and CSL shift-related stored cells](../../images/S55_manual_dkg_csl_shift.svg)
+![Manual, DKG and CSL shift-related stored cells](../figures/S55_manual_dkg_csl_shift.svg)
 
 The first table labeled “Rev match - 1” by the XDF has 180 stored byte
 cells. The manual package has 180 zeros; DKG and CSL have the same 102
@@ -49,7 +49,7 @@ python3 scripts/render_manual_cs_charts.py
 ```
 
 The generator checks the three package hashes and XML target mappings,
-renders the selected mapped spans and writes SVGs to `images/`.
+renders the selected mapped spans and writes SVGs to `research/figures/`.
 Use `--packages` and `--output-dir` to select other existing directories.
 Firmware is neither reconstructed nor written. For the broader evidence
 and preservation boundaries, see the [gap analysis](S55_manual_CS_gap_analysis.md).

@@ -116,7 +116,7 @@ def shift_chart(images):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packages", type=Path, default=Path("bmw/swe/swfl"))
-    parser.add_argument("--output-dir", type=Path, default=Path("images"))
+    parser.add_argument("--output-dir", type=Path, default=Path("research/figures"))
     args = parser.parse_args()
     images = load_inputs(args.packages)
     for key, filename in (("S55_comparison_turbo.svg", "S55_manual_dkg_csl_turbo.svg"),

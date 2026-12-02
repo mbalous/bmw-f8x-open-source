@@ -233,7 +233,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, default=Path("bmw/510_S55_BG2_EU6_DKG_254.bin"))
     parser.add_argument("--cs", type=Path, default=Path("bmw/510_S55_CSL_EU6_DKG_254.bin"))
-    parser.add_argument("--output-dir", type=Path, default=Path("images"))
+    parser.add_argument("--output-dir", type=Path, default=Path("research/figures"))
     args = parser.parse_args()
     images = {}
     for name, path in (("Base", args.base), ("CS", args.cs)):

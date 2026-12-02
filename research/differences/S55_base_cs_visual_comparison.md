@@ -16,7 +16,7 @@ hide Base beneath CS. Each panel has its own vertical scale.
 
 ## Turbo control candidates
 
-![Base and CS turbo control table slices](../../images/S55_comparison_turbo.svg)
+![Base and CS turbo control table slices](../figures/S55_comparison_turbo.svg)
 
 The I-factor slices fix the RPM-labeled input; the P candidate fixes flow
 at raw `22400` (approximately `194.44 g/s`). The D candidate fixes its first
@@ -38,7 +38,7 @@ their results are subsequently multiplied and saturated.
 
 ## Compressor characteristic candidate
 
-![Base and CS compressor characteristic table slices](../../images/S55_comparison_compressor.svg)
+![Base and CS compressor characteristic table slices](../figures/S55_comparison_compressor.svg)
 
 The fixed first-axis values are raw `13107`, `16548`, `19988`
 and `26214`, converted with the XDF's `raw/8192`. The shaded region is beyond
@@ -55,7 +55,7 @@ the chart is neither measured compressor power nor final controller output.
 
 ## Ignition candidates
 
-![Base and CS main and protection ignition table slices](../../images/S55_comparison_ignition.svg)
+![Base and CS main and protection ignition table slices](../figures/S55_comparison_ignition.svg)
 
 The main-map panels use the common load-labeled knots `60%`, `120%` and
 `170%`. At `3500 rpm` and `60%`, raw `70 → 68` gives `35° → 34°`
@@ -78,9 +78,9 @@ python3 scripts/render_comparison_charts.py
 
 The generator checks both documented SHA-256 hashes, reads table dimensions,
 signedness and raw values directly from the binaries, and writes the three
-SVGs in `images/`. It does not need the XDF at runtime; its candidate conversions are
-recorded in the script. File offsets in this note are raw offsets; the
-corresponding Ghidra addresses add `0x80000000`.
+SVGs in `research/figures/`. It does not need the XDF at runtime; its
+candidate conversions are recorded in the script. File offsets in this note
+are raw offsets; the corresponding Ghidra addresses add `0x80000000`.
 
 Ghidra's lookup helpers at `0x80287752` and `0x80287692` bracket the first
 axis from the header and the second from the subsequent array, then pass
