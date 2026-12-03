@@ -298,6 +298,15 @@ arithmetic right-shifts by one of halfwords at `0xD000283E`,
 zero. The XDF RPM interpretation remains a candidate; the upstream
 signal and physical scale were not independently verified.
 
+The saved Base and CSL DKG Ghidra programs now type the eight objects as
+`S55PriorityTable6x10`, with a two-byte count header, six signed 16-bit
+first-axis knots, ten byte second-axis knots and 60 signed 16-bit cells.
+The shared lookup at `0x802870F2` uses a variable-dimension header pointer;
+the interpolation helper at `0x80287B30` accepts cell and bracket pointers.
+The bracket's count, index and 16-bit fraction follow the producer and
+consumer instructions, and its two lookup locals are saved. These annotations
+do not establish the signed axis's physical identity or manual runtime state.
+
 #### Manual index reachability: conditional code paths, not gear labels
 
 This pass uses Base manual EU6 `260a`, Base DKG EU6 `260b`, and CSL DKG EU6

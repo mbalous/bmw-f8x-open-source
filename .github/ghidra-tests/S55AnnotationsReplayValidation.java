@@ -4,6 +4,7 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 
 import ghidra.app.script.GhidraScript;
+import ghidra.program.model.data.Structure;
 import ghidra.program.model.listing.BookmarkType;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.Variable;
@@ -63,6 +64,30 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
     }
 
     private void verifyAnnotations() {
+        expectStructure("S55TableHeader", 2, new int[] {0, 1},
+            new String[] {"bAxis1_count", "bAxis2_count"}, new String[] {"byte", "byte"});
+        expectStructure("S55AxisBracket", 4, new int[] {0, 1, 2},
+            new String[] {"bCount", "bIndex", "wFraction"}, new String[] {"byte", "byte", "ushort"});
+        expectStructure("S55PriorityTable6x10", 144, new int[] {0, 2, 14, 24},
+            new String[] {"header", "aAxis1", "aAxis2", "aCells"},
+            new String[] {"S55TableHeader", "short[6]", "byte[10]", "short[60]"});
+        for (long address : new long[] {0x801a5bd2L, 0x801a5c62L, 0x801a5cf2L, 0x801a5d82L,
+                0x801a6538L, 0x801a65c8L, 0x801a6658L, 0x801a66e8L}) {
+            var data = currentProgram.getListing().getDefinedDataAt(toAddr(address));
+            if (data == null || !"S55PriorityTable6x10".equals(data.getDataType().getName()) ||
+                data.getLength() != 144) {
+                throw new AssertionError("Missing typed priority table at " + Long.toHexString(address));
+            }
+        }
+        Function lookup = expectFunction(0x802870f2L, "LookupSigned16TableSigned16Unsigned8Axes");
+        expectSignature(lookup, new String[] {"table", "signed_axis_input", "byte_axis_input"},
+            new String[] {"S55TableHeader *", "int", "uint"}, new String[] {"a4:4", "d4:4", "d5:4"});
+        expectSignature(expectFunction(0x80287b30L, "InterpolateSigned16Table2D"),
+            new String[] {"cells", "axis1", "axis2"},
+            new String[] {"short *", "S55AxisBracket *", "S55AxisBracket *"},
+            new String[] {"a4:4", "a5:4", "a6:4"});
+        expectTypedStackLocal(lookup, "axis1_bracket", -4, "S55AxisBracket");
+        expectTypedStackLocal(lookup, "axis2_bracket", -8, "S55AxisBracket");
         Function bracket = expectFunction(0x80288de6L, "FindSigned16AxisBracket");
         expectFunction(0x802d18deL, "UpdatePedalAndMappedModeState");
         expectFunction(0x802d128cL, "ComputeBlendedPedalMapCandidates");
@@ -119,6 +144,48 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
         Function gradient = getFunctionAt(toAddr(0x802cb9deL));
         expectStackLocal(gradient, "mode_gradient_lookup", -0x18, 4);
         expectStackLocal(gradient, "mode_companion_lookup", -0x1c, 4);
+    }
+
+    private void expectStructure(String name, int size, int[] offsets, String[] names, String[] types) {
+        var type = currentProgram.getDataTypeManager().getDataType("/" + name);
+        if (!(type instanceof Structure structure) || structure.getLength() != size ||
+            structure.getNumDefinedComponents() != offsets.length) {
+            throw new AssertionError("Unexpected structure " + name);
+        }
+        var fields = structure.getDefinedComponents();
+        for (int i = 0; i < offsets.length; i++) {
+            if (fields[i].getOffset() != offsets[i] || !names[i].equals(fields[i].getFieldName()) ||
+                !types[i].equals(fields[i].getDataType().getDisplayName())) {
+                throw new AssertionError("Unexpected field " + name + "." + names[i]);
+            }
+        }
+    }
+
+    private void expectSignature(Function function, String[] names, String[] types, String[] storage) {
+        if (function.getParameterCount() != names.length ||
+            !"int".equals(function.getReturnType().getName()) ||
+            !"d2:4".equals(function.getReturn().getVariableStorage().toString())) {
+            throw new AssertionError("Unexpected signature: " + function.getName());
+        }
+        for (int i = 0; i < names.length; i++) {
+            Variable parameter = function.getParameter(i);
+            if (!names[i].equals(parameter.getName()) ||
+                !types[i].equals(parameter.getDataType().getDisplayName()) ||
+                !storage[i].equals(parameter.getVariableStorage().toString())) {
+                throw new AssertionError("Unexpected parameter " + i + " of " + function.getName());
+            }
+        }
+    }
+
+    private void expectTypedStackLocal(Function function, String name, int offset, String type) {
+        for (Variable local : function.getLocalVariables()) {
+            if (local.isStackVariable() && local.getStackOffset() == offset &&
+                name.equals(local.getName()) && type.equals(local.getDataType().getName()) &&
+                local.getLength() == 4) {
+                return;
+            }
+        }
+        throw new AssertionError("Missing typed stack local " + name);
     }
 
     private Function expectFunction(long address, String name) {

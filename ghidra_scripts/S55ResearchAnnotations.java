@@ -2,12 +2,19 @@
 //@category S55
 
 import ghidra.app.script.GhidraScript;
+import ghidra.program.model.data.ArrayDataType;
+import ghidra.program.model.data.ByteDataType;
+import ghidra.program.model.data.DataType;
+import ghidra.program.model.data.DataTypeConflictHandler;
 import ghidra.program.model.data.IntegerDataType;
 import ghidra.program.model.data.PointerDataType;
 import ghidra.program.model.data.ShortDataType;
+import ghidra.program.model.data.Structure;
+import ghidra.program.model.data.StructureDataType;
 import ghidra.program.model.data.Undefined2DataType;
 import ghidra.program.model.data.Undefined4DataType;
 import ghidra.program.model.data.UnsignedIntegerDataType;
+import ghidra.program.model.data.UnsignedShortDataType;
 import ghidra.program.model.listing.BookmarkType;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.LocalVariableImpl;
@@ -22,6 +29,11 @@ public class S55ResearchAnnotations extends GhidraScript {
         "c545c36c91bd5e6159c026fd6734daf841ce474c5b5c95846d8b2f646f2ffae2";
     private static final String CS_SHA =
         "18c4fea5992e46c8582c316d564383753c8761237ee5f0179467820fdff82f89";
+
+    private static final long[] PRIORITY_TABLES = {
+        0x801a5bd2L, 0x801a5c62L, 0x801a5cf2L, 0x801a5d82L,
+        0x801a6538L, 0x801a65c8L, 0x801a6658L, 0x801a66e8L
+    };
 
     private static final Object[][] FUNCTIONS = {
         {0x80288de6L, "FindSigned16AxisBracket"},
@@ -197,6 +209,43 @@ public class S55ResearchAnnotations extends GhidraScript {
                 }
             }
 
+            Structure header = ensureStructure("S55TableHeader",
+                new DataType[] {ByteDataType.dataType, ByteDataType.dataType},
+                new String[] {"bAxis1_count", "bAxis2_count"});
+            Structure axisBracket = ensureStructure("S55AxisBracket",
+                new DataType[] {ByteDataType.dataType, ByteDataType.dataType, UnsignedShortDataType.dataType},
+                new String[] {"bCount", "bIndex", "wFraction"});
+            Structure table = ensureStructure("S55PriorityTable6x10",
+                new DataType[] {header, new ArrayDataType(ShortDataType.dataType, 6, 2),
+                    new ArrayDataType(ByteDataType.dataType, 10, 1),
+                    new ArrayDataType(ShortDataType.dataType, 60, 2)},
+                new String[] {"header", "aAxis1", "aAxis2", "aCells"});
+            for (long address : PRIORITY_TABLES) {
+                var existing = currentProgram.getListing().getDefinedDataAt(toAddr(address));
+                if (existing == null) {
+                    var created = createData(toAddr(address), table);
+                    if (created == null || !created.getDataType().isEquivalent(table)) {
+                        throw new IllegalStateException("Cannot create priority table at " + Long.toHexString(address));
+                    }
+                }
+                else if (!existing.getDataType().isEquivalent(table)) {
+                    throw new IllegalStateException("Conflicting data at " + Long.toHexString(address));
+                }
+            }
+
+            Function lookup = getFunctionAt(toAddr(0x802870f2L));
+            applySignature(lookup, new DataType[] {new PointerDataType(header),
+                IntegerDataType.dataType, UnsignedIntegerDataType.dataType},
+                new String[] {"table", "signed_axis_input", "byte_axis_input"},
+                new String[] {"a4:4", "d4:4", "d5:4"});
+            Function interpolation = getFunctionAt(toAddr(0x80287b30L));
+            applySignature(interpolation, new DataType[] {new PointerDataType(ShortDataType.dataType),
+                new PointerDataType(axisBracket), new PointerDataType(axisBracket)},
+                new String[] {"cells", "axis1", "axis2"},
+                new String[] {"a4:4", "a5:4", "a6:4"});
+            applyTypedStackLocal(lookup, "axis1_bracket", -4, axisBracket);
+            applyTypedStackLocal(lookup, "axis2_bracket", -8, axisBracket);
+
             Function bracket = getFunctionAt(toAddr(0x80288de6L));
             if (!matchesBracketSignature(bracket)) {
                 if (bracket.getSignatureSource() == SourceType.USER_DEFINED) {
@@ -246,6 +295,90 @@ public class S55ResearchAnnotations extends GhidraScript {
             currentProgram.endTransaction(transaction, success);
         }
         println("S55 annotations applied. Save the program to persist them.");
+    }
+
+    private Structure ensureStructure(String name, DataType[] types, String[] names) {
+        Structure expected = new StructureDataType(name, 0);
+        for (int i = 0; i < types.length; i++) {
+            expected.add(types[i], names[i], null);
+        }
+        DataType existing = currentProgram.getDataTypeManager().getDataType("/" + name);
+        if (existing == null) {
+            existing = currentProgram.getDataTypeManager().addDataType(expected,
+                DataTypeConflictHandler.DEFAULT_HANDLER);
+        }
+        if (!(existing instanceof Structure actual) || actual.getLength() != expected.getLength() ||
+            actual.getNumDefinedComponents() != types.length) {
+            throw new IllegalStateException("Conflicting data type " + name);
+        }
+        for (int i = 0; i < types.length; i++) {
+            var actualField = actual.getDefinedComponents()[i];
+            var expectedField = expected.getDefinedComponents()[i];
+            if (actualField.getOffset() != expectedField.getOffset() ||
+                !names[i].equals(actualField.getFieldName()) ||
+                !actualField.getDataType().isEquivalent(types[i])) {
+                throw new IllegalStateException("Conflicting field in " + name + ": " + names[i]);
+            }
+        }
+        return actual;
+    }
+
+    private void applySignature(Function function, DataType[] types, String[] names, String[] storage)
+            throws Exception {
+        if (!matchesSignature(function, types, names, storage)) {
+            if (function.getSignatureSource() == SourceType.USER_DEFINED) {
+                throw new IllegalStateException("Conflicting user-defined signature: " + function.getName());
+            }
+            Variable[] parameters = new Variable[types.length];
+            for (int i = 0; i < types.length; i++) {
+                parameters[i] = new ParameterImpl(names[i], types[i], currentProgram);
+            }
+            function.updateFunction("__stdcall", new ReturnParameterImpl(IntegerDataType.dataType, currentProgram),
+                Function.FunctionUpdateType.DYNAMIC_STORAGE_ALL_PARAMS, false,
+                SourceType.USER_DEFINED, parameters);
+            if (!matchesSignature(function, types, names, storage)) {
+                throw new IllegalStateException("Unexpected signature storage: " + function.getName());
+            }
+        }
+    }
+
+    private boolean matchesSignature(Function function, DataType[] types, String[] names, String[] storage) {
+        if (function.getParameterCount() != types.length ||
+            !function.getReturnType().isEquivalent(IntegerDataType.dataType) ||
+            !"d2:4".equals(function.getReturn().getVariableStorage().toString())) {
+            return false;
+        }
+        for (int i = 0; i < types.length; i++) {
+            Variable parameter = function.getParameter(i);
+            if (!names[i].equals(parameter.getName()) ||
+                !parameter.getDataType().isEquivalent(types[i]) ||
+                !storage[i].equals(parameter.getVariableStorage().toString())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void applyTypedStackLocal(Function function, String name, int offset, DataType type)
+            throws Exception {
+        for (Variable local : function.getLocalVariables()) {
+            if (local.isStackVariable() && local.getStackOffset() == offset) {
+                if (local.getLength() != type.getLength() ||
+                    (local.getSource() == SourceType.USER_DEFINED &&
+                     (!name.equals(local.getName()) || !local.getDataType().isEquivalent(type)))) {
+                    throw new IllegalStateException("Conflicting stack local at " + offset);
+                }
+                if (!local.getDataType().isEquivalent(type)) {
+                    local.setDataType(type, SourceType.USER_DEFINED);
+                }
+                if (!name.equals(local.getName())) {
+                    local.setName(name, SourceType.USER_DEFINED);
+                }
+                return;
+            }
+        }
+        function.addLocalVariable(new LocalVariableImpl(name, type, offset, currentProgram),
+            SourceType.USER_DEFINED);
     }
 
     private void applyStackLocal(Function function, String name, int stackOffset, int size)

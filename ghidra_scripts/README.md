@@ -30,7 +30,14 @@ documents the images' mapped and uncovered bytes.
 
 This script replays selected research annotations on matching imports: 35
 functions, 47 data labels, 56 trace bookmarks, the axis-bracket signature,
-and six locals.
+two lookup/interpolation signatures, three data structures, and eight locals.
+`S55PriorityTable6x10` describes all eight 144-byte priority objects;
+`S55TableHeader` keeps the shared lookup's variable dimensions explicit.
+`S55AxisBracket` describes the count, index and 16-bit interpolation fraction
+passed on the stack. The two committed bracket locals preserve their axis
+roles. The helper signatures preserve the observed TriCore argument and return
+registers; the returned value is a sign-extended 16-bit interpolation result.
+These types describe storage and code roles, not physical units or live behavior.
 The index annotations distinguish ratio buckets, negative sentinels and
 conditional masking from unverified physical gear positions; see the
 [manual-index findings](../research/differences/S55_manual_CS_gap_analysis.md#manual-index-reachability-conditional-code-paths-not-gear-labels).
