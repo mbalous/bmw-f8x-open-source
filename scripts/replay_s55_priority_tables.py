@@ -58,6 +58,7 @@ def lookup(data, x, y):
 
 
 def select_state(value, low, high):
+    """Replay table-selected state only; downstream status-bit propagation is not modeled."""
     return 1 if value < low else 2 if value < high else 3
 
 

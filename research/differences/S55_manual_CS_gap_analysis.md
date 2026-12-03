@@ -466,6 +466,24 @@ computer moves its internal value in stages 1 and 2. That value feeds
 several corrections/limits; the evidence does not say which physical
 quantity the paired output limits.
 
+The status trace was followed one step further in the canonical `CS.bin`.
+At `0x8032C9A4–0x8032C9D6`, `jnz.t` at `0x8032C9A8` tests **bit 0 only**
+of `0xD00009E8`; when set, `0x8032C9D0` sets bit 0 of `0xD00009E7`.
+With that bit clear, `0xD0000AEB.bit1`, `0xD0000A95.bit4`,
+`0xD0000A77.bit4`, `0xD00009E9.bit2`, or `0xD00008BC.bit5` can
+independently set the same output; `0x8032C9D6` clears it when those
+checks all fail. This is not an exclusive consequence of the table path.
+In `FUN_8012BE52`, `0x8012BFE4–0x8012BFE8` tests `0xD00009E7.bit0`;
+the true branch reaches `0x8012C00E`, setting `0xD0000A74.bit4`, and
+`0x8012C012` clears bit 1 of `0xD00009E7` (not bit 0). A separate test
+at `0x8012BFEC–0x8012BFF0` tests bit 1 of the same byte and shares that
+branch. At `0x8012C01C–0x8012C032`, `0xD00009E7.bit2` is set if either
+`0xD0000A74.bit4` or `0xD00009E6.bit2` is set. Other consumers of
+`0xD0000A74` test different bits: for example, `0x80305E12` tests bit 5
+and `0x803682F4` tests bit 2. This confirms internal flag propagation,
+not a named diagnostic signal, message field, actuator request, or
+vehicle function. The exact vehicle-facing identity remains unresolved.
+
 #### CSL versus Base manual: whole-table comparison, not a transfer
 
 Run `python3 scripts/replay_s55_priority_tables.py --compare`. The
