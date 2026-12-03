@@ -51,7 +51,9 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x800dfd20L, "AccumulateMemoryWordsViaPeripheral"},
         {0x803562d0L, "ScaleAndCapPairedControlWords"},
         {0x80356362L, "UpdateOrClearScaledControlPair"},
-        {0x80289e38L, "AccumulateBoundedQ16Step"}
+        {0x80289e38L, "AccumulateBoundedQ16Step"},
+        {0x8012be52L, "UpdateDelayedEventInhibitAndStatus"},
+        {0x8012b7dcL, "AccumulateSixChannelEventWindows"}
     };
 
     private static final Object[][] LABELS = {
@@ -141,7 +143,13 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x8013a9feL, "Exports a scaled difference from 0xC0003966 and 0xC000354E to 0xD000638E; physical identity unverified."},
         {0x8034aa3aL, "Mirrors comparison status bit 2 of 0xD0000A4E as a byte at 0xC0005431."},
         {0x8032c8acL, "Status bit 2 gates the table comparison that sets bit 0 of 0xD00009E8."},
-        {0x8032c9a8L, "The derived status bit 0 is one of several conditions that can set bit 0 of 0xD00009E7."}
+        {0x8032c9a8L, "The derived status bit 0 is one of several conditions that can set bit 0 of 0xD00009E7."},
+        {0x8012c042L, "Combined inhibit D00009E7.bit2 sets bit3 and reloads byte D000070B; the alternate path holds bit3 while decrementing that counter."},
+        {0x8012c07aL, "Inserts 1 into the right-shifted [a0-0x7C88] history at index D0000711 when the held inhibit is set."},
+        {0x8012c10eL, "Copies the earlier D0000A74.bit4 snapshot into bit0 of packed status [a0-0x6B4E]; not a verified diagnostic identifier."},
+        {0x8012c346L, "Sets D0000A74.bit6 if D0000AE6.bit7, D0000A79.bit3, or the second history low bit is set; 8012C34C clears it otherwise."},
+        {0x8012b826L, "D0000A74.bit6 skips the six-channel counter/reporting body and reaches the clear of D0000AA0.bit0; not a proven manual-only path."},
+        {0x8012ba10L, "Calls shared indexed reporting-state helper with handle derived from [a1-0x7E56] and channel index. Misfire-monitor interpretation remains a candidate."}
     };
 
     @Override

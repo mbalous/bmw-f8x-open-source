@@ -473,7 +473,8 @@ With that bit clear, `0xD0000AEB.bit1`, `0xD0000A95.bit4`,
 `0xD0000A77.bit4`, `0xD00009E9.bit2`, or `0xD00008BC.bit5` can
 independently set the same output; `0x8032C9D6` clears it when those
 checks all fail. This is not an exclusive consequence of the table path.
-In `FUN_8012BE52`, `0x8012BFE4–0x8012BFE8` tests `0xD00009E7.bit0`;
+In `UpdateDelayedEventInhibitAndStatus` (`0x8012BE52`),
+`0x8012BFE4–0x8012BFE8` tests `0xD00009E7.bit0`;
 the true branch reaches `0x8012C00E`, setting `0xD0000A74.bit4`, and
 `0x8012C012` clears bit 1 of `0xD00009E7` (not bit 0). A separate test
 at `0x8012BFEC–0x8012BFF0` tests bit 1 of the same byte and shares that
@@ -483,6 +484,61 @@ branch. At `0x8012C01C–0x8012C032`, `0xD00009E7.bit2` is set if either
 and `0x803682F4` tests bit 2. This confirms internal flag propagation,
 not a named diagnostic signal, message field, actuator request, or
 vehicle function. The exact vehicle-facing identity remains unresolved.
+
+#### Delayed inhibit reaches a six-channel event monitor
+
+The next static pass follows that same bit, rather than treating every
+reference to its containing byte as a consumer. It establishes a
+conditional **monitoring/reporting dependency**, not a physical actuator
+endpoint or a verified DTC name:
+
+| Landmark | Observed role |
+|---|---|
+| `0x8012C036–0x8012C05E` | Combined inhibit `0xD00009E7.bit2` sets bit 3 and reloads byte counter `0xD000070B` from `0xD0000713`. When bit 2 clears, bit 3 stays set while the nonzero counter decrements; a later invocation observing zero clears bit 3. |
+| `0x8012C062–0x8012C07E` | The routine shifts the unsigned word at `[a0-0x7C88]` right by one. With the held bit 3 set, it inserts a `1` at the index held in `0xD0000711`. The index starts at `7` and can receive an additional byte offset earlier in the routine. |
+| `0x8012C0AC–0x8012C0C0` and `0x8012C10E` | The history's low bit becomes `0xD0000AE6.bit7`; separately, the earlier `0xD0000A74.bit4` snapshot becomes bit 0 of the packed halfword at `[a0-0x6B4E]`. Other inputs can independently make that packed status nonzero. |
+| `0x8012C330–0x8012C34C` | The routine sets `0xD0000A74.bit6` when `0xD0000AE6.bit7`, `0xD0000A79.bit3`, or the low bit of a second history word at `[a0-0x7C84]` is set; otherwise it clears bit 6. The second history has a separate input path. |
+| `0x8012B822–0x8012B826` | That exact bit 6 bypasses the counter/reporting body of `AccumulateSixChannelEventWindows` (`0x8012B7DC`), reaching the clear of `0xD0000AA0.bit0` near the return. The routine's initial history update precedes this gate and still executes. |
+| `0x8012B9DA–0x8012BA10` | On a qualified, non-inhibited path, a channel index adjusts the low 12 bits of a handle through `0x8008DE64`; the result is passed to the shared indexed reporting-state helper `0x8008DF46`. That helper updates indexed state and can call `0x8008EA12`; this is not yet a decoded diagnostic code. |
+
+The six-channel routine maintains individual and alternating-group counters,
+has a `600`-count window (conditionally multiplied by a calibration byte),
+and a separate `3000`-count window. It reports both indexed-channel and
+aggregate handles. These observations make **misfire monitoring a candidate
+function**, but do not establish it: the event source, channel-to-cylinder
+mapping, invocation rate, and diagnostic metadata have not been independently
+decoded. In particular, do not translate those counts into revolutions or
+time, or claim that this path disables misfire detection in the car.
+
+The observed application initialization at `0x80116020–0x8011602C`
+sets `a0 = 0xD0008E00` and `a1 = 0x800387F0`. Under that context,
+the indexed reporting handle at `[a1-0x7E56]` is the stored word
+`0x84D8` at `0x8003099A`; the six adjusted low-12-bit indices are
+`0x4D8–0x4DD`. The aggregate handle at `[a1-0x7E2E]` is `0x84C4`
+at `0x800309C2`. These are **internal handles, not BMW fault numbers
+or SAE P-codes**. The pointer directory used through `a9` is selected
+dynamically by `0x800EB8C4`; this pass does not assume a fixed directory
+base or resolve its diagnostic metadata.
+
+The new code ranges and handle words match the XML-mapped
+`1a84-029.040.001` bytes in both Base DKG `260b` and CSL DKG `4911`
+full references, identified above. The Ghidra import hash for `CS.bin`
+matches the current CSL full reference
+`18c4fea5992e46c8582c316d564383753c8761237ee5f0179467820fdff82f89`.
+Ghidra and radare2 agree on the relevant bit stores. An independent
+Capstone `5.0.7` read prints immediate `1` for the clear encodings too;
+do not use that rendering to interpret `st.t`. For example,
+`D5 DA A7 70` at `0x8012C02C` sets bit 2 while `D5 D2 A7 70`
+at `0x8012C032` clears it. Likewise `D5 DE B4 90` /
+`D5 D6 B4 90` at `0x8012C346` / `0x8012C34C` set/clear bit 6.
+
+This narrows the next static target to the indexed reporting metadata and
+the six-channel event source. It also strengthens the reason not to approve
+a table transfer from driver-feel reasoning alone: a conditional downstream
+path can affect monitor accumulation/reporting. It does **not** show that
+changing a table changes that inhibit during a real drive. The intervening
+guards, alternate causes, history, scheduling and physical signal identity
+still need closure. The paired numeric limit remains physically unnamed.
 
 #### CSL versus Base manual: whole-table comparison, not a transfer
 

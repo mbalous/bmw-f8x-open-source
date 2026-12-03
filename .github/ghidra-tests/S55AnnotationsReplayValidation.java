@@ -49,7 +49,9 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
             for (long address : new long[] {
                     0x80356330L, 0x8035634cL, 0x800eb4e8L, 0x802d0f18L, 0x802c792aL,
                     0x802d0fcaL, 0x8012e562L, 0x80148b80L, 0x8013aaaaL, 0x802d3822L,
-                    0x80357f20L, 0x80368df2L, 0x8013a9feL, 0x8034aa3aL, 0x8032c9a8L}) {
+                    0x80357f20L, 0x80368df2L, 0x8013a9feL, 0x8034aa3aL, 0x8032c9a8L,
+                    0x8012c042L, 0x8012c07aL, 0x8012c10eL, 0x8012c346L, 0x8012b826L,
+                    0x8012ba10L}) {
                 if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
                         BookmarkType.NOTE, "S55 priority dataflow") == null) {
                     throw new AssertionError("Missing priority bookmark at " + Long.toHexString(address));
@@ -64,6 +66,8 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
         expectFunction(0x802d18deL, "UpdatePedalAndMappedModeState");
         expectFunction(0x802d128cL, "ComputeBlendedPedalMapCandidates");
         expectFunction(0x802ebabaL, "UpdateBoostRelatedSelectorAndControls");
+        expectFunction(0x8012be52L, "UpdateDelayedEventInhibitAndStatus");
+        expectFunction(0x8012b7dcL, "AccumulateSixChannelEventWindows");
         expectLabel(0x801a9108L, "xdf_candidate_pedal_eco_takeoff_at");
         expectLabel(0x801a2312L, "xdf_candidate_boost_sport_offset_6x6");
         expectLabel(0x801b541cL, "xdf_candidate_ignition_main");

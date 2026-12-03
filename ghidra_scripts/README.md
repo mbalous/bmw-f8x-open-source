@@ -28,8 +28,8 @@ single contiguous raw import gives incorrect addresses. The
 [package comparison](../research/general/S55_vehicle_DME_identifiers.md#base-and-competition-images-and-swfl-packages)
 documents the images' mapped and uncovered bytes.
 
-This script replays selected research annotations on matching imports: 28
-functions, 45 data labels, 39 trace bookmarks, the axis-bracket signature,
+This script replays selected research annotations on matching imports: 30
+functions, 45 data labels, 45 trace bookmarks, the axis-bracket signature,
 and six locals.
 It does not back up other project changes or analysis. Save and version the
 project database to retain later GUI changes; they are not exported to this
