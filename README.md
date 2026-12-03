@@ -1,11 +1,14 @@
 # S55 calibration research
 
-Research comparing local S55 DME binaries, especially Base and CS. The
-binaries are the source of truth for their contents; third-party XDF names
-and units are working interpretations, not proof of live vehicle behavior.
-The original full images are DKG-labeled. The owner reports an untuned car
-running `260a`, matching a separate manual PSdZData package's identifiers;
-the installed bytes have not been independently verified.
+This repository compares Base and CSL-labelled S55 calibrations and assesses
+a future CSL-derived EU6 manual calibration. The intended baseline is manual
+EU6 `260a`: use it for transmission-related functionality, with `4911` as
+the candidate source for the rest. This is a research goal, not an approved
+transfer plan; no converted calibration has been produced.
+
+The binaries establish stored bytes, not live vehicle behavior. The full
+images are DKG-labeled; the owner reports the car's calibration ID is `260a`,
+but its installed bytes have not been independently read.
 
 ## Repository layout
 
@@ -23,24 +26,18 @@ the installed bytes have not been independently verified.
   with these definitions. Its S55 examples are US manual, not the owner's
   reported EU6 calibration. `MapSwitchBase` binaries are modified images.
 
-The Ghidra project moved from the repository root to `ghidra/`, and
-`images/` moved to `research/figures/`. Update external recent-project entries,
-bookmarks, automation and links that use the old paths. Chart scripts now write
-to `research/figures/` by default; pass `--output-dir images` to use the old
-location after creating that directory.
-
 ## Research
 
-- **Base vs CS:** [comparison and Ghidra traces](research/differences/S55_CS_comparison_research.md),
-  [turbo, compressor and ignition charts](research/differences/S55_base_cs_visual_comparison.md),
-  and [raw byte diff](research/differences/Base_vs_CS.radiff.txt).
-- **Manual EU6 vs CS:** [three-way comparison and remaining gaps](research/differences/S55_manual_CS_gap_analysis.md)
-  and [manual, DKG and CSL charts](research/differences/S55_manual_dkg_csl_charts.md).
-- **Driver modes:** [Sport torque-map research](research/driver-modes/S55_sport_torque_map_research.md),
-  [shift-selector trace](research/driver-modes/S55_shift_selector_research.md),
-  [pedal-map tables and charts](research/driver-modes/S55_pedal_map_tables.md),
-  and [boost-offset research](research/driver-modes/S55_boost_offset_research.md).
-- **General:** [vehicle and DME identifiers](research/general/S55_vehicle_DME_identifiers.md).
+- **Base vs CSL:** [byte and code comparison](research/differences/S55_CS_comparison_research.md),
+  [charts](research/differences/S55_base_cs_visual_comparison.md), and
+  [raw diff](research/differences/Base_vs_CS.radiff.txt).
+- **Manual EU6 vs CSL:** [comparison, audit and unresolved gaps](research/differences/S55_manual_CS_gap_analysis.md);
+  [charts](research/differences/S55_manual_dkg_csl_charts.md).
+- **Driver controls:** [mode/torque](research/driver-modes/S55_sport_torque_map_research.md),
+  [shift](research/driver-modes/S55_shift_selector_research.md),
+  [pedal maps](research/driver-modes/S55_pedal_map_tables.md), and
+  [boost offset](research/driver-modes/S55_boost_offset_research.md).
+- **Vehicle identity:** [reported IDs and package comparison](research/general/S55_vehicle_DME_identifiers.md).
 
 SVG charts are in [`research/figures/`](research/figures/). To regenerate the
 three Base/CS comparison charts, run `python3 scripts/render_comparison_charts.py`

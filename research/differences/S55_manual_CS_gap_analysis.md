@@ -330,25 +330,15 @@ maps source `0x7FC00..0x7FEFF` to `0x801FFD00..0x801FFFFF`.
 The intervening `0x100` target bytes are not supplied. No package or full image
 was modified.
 
-**Default pointer directory.** Program words `0x800483DC/E0` contain
-`0x801541DC` and count `0x272`. Initialization at `0x800EB512`,
-`0x800EB55A..564`, and `0x800EB384` installs/copies the default directory
-pointer in the selected root record (`+0x24` to `+0x1C/+0x20`).
-`0x800EB8C4..902` selects the `a9` context through that record and applies
-the uncached alias adjustment. This is not proof that overlays/remapping
-never occur. In this default context, directory offset `+0x35C` resolves
-to classifier record `0x801D01C8`; `+0x524/+0x528` resolve to
-`0x801D3D2E/0x801D3D8E`, the six-channel monitor/inhibit records.
-Reporting flags at `+0x210` resolve to `0x801C48AC`. These addresses do
-not decode internal handles into BMW/SAE DTC identities.
+**Default pointer directory.** The default directory resolves the classifier,
+monitor/inhibit and reporting records to `0x801D01C8`, `0x801D3D2E`,
+`0x801D3D8E` and `0x801C48AC`. The initialization and alias-adjustment
+trace is saved in Ghidra; overlays remain possible, and internal reporting
+handles are not decoded BMW/SAE DTCs.
 
-**Ratio classifier.** `0x803104A6` reads previous signed source
-`0xC0003C57` at `0x803104C6`, computes the unsigned ratio stored at
-`0xC000296E`, and tests closed calibration windows at
-`0x803105C4..0x803106EE`. The ratio denominator is bounded below by
-`256`; the numerator path includes RAM helper calls, so ratio zero's
-physical preconditions are not established here. Each window uses upper
-record offset `0x12 + 12*(bucket-1)` and lower `0x18 + 12*(bucket-1)`.
+**Ratio classifier.** At `0x803104A6–0x803106EE`, code calculates an
+unsigned ratio and tests these closed calibration windows. Ratio zero's
+physical preconditions are unresolved.
 
 | Bucket | All four manual controls | All six DKG controls, including CSL |
 |---|---|---|
@@ -360,41 +350,22 @@ record offset `0x12 + 12*(bucket-1)` and lower `0x18 + 12*(bucket-1)`.
 | 6 | `[128,3328]` | `[3072,3712]` |
 | 7 | **`[0,0]`** | `[128,3072]` |
 
-A matching previous bucket is retained, including shared endpoints; otherwise
-the first matching bucket in order `1..7` wins. With no match,
-`D000076B.bit2` selects `1`; otherwise numerator at `[a0-0x6A84]`
-at least record `+0x0C` (`1120`) selects `0`, below it selects `3`.
-Thus **the manual code does not globally exclude bucket 7**: raw ratio zero
-matches it. This is not evidence of a seventh physical manual gear, nor a
-demonstration that this input reaches the active table path in a car.
+A previous matching bucket is retained; otherwise the first match wins.
+Manual bucket 7's `[0,0]` window means raw zero is conditionally eligible,
+not that the car has a seventh gear or reaches this path.
 
-Final source choice at `0x80310768..E4` is separate from classification.
-`D000076C.bit3|bit4` selects signed external source `C0003E43`.
-Otherwise `D000076B.bit7` can select `-1`; normal classification needs
-`(!D0000AF9.bit4 || D000076B.bit2) && !D0000B3D.bit3`,
-with failing gates producing zero. The record's forced override (`+5.bit1`,
-value `+0x64`) takes precedence, but is off in all ten controls.
-The alternate discrete classifier source gate (`+6.bit1`) is also off.
-All ten record bytes `+4..+6` and `+0x64` are zero.
-This does not prove which runtime flag combination is selected.
+Source choice is separate from classification: runtime flags can select
+an external signed source, `-1`, zero or a forced override. The checked
+stock override gates are clear; live flag combinations are unknown.
 
-The external conversion at `0x8033E064..BE`, using jump table `0x8005D74C`,
-maps input codes `1..15` respectively to
-`0,-1,0,0,1,2,3,4,5,6,7,8,9,0,0`; out-of-range produces zero.
-There is a separate reset-to-zero write at `0x8033D7B0`.
-No neutral/reverse/forward labels are assigned to these codes.
+The external conversion maps codes `1..15` to
+`0,-1,0,0,1,2,3,4,5,6,7,8,9,0,0`; these codes have no verified
+neutral/reverse/forward meanings.
 
-**Normalizer and subsequent table-index override.** `0x80148998` and `0x80379230` map
-negative signed bytes to `200`, leaving nonnegative bytes unchanged.
-`0x802EA23C..286` caps ordinary input at `8` or forces it to zero.
-The stock mask at `0x801AE962` is `8`; TriCore `SHA` uses the signed
-low-six-bit shift count of `-mode`, where mode is `D0008233`.
-Consequently zeroing occurs when `(mode & 63) == 3`, not simply whenever
-mode is greater than the mask width. Mode `13` is written on some paths,
-but another copies `D0003BFB`; no all-context manual-mode value is proven.
-The stock substitution `0x801A74BC/BD` is `9 -> 9` in all controls.
-The following table describes the normalizer with the later forced
-override inactive, not all possible values at the table-input store.
+**Normalizer and table-index override.** `0x802EA23C..286` caps positive
+inputs at `8` or forces zero when `(mode & 63) == 3`; negative inputs map
+to `9`. The later guarded override and runtime mode prevent this from
+proving physical reachability.
 
 | Signed source byte | Mask not active | Mask active |
 |---|---|---|
@@ -402,123 +373,36 @@ override inactive, not all possible values at the table-input store.
 | `8..127` | `8` | `0` |
 | `-128..-1` | `9` | `9` |
 
-At `0x802CBA08..82`, if `[a0+0x4B9]` is nonzero,
-unsigned `[a0-0x29B2] >= word(0x80188604)`, and
-`[a0-0xB86].bit1` is set, the table input instead becomes byte
-`0x801A74BE`. In the six EU6 controls `260a/38a8/260b/38aa/4911/38b0`,
-the threshold is `30` and that byte is `8`. Otherwise, a separate
-conditional `0x801A74BC -> 0x801A74BD` substitution can apply at or
-below `word(0x80188606)`, which is zero in those controls; it is an
-identity in these packages. The [index report](s55-manual-csl-evidence/priority-index-reachability.csv)
-enumerates the normalizer, not this additional runtime override.
+One guarded path can force index `8`; the other stock substitution is an
+identity in the checked packages. The [index report](s55-manual-csl-evidence/priority-index-reachability.csv)
+records the normalizer, not the runtime override.
 
-`0x802EA47E..49C` makes `[a0+0x4B9]` true only if packed
-`D0009DDC.bits28`, `29`, and `1` are all clear, while `+0x4B7/8`
-copy bits 28/29. Thus, **if** these flags and the stock parity selector
-are refreshed coherently without intervening writes, forced index `8`
-requires selector bit 4 clear and cannot apply to the bit-set state-1
-object. Stale/interleaved values and other writers are not excluded.
+The normalizer covers byte inputs, not physical reachability. External
+sources, other writers, stale state and scheduler ordering remain unresolved.
 
-The normalizer table exhausts the byte domain, **not physical reachability**. Normal manual
-classifier candidates are `0..7`, with `7` conditional on ratio zero.
-The external source can add positive codes `8/9` (both become index `8`)
-and `-1` (index `9`); the non-external invalid path also produces `-1`.
-The normalizer's sibling filtered index `+0x4B3` is not this table input.
-Indirect writers, scheduler/stale-state effects, actual external-type coding,
-and live source/mode combinations are not ruled out.
+**Selection and enable.** In the checked EU6 objects, constant lookup rows
+reduce selector bit 4 to `bool([a0+0x4B7] || [a0+0x4B8])`. The flags
+come from packed runtime state; a second packer may republish stale state.
+This conditional predicate is not a permanent manual selector setting.
 
-**Selection, enable and remaining attribution.** Selector flags `+0x4B7/8`
-come from `D0009DDC.bits28/29` in `0x802EA452`.
-One packer copies `D000076C.bits3/4` (`0x80354EEE/0x80354F2C`);
-another makes bit28 from a runtime type comparison with `4` and bit29
-from `D000076C.bit4` (`0x80355338..84`).
-The byte curve at `0x801A72E2` has knots `0..7` and eight outputs all
-`1` in EU6 `260a/38a8/260b/38aa/4911/38b0`. The lower-bracket helper
-`0x80288B04` therefore returns `1` for every byte input, including
-`D000824D`. The subsequent lower-bracket lookup at `0x801A53B8`
-has an all-even row for first-axis input `0` and an all-odd row for
-input `1`. This first input is Booleanized curve success. Its second
-input is the **unsigned** halfword `[a0-0x170E]`, loaded with `ld.hu`
-at `0x802CBBB8`; helper `0x80288C12` brackets unsigned 16-bit knots.
-Do not confuse this selector lookup with the four priority tables'
-signed first axis. In these stock objects, selector bit 4 is consequently
-`bool([a0+0x4B7] || [a0+0x4B8])`, independently of the lookup's
-second axis. This establishes a conditional predicate, not a permanent
-manual selector setting. The second packer republishes previous
-`D001C1B0` unless `D0000A95.bit7` permits rebuilding it.
+Type selection depends on runtime coding at `D0018DFC` and later
+reclassification, not the calibration's “manual” label. Type bits can
+persist or differ from their mirrored packed flags; static imports contain
+flash, not captured RAM.
 
-The type initializer at `0x8033D918..992` reads the word at
-`D0018B10+0x2EC` (`D0018DFC`). Low words `0xF708/0xFB04` supply type
-`8/4` and its complement; other values produce type `1` with complement
-`0xFE`. It mirrors type bits 2/3 into `D000076C.bits3/4`.
-This is a RAM/coding dependency, not a field supplied directly by the
-manual `260a` calibration. Runtime routine `0x8012EBAC` can select
-types `1/4/8` again; a reset in `0x8033D762` preserves bits 3/4.
-Thus assigning type `1`, or a permanently clear selector, from the word
-"manual" in the package identity would skip an unproved coding,
-ordering and state dependency. The static Ghidra imports contain flash,
-not captured RAM.
+**Runtime type reclassification.** Common program code debounces a zero
+test on `D0002F1E` and can reclassify runtime type `1` to `4`, `8` or `1`
+after indexed status checks. A later override can set type `1` without
+updating the mirrored selector bits, so type and selector can diverge.
+The override has several conditional writers; its input and indexed
+handles have no verified vehicle or message definitions.
 
-**Runtime type reclassification and override, static follow-up.** In
-`UpdateRuntimeTypeAndRelatedInputs` (`0x8012EBAC`), the call at
-`0x8012ED90` debounces `signed16(D0002F1E) == 0` into `C0004EA8`.
-The helper `0x800C2526` increments byte `C0004EA9` while it is below
-four, then sets `C0004EA8` on a subsequent true invocation; a false
-input clears both. From an initially cleared pair, this takes five
-consecutive true calls, not necessarily five time units. The helper does
-not clear an already-set output while incrementing. Scheduling and RAM
-initialization are not established.
-
-Only when the type at `C0003E3C` is `1`, this debounced byte is nonzero,
-and at least one of two indexed status checks succeeds does the routine
-reclassify the type. With `a1 = 0x800387F0`, the flash halfwords at
-`0x80031456/454` are internal handles `0x231/0x232`. The helper
-`0x8008FB36` tests bit 5 at `D0014287/4288`, respectively; this does not
-decode the handles' vehicle meaning. A third handle `0x24A` tests
-`D00142A0.bit5` and, with `D0003EAB`, selects source byte `D0003BA2`
-or `D0003BA3`. Its bits `1..3` select type `4` for zero, type `8` for
-`2`, otherwise type `1`; the routine mirrors bits 2/3 of the selected
-type to `D000076C.bits3/4` and stores its complement.
-
-There is a separate **later override** at `0x8012EF26..50`: if
-`D0000B17.bit0` and `C0004EA8` are both set, it writes type `1` and
-complement `0xFE` but does **not** update `D000076C.bits3/4` on that
-branch. Consequently the type and mirrored bits can differ after this
-routine, subject to intervening writers. In the rebuilding path of
-`0x803550E2`, bit 28 of the packed word reflects `type == 4`, whereas
-bit 29 copies `D000076C.bit4`; with rebuilding disabled the prior word
-is republished. The other packer uses the two `076C` bits. Thus neither
-type `1` nor an initialization-time mirror alone proves the later
-selector is clear. No current selector state is implied by these paths.
-
-The override bit is not just a constant. On the qualified input path at
-`0x8030DB12..B8`, bit 6 of byte `4` through the input pointer is passed
-through `0x803683E8/0x803683E2` to set/clear `D0000B17.bit0`.
-Another path sets it at `0x800D1602`; a separate path clears it at
-`0x8030FB08`. `0x80368920..40` also clears it after byte `C00043E9`
-has reached 20; starting with that counter zero and the bit continuously
-set, the clear occurs on the 21st invocation of that path. These
-are conditional code paths, not a decoded diagnostic request or a
-wall-clock duration. Other writes, the input's identity, and invocation
-ordering remain open.
-
-The zero test also connects this reclassification to the request
-prerequisite below: **if** both routines sample the same fresh
-`D0002F1E`, the default threshold record is in use, and the threshold
-flags and request are refreshed in the documented order without
-intervening writes, a zero sample cannot simultaneously satisfy
-`W28`, which requires a value of at least `40`. This does not exclude
-later enable: `C0004EA8`, the type, packed selector and latch can
-persist across different invocations, and scheduling or other writers
-can change the outcome.
-
-The reclassification/override, its input and counter paths, debounce,
-status helper, packer and handle ranges match the XML-mapped
-`1a84-029.040.001` program and both
-Base DKG `260b` and CSL DKG `4911` full references. This is common-code
-evidence, not a readout of the owner's manual `260a` car.
-Neither the indexed status handles nor source bytes have an independently
-verified physical or message definition.
+If the request and reclassification paths sample the same fresh
+`D0002F1E` in the assumed order, the zero sample cannot satisfy request
+term `W28` (which requires at least `40`). Persistent state, scheduling
+and other writers leave later activation possible. The traced code and
+handles match mapped program `1a84-029.040.001` in Base DKG `260b` and
+CSL DKG `4911`; this is not a readout of the manual car.
 
 The separate enable writer is now located: `0x802CCF16..26` reads the
 byte through `[a0-0x1A6C]` and stores its nonzero status into
