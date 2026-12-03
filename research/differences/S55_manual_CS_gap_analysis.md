@@ -17,9 +17,7 @@ the other manual adaptation, protection and integrity gaps are resolved.
 These readable aliases combine the XML's variant, gearbox and market labels;
 they are **not** verbatim BMW identifiers. `BG2` denotes the Base packages
 here, `Comp` the Competition packages, `CSL` the CS reference, `HG` the
-manual gearbox and `DKG` the dual-clutch gearbox. The XML's developer
-comment distinguishes `Comp` from `BG2`, although the Competition XML's
-variant field also says `BG2`.
+manual gearbox and `DKG` the dual-clutch gearbox.
 
 | Alias | SWFL | XML developer comment |
 |---|---|---|
@@ -30,8 +28,7 @@ variant field also says `BG2`.
 | `COMP_DKG_EU6` | `38aa` | `510_S55_Comp_EU6_DKG_254` |
 
 All five are version `029.040.254`. The transmission and market in each
-alias also appear in its XML variant field. The `CSL` label is the
-package's wording; it does not independently identify the car.
+alias also appear in its XML variant field. 
 
 ### Actual car and software
 
@@ -1366,22 +1363,6 @@ The manual shift trace now has an MCP cross-check, but installed vehicle
 bytes, exact runtime signals, and qualified bench/HIL evidence for
 gearbox behavior, protections and emissions remain unavailable. The
 stock `4911` files were left unchanged; no converted payload was produced.
-
-### Hardware catalog leads, not a VIN match
-
-[RealOEM's 2017 EU M4 CS turbo diagram](https://www.realoem.com/bmw/enUS/showparts?id=3S72-EUR-10-2017-F82N-BMW-M4_CS&diagId=11_5610)
-lists turbo/manifold assemblies `11657849650` and `11657849651`.
-An indexed [BMW parts listing](https://shop.bmw.ca/p/BMW__/Turbocharger-with-exhaust-manifold-ZYL-1-3/59770864/11657849650.html)
-lists `11657849650` for both M4 and M4 CS, and an indexed
-[BMW dealer listing](https://parts.bmwnorthwest.com/p/BMW__M4/Charge-air-cooler/59772718/17517846235.html)
-lists charge-air cooler `17517846235` for M4 and M4 CS. The dealer
-listings were available as search-index snippets; direct access was
-denied, so their full context could not be checked. These are useful
-replacement-catalog leads, not verified production-part identities for
-the owner's 2014 EU manual car or the specific donor. Supersessions,
-build dates, equipment, physical condition and other cooling components
-still need VIN-specific verification. Common part numbers alone do not
-establish safe boost, cooling capacity, or calibration interchangeability.
 
 ## Reproduce the inventory
 
