@@ -53,7 +53,12 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x80356362L, "UpdateOrClearScaledControlPair"},
         {0x80289e38L, "AccumulateBoundedQ16Step"},
         {0x8012be52L, "UpdateDelayedEventInhibitAndStatus"},
-        {0x8012b7dcL, "AccumulateSixChannelEventWindows"}
+        {0x8012b7dcL, "AccumulateSixChannelEventWindows"},
+        {0x803104a6L, "ClassifyRatioAndSelectDiscreteIndex"},
+        {0x80148998L, "ConvertSignedIndexToSentinel"},
+        {0x80379230L, "DispatchSignedIndexConversion"},
+        {0x80288208L, "LookupByteCellByMixedAxisBuckets"},
+        {0x80288b04L, "LookupUnsignedByteCurveLowerBracket"}
     };
 
     private static final Object[][] LABELS = {
@@ -101,17 +106,19 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x801a53b8L, "control_selector_flag_lookup"},
         {0x80048404L, "bulk_accumulator_full_range_bounds"},
         {0x80048414L, "bulk_accumulator_split_range_bounds"},
-        {0x801a90edL, "shift_candidate_extra_clamp_selector"}
+        {0x801a90edL, "shift_candidate_extra_clamp_selector"},
+        {0x801a72e2L, "control_selector_byte_curve"},
+        {0x80188626L, "state_request_gate_mask"}
     };
 
     private static final Object[][] TRACE_BOOKMARKS = {
-        {0x802cbbd6L, "Stores table 0x801A53B8 bit 0 as selector bit 4 at [a0-0x1F2]."},
+        {0x802cbbd6L, "Stores selector bit4 at [a0-1F2]. Six EU6 controls: curve801A72E2 all1; lookup801A53B8 rows even/odd, so bit4=bool(+4B7 or +4B8). Actual coding/state unproven."},
         {0x802ccf68L, "Writes bit 4 of separate status byte [a0-0x1F0], not the table selector."},
         {0x802cd558L, "Bit 6 at [a0-0x1F3] gates threshold and bounded step updates."},
         {0x802cdb5cL, "Writes bounded signed step [a0-0x18CE] before integration into [a0-0x1880]."},
         {0x802ce5eaL, "Publishes the selected control value, floored by [a0-0x1684], at [a0-0x1868]."},
         {0x802c7712L, "Subtracts the published value from a guarded correction before clamping."},
-        {0x802ea286L, "Stores normalized gear-index candidate at [a0+0x4B1]; vehicle encoding unverified."},
+        {0x802ea286L, "Stores +4B1: signed-source negatives become200 then9; nonnegatives cap8 or mask0. Stock mask8 acts when mode_low6=3. Physical gear encoding unverified."},
         {0x802cd5e0L, "State uses pre-reset comparison: 1 below first threshold, else 3 at/above second, else 2."},
         {0x802d383cL, "Stores saturated sum of max(0, d1-d10) and the guarded difference addend at [a0-0x164A]."},
         {0x8013afeaL, "Reads [a0-0x164A] as signed at the application a0 base; converts and exports it to 0xC0003574."},
@@ -122,7 +129,7 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x8012e5faL, "Exports the base in the second control word. Status bit 4 can substitute 0xFFFF in both words."},
         {0x80356308L, "First paired output: min(10000, (word * shared unsigned byte * 5) >> 11). Physical signal unknown."},
         {0x80356330L, "Second paired output uses the same unsigned scaling and cap on the sibling base word."},
-        {0x8035634cL, "Loads shared scaling byte from offset 0x38 through the pointer at [a9+0x814]."},
+        {0x8035634cL, "Loads shared scaling byte at record+38 through [a9+814]; default directory resolves801D9B5C, byte63 in six EU6 controls. Not proof of physical units."},
         {0x80356382L, "This wrapper writes zero to both normalized endpoints when its status bit is clear."},
         {0x800eb4e8L, "Compares the bulk accumulation against a separate record slot, not a direct read of either tail word."},
         {0x802d0ec0L, "One arbitration branch caps the signed sum from [a0-0x1758] against [a0-0x1762]."},
@@ -149,7 +156,18 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x8012c10eL, "Copies the earlier D0000A74.bit4 snapshot into bit0 of packed status [a0-0x6B4E]; not a verified diagnostic identifier."},
         {0x8012c346L, "Sets D0000A74.bit6 if D0000AE6.bit7, D0000A79.bit3, or the second history low bit is set; 8012C34C clears it otherwise."},
         {0x8012b826L, "D0000A74.bit6 skips the six-channel counter/reporting body and reaches the clear of D0000AA0.bit0; not a proven manual-only path."},
-        {0x8012ba10L, "Calls shared indexed reporting-state helper with handle derived from [a1-0x7E56] and channel index. Misfire-monitor interpretation remains a candidate."}
+        {0x8012ba10L, "Calls shared indexed reporting-state helper with handle derived from [a1-0x7E56] and channel index. Misfire-monitor interpretation remains a candidate."},
+        {0x803105c4L, "Default a9+35C record801D01C8: closed ratio windows1..7; retain previous matching bucket else first match. Manual bucket7=[0,0], not globally excluded by six gears."},
+        {0x80310798L, "Record+5.bit1 forced override precedes external/normal selection; off in all ten stock controls. External C0003E43 selected by D000076C.bits3/4; invalid path can produce -1."},
+        {0x80148998L, "Signed C0003C57<0 becomes byte200 at D000817B, otherwise unchanged; later normalization produces special index9."},
+        {0x802ccf22L, "Enable bit6 writer targets [a0-1F3] via a2 set802CCEE8; tests pointed byte through [a0-1A6C]. Nearby802CCD84 instead targets [a0-1EF]."},
+        {0x800eb8c4L, "Selects a9 through root+1C context. Default directory801541DC from800483DC; +35C points801D01C8, +524/528 monitor records. Overlays/remapping not excluded."},
+        {0x8033e076L, "Jump table8005D74C maps input1..15 to0,-1,0,0,1,2,3,4,5,6,7,8,9,0,0; out-of-range0. No physical gear labels assigned."},
+        {0x80355384L, "Packed word bit29 comes from D000076C.bit4; bit28 earlier uses runtime comparison with4. Other packer80354EEE uses D000076C.bit3 for bit28."},
+        {0x8033d938L, "Reads RAM root D0018B10+2EC: low16 F708/FB04 initializes type8/4, else1; mirrors type bits2/3 to D000076C.bits3/4. Calibration260a alone does not establish this RAM state."},
+        {0x802ccf0aL, "Reset-priority enable latch: reset if !E.bit1 or (!S.bit3 and signed16[-186E]-signed16[-187A]<signed16[-18A2]); else set if E.bit1 and (F.bit5 or E.bit3 or S.bit3); else hold. E=-1F3,F=-1EF,S=-1F0. Pointer[-1A6C] init unresolved."},
+        {0x802ccdf0L, "Request gate mask80188626 is1843 in manual260a/38a8 vs1B53 in four EU6 DKG controls. Manual E.bit1=W28 and (F.bit0 or (index!=0 and !W32 and W8)) and W4 and ![-20A].bit0 and W44 and ![-1F2].bit7; Wn=bool([sp+n])."},
+        {0x803550e2L, "Rebuilds packed selector source D001C1B0 only if D0000A95.bit7; otherwise republishes prior word to D0009DDC. Type comparison and copied bit4 can diverge from stale type flags."}
     };
 
     @Override

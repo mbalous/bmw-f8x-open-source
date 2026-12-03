@@ -51,7 +51,8 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
                     0x802d0fcaL, 0x8012e562L, 0x80148b80L, 0x8013aaaaL, 0x802d3822L,
                     0x80357f20L, 0x80368df2L, 0x8013a9feL, 0x8034aa3aL, 0x8032c9a8L,
                     0x8012c042L, 0x8012c07aL, 0x8012c10eL, 0x8012c346L, 0x8012b826L,
-                    0x8012ba10L}) {
+                    0x8012ba10L, 0x803105c4L, 0x80310798L, 0x80148998L,
+                    0x802ccf22L, 0x800eb8c4L, 0x8033e076L, 0x80355384L}) {
                 if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
                         BookmarkType.NOTE, "S55 priority dataflow") == null) {
                     throw new AssertionError("Missing priority bookmark at " + Long.toHexString(address));
@@ -68,6 +69,29 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
         expectFunction(0x802ebabaL, "UpdateBoostRelatedSelectorAndControls");
         expectFunction(0x8012be52L, "UpdateDelayedEventInhibitAndStatus");
         expectFunction(0x8012b7dcL, "AccumulateSixChannelEventWindows");
+        expectFunction(0x803104a6L, "ClassifyRatioAndSelectDiscreteIndex");
+        expectFunction(0x80148998L, "ConvertSignedIndexToSentinel");
+        expectFunction(0x80379230L, "DispatchSignedIndexConversion");
+        expectFunction(0x80288208L, "LookupByteCellByMixedAxisBuckets");
+        expectFunction(0x80288b04L, "LookupUnsignedByteCurveLowerBracket");
+        expectLabel(0x801a72e2L, "control_selector_byte_curve");
+        expectLabel(0x80188626L, "state_request_gate_mask");
+        String[] bookmarkFragments = {
+            "curve801A72E2 all1", "default directory resolves801D9B5C",
+            "low16 F708/FB04", "Reset-priority enable latch",
+            "Request gate mask80188626", "only if D0000A95.bit7"
+        };
+        long[] bookmarkAddresses = {
+            0x802cbbd6L, 0x8035634cL, 0x8033d938L, 0x802ccf0aL,
+            0x802ccdf0L, 0x803550e2L
+        };
+        for (int i = 0; i < bookmarkAddresses.length; i++) {
+            var bookmark = currentProgram.getBookmarkManager().getBookmark(
+                toAddr(bookmarkAddresses[i]), BookmarkType.NOTE, "S55 priority dataflow");
+            if (bookmark == null || !bookmark.getComment().contains(bookmarkFragments[i])) {
+                throw new AssertionError("Missing updated selector/enable evidence bookmark");
+            }
+        }
         expectLabel(0x801a9108L, "xdf_candidate_pedal_eco_takeoff_at");
         expectLabel(0x801a2312L, "xdf_candidate_boost_sport_offset_6x6");
         expectLabel(0x801b541cL, "xdf_candidate_ignition_main");

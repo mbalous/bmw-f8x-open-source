@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Reproduce the two stock S55 tail fields without writing calibration bytes."""
+
+import argparse
+import csv
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+from audit_s55_manual_csl import IDS, package_record
+from compare_s55_swfl import VERSION
+
+
+MAIN_SIZE = 0x7FC00
+FIRST = 0x7FB78
+FINAL = 0x7FBFC
+CRC_RESIDUE = 0xBC504CA5
+EXTENDED_CRC_RESIDUE = 0x00E929A9
+SUM_RESIDUE = 0xD01FE500
+
+
+def crc_suffix(prefix_crc):
+    """Solve the 32-bit affine CRC suffix map over GF(2), in stored byte order."""
+    baseline = zlib.crc32(bytes(4), prefix_crc)
+    basis = [None] * 32
+    for bit in range(32):
+        vector = zlib.crc32((1 << bit).to_bytes(4, "little"), prefix_crc) ^ baseline
+        combination = 1 << bit
+        while vector:
+            pivot = vector.bit_length() - 1
+            if basis[pivot] is None:
+                basis[pivot] = vector, combination
+                break
+            other, mask = basis[pivot]
+            vector ^= other
+            combination ^= mask
+        else:
+            raise ValueError("CRC suffix transformation is not invertible")
+    remaining = CRC_RESIDUE ^ baseline
+    suffix = 0
+    while remaining:
+        vector, mask = basis[remaining.bit_length() - 1]
+        remaining ^= vector
+        suffix ^= mask
+    return suffix.to_bytes(4, "little")
+
+
+def sum16(data):
+    return sum(value for (value,) in struct.iter_unpack("<H", data))
+
+
+def calculate_fields(main):
+    """Exclude both stored fields; use the independently derived first in the sum."""
+    if len(main) != MAIN_SIZE:
+        raise ValueError(f"Expected {MAIN_SIZE:#x} mapped main calibration bytes")
+    first = crc_suffix(zlib.crc32(main[:FIRST]))
+    total = sum16(main[:FIRST]) + sum16(first) + sum16(main[FIRST + 4:FINAL])
+    final = ((SUM_RESIDUE - total) & 0xFFFFFFFF).to_bytes(4, "little")
+    return first, final
+
+
+def validate_main(main):
+    first, final = calculate_fields(main)
+    extended_crc = zlib.crc32(main[:FINAL])
+    total = (sum16(main[:FINAL]) + int.from_bytes(main[FINAL:], "little")) & 0xFFFFFFFF
+    return {
+        "first_stored_bytes": main[FIRST:FIRST + 4].hex(),
+        "first_calculated_bytes": first.hex(),
+        "first_match": first == main[FIRST:FIRST + 4],
+        "final_stored_bytes": main[FINAL:FINAL + 4].hex(),
+        "final_calculated_bytes": final.hex(),
+        "final_match": final == main[FINAL:FINAL + 4],
+        "crc_through_first": f"0x{zlib.crc32(main[:FIRST + 4]):08X}",
+        "crc_before_final": f"0x{extended_crc:08X}",
+        "sum_plus_final": f"0x{total:08X}",
+        "extended_crc_match": extended_crc == EXTENDED_CRC_RESIDUE,
+    }
+
+
+def validation_rows(directory):
+    for identifier in IDS:
+        binary, layout, record = package_record(
+            directory, identifier, VERSION, ("main", "descriptor"))
+        start, end, _, _ = layout[0]
+        yield {
+            "identifier": record["identifier"],
+            "version": record["version"],
+            "variant": record["variant"],
+            "gearbox": record["gearbox"],
+            "market": record["market"],
+            "dependency": record["dependency"],
+            "binary_sha256": record["binary_sha256"],
+            "xml_sha256": record["xml_sha256"],
+            **validate_main(binary[start:end]),
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--swfl", type=Path, default=Path("bmw/swe/swfl"))
+    parser.add_argument("--csv", type=Path, help="Write validation evidence only, not a calibration")
+    args = parser.parse_args()
+    rows = list(validation_rows(args.swfl))
+    if args.csv:
+        with args.csv.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+    failed = [row["identifier"] for row in rows
+              if not (row["first_match"] and row["final_match"] and row["extended_crc_match"])]
+    if failed:
+        print("Tail-field validation failed: " + ", ".join(failed), file=sys.stderr)
+        return 1
+    print(f"Matched both independently calculated tail fields in all {len(rows)} stock packages.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

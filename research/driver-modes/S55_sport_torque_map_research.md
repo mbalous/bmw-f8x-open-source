@@ -574,10 +574,25 @@ the HG-US image is the owner's particular calibration.
 `KF_F_SPORT_PLUS` table at header `0x1A6C90`; all other codes select
 `KF_F_SPORT` at `0x1A6A48`. The inputs are unsigned byte
 `[a0+0x4B1]` and signed halfword `[a0-0x1234]`. The XDF does not give
-these axes physical units, and their live sources are not established.
+these axes physical units. The byte input is now traced through signed-source
+conversion and normalization: negative source codes become index `9`,
+nonnegative codes cap at `8`, and a stock mode-dependent mask can force `0`.
+The manual ratio classifier has six nonzero bands and a seventh `[0,0]`
+window; it does not prove that the byte is always a physical forward gear.
+See the [conditional index matrix](../differences/S55_manual_CS_gap_analysis.md#manual-index-reachability-conditional-code-paths-not-gear-labels).
+The signed input's physical source and both inputs' live states remain unverified.
 The helper brackets the axes and interpolates unsigned 16-bit cells.
 Cells use the XDF scale `raw/4096`, with the first-axis index varying
 slowly in memory.
+
+The same investigation now proves that, in six EU6 stock variants, the
+priority-table selector reduces to `bool([a0+0x4B7] || [a0+0x4B8])`:
+its byte curve is constant `1` and its final lookup rows have constant parity.
+This does not identify a dashboard mode or prove a manual selector setting.
+Separate RAM type state and packed-word freshness feed those flags;
+the enable is a reset-priority latch with a distinct manual request mask.
+The linked findings and `priority-path-predicates.csv` record these
+dependencies without assigning physical units to the shaped signal.
 
 Both tables and axes are identical between Base and CS, but **not**
 identical to each other. Examples at shared raw axis knots:

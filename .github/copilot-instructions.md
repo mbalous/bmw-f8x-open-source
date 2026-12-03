@@ -24,6 +24,30 @@
   existing related research documents as new evidence changes or qualifies
   earlier conclusions; preserve provenance and avoid unsupported certainty.
 
+## Reverse-engineering tools
+
+- Prefer local r2ghidra for terminal decompilation, especially large functions
+  that time out through Ghidra MCP. The installed plugin supports
+  `tricore:LE:32:default`; use `pdgo` for address-correlated C.
+- Use this tested read-only invocation, replacing the function address and
+  full-image path as needed:
+
+  ```sh
+  timeout 90s r2 -q -a tricore -b 32 -m 0x80000000 -e scr.color=0 \
+    -c 'pdgss;e r2ghidra.timeout=0;af @ 0x802cb9de;pdgo @ 0x802cb9de;q' \
+    bmw/510_S55_CSL_EU6_DKG_254.bin
+  ```
+
+- Load the plugin before setting its options. A nonzero plugin timeout
+  returned `Timeout` almost immediately in this installation; disable it
+  and bound execution with external `timeout` instead. The large state
+  routine above decompiled in about 21 seconds; see `ghidra_scripts/README.md`.
+- Fresh r2 sessions do not inherit Ghidra names, types or register context.
+  Expressions such as `*0xff80` need register-context interpretation.
+  r2ghidra uses Ghidra's decompiler, so agreement is not independent proof;
+  verify important signedness, bit operations and branches against instructions.
+  Keep the saved Ghidra project as the primary annotation store.
+
 ## Ghidra annotations
 
 - Save research changes in the repository's `ghidra/S55_Ghidra.gpr`

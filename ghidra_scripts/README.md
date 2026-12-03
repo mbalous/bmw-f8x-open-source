@@ -28,9 +28,15 @@ single contiguous raw import gives incorrect addresses. The
 [package comparison](../research/general/S55_vehicle_DME_identifiers.md#base-and-competition-images-and-swfl-packages)
 documents the images' mapped and uncovered bytes.
 
-This script replays selected research annotations on matching imports: 30
-functions, 45 data labels, 45 trace bookmarks, the axis-bracket signature,
+This script replays selected research annotations on matching imports: 35
+functions, 47 data labels, 56 trace bookmarks, the axis-bracket signature,
 and six locals.
+The index annotations distinguish ratio buckets, negative sentinels and
+conditional masking from unverified physical gear positions; see the
+[manual-index findings](../research/differences/S55_manual_CS_gap_analysis.md#manual-index-reachability-conditional-code-paths-not-gear-labels).
+The selector/enable annotations record the stock parity simplification,
+manual request mask, reset-priority latch and separate RAM type dependency;
+they do not identify a physical signal or demonstrate live manual activation.
 It does not back up other project changes or analysis. Save and version the
 project database to retain later GUI changes; they are not exported to this
 script automatically.
@@ -55,3 +61,29 @@ See [the research notes](../research/driver-modes/S55_sport_torque_map_research.
 
 Ghidra's headless instance may hold the project lock, preventing simultaneous
 GUI opening.
+
+## Terminal cross-check with r2ghidra
+
+The local radare2 `6.2.7` build with r2ghidra supports
+`tricore:LE:32:default`. On the stock CSL DKG EU6 full image, fresh
+function analysis and decompilation of `0x802CB9DE` (12,676 bytes)
+completed in approximately 20.6 seconds and produced 1,931 output lines,
+including the return at `0x802CEB60`. The small lookup at `0x80288208`
+and index normalizer at `0x802EA1E6` also decompiled. The large routine
+had previously timed out through the Ghidra MCP decompilation endpoint;
+this is an interface/workflow comparison, not a controlled comparison
+of decompiler engines or correctness.
+
+```sh
+timeout 90s r2 -q -a tricore -b 32 -m 0x80000000 -e scr.color=0 \
+  -c 'pdgss;e r2ghidra.timeout=0;af @ 0x802cb9de;pdgo @ 0x802cb9de;q' \
+  bmw/510_S55_CSL_EU6_DKG_254.bin
+```
+
+In this installation, setting the plugin timeout to `60` after loading it
+returned `Timeout` almost immediately; the successful run disabled that
+plugin setting and used the external timeout above. Fresh r2 sessions do
+not inherit saved Ghidra names, types or register context: this output
+renders the application base as `*0xff80` and still has imperfect helper
+signatures. Use it for address-correlated terminal inspection, not as
+independent semantic proof or a replacement for the primary saved project.
