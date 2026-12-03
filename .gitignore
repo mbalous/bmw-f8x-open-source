@@ -1,3 +1,6 @@
 /ghidra/S55_Ghidra.lock
 /ghidra/S55_Ghidra.lock~
 /ghidra/S55_Ghidra.rep/**/~journal*
+
+# python cache
+*.pyc
