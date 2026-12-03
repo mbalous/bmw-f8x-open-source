@@ -99,16 +99,46 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
         expectFunction(0x80379230L, "DispatchSignedIndexConversion");
         expectFunction(0x80288208L, "LookupByteCellByMixedAxisBuckets");
         expectFunction(0x80288b04L, "LookupUnsignedByteCurveLowerBracket");
+        expectFunction(0x80098d5aL, "ReadCircularSampleDelta");
+        expectFunction(0x8009913cL, "ReadScaledCircularSampleDeltas");
+        expectFunction(0x800fba34L, "AggregateCircularSampleDeltas");
+        expectFunction(0x800f8856L, "ConvertSampleAggregateToBoundedRate");
+        expectFunction(0x800f8894L, "UpdateSampledControlAxisFamily");
+        expectFunction(0x8013a212L, "CopySelectedControlAxisAndRequestFlag");
+        expectFunction(0x8013a4a6L, "CopyAlternateControlAxisInput");
+        expectFunction(0x80353e00L, "DispatchControlAxisCopyOrClear");
+        expectFunction(0x8033c3d4L, "UpdateControlAxisThresholdFlag");
+        expectFunction(0x8012ebacL, "UpdateRuntimeTypeAndRelatedInputs");
+        expectFunction(0x803550e2L, "PublishPackedConfigurationStatus");
+        for (long address : new long[] {
+                0x8033c552L, 0x800b3524L, 0x800f8bf6L, 0x80099174L, 0x802fc5feL}) {
+            if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
+                    BookmarkType.NOTE, "S55 research") == null) {
+                throw new AssertionError("Missing axis research bookmark at " + Long.toHexString(address));
+            }
+        }
+        if (!currentProgram.getBookmarkManager().getBookmark(toAddr(0x802fc5feL),
+                BookmarkType.NOTE, "S55 research").getComment().contains("Boost axes now use RPM /1")) {
+            throw new AssertionError("Missing corrected boost-axis annotation");
+        }
         expectLabel(0x801a72e2L, "control_selector_byte_curve");
         expectLabel(0x80188626L, "state_request_gate_mask");
+        expectLabel(0x801dba8aL, "control_axis_request_threshold");
         String[] bookmarkFragments = {
             "curve801A72E2 all1", "default directory resolves801D9B5C",
             "low16 F708/FB04", "Reset-priority enable latch",
-            "Request gate mask80188626", "only if D0000A95.bit7"
+            "Request gate mask80188626", "only if D0000A95.bit7",
+            "debounced D0002F1E==0", "does not update D000076C.bits3/4",
+            "input byte4.bit6", "21st invocation",
+            "use byte801A74BE", "different manual/CS high bytes",
+            "byte-axis input11 selects a column of64",
+            "byte-axis input11 selects a column of64"
         };
         long[] bookmarkAddresses = {
             0x802cbbd6L, 0x8035634cL, 0x8033d938L, 0x802ccf0aL,
-            0x802ccdf0L, 0x803550e2L
+            0x802ccdf0L, 0x803550e2L, 0x8012ed90L, 0x8012ef44L,
+            0x8030dbb4L, 0x80368934L, 0x802cba32L, 0x802cd65eL,
+            0x802cd66aL, 0x802cd73aL
         };
         for (int i = 0; i < bookmarkAddresses.length; i++) {
             var bookmark = currentProgram.getBookmarkManager().getBookmark(

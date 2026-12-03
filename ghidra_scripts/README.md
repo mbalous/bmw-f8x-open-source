@@ -28,8 +28,9 @@ single contiguous raw import gives incorrect addresses. The
 [package comparison](../research/general/S55_vehicle_DME_identifiers.md#base-and-competition-images-and-swfl-packages)
 documents the images' mapped and uncovered bytes.
 
-This script replays selected research annotations on matching imports: 35
-functions, 47 data labels, 56 trace bookmarks, the axis-bracket signature,
+This script replays selected research annotations on matching imports: 46
+functions, 48 data labels, 64 priority trace bookmarks, five axis research
+bookmarks, the axis-bracket signature,
 two lookup/interpolation signatures, three data structures, and eight locals.
 `S55PriorityTable6x10` describes all eight 144-byte priority objects;
 `S55TableHeader` keeps the shared lookup's variable dimensions explicit.
@@ -44,6 +45,14 @@ conditional masking from unverified physical gear positions; see the
 The selector/enable annotations record the stock parity simplification,
 manual request mask, reset-priority latch and separate RAM type dependency;
 they do not identify a physical signal or demonstrate live manual activation.
+The type-reclassification annotations record the debounced zero test,
+indexed status gates and later override that need not update the mirrored
+type flags.
+The table-input annotation also records the conditional forced-index path;
+the ten state-1 conflict bytes are low halves of signed cells, seven of
+which have different manual and CSL high bytes.
+The signed-axis family and request-threshold annotations likewise describe
+conditional dataflow, not verified units or scheduler ordering.
 It does not back up other project changes or analysis. Save and version the
 project database to retain later GUI changes; they are not exported to this
 script automatically.
@@ -94,3 +103,33 @@ not inherit saved Ghidra names, types or register context: this output
 renders the application base as `*0xff80` and still has imperfect helper
 signatures. Use it for address-correlated terminal inspection, not as
 independent semantic proof or a replacement for the primary saved project.
+
+## Bounded priority-path instruction probes
+
+`S55PriorityInterpolationProbe.java` is a read-only Ghidra emulator script.
+It checks the bytes loaded at `0x80000000..0x803FFFFF` against the CSL full
+image hash, checks all 256 byte-axis bracket inputs and selected signed-axis
+boundaries, and runs interpolation, companion-gain, threshold decision,
+both-stage step, integration, enable-latch, selector-write and downstream
+copy/add fragments with synthetic register and memory inputs. It rejects
+recorded memory faults and changes only emulator memory. It does not execute
+a full lookup call or ECU scheduler. See the
+[candidate assessment](../research/differences/S55_manual_CS_gap_analysis.md#offline-candidate-assessment-and-instruction-probes)
+for results and limitations.
+
+For a disposable headless import with Ghidra 12.2, from the repository root:
+
+```sh
+project_dir=$(mktemp -d /tmp/s55-priority-emu-XXXXXXXX)
+/home/mb/ghidra_12.2_PUBLIC/support/analyzeHeadless "$project_dir" EmuProbe \
+  -import "$PWD/bmw/510_S55_CSL_EU6_DKG_254.bin" \
+  -loader BinaryLoader -loader-baseAddr 0x80000000 \
+  -processor tricore:LE:32:default -noanalysis \
+  -scriptPath "$PWD/ghidra_scripts" -postScript S55PriorityInterpolationProbe.java \
+  -deleteProject
+rmdir "$project_dir"
+```
+
+Check for the script's `PASS: bounded helper probes` line and for any
+`SCRIPT ERROR`; headless processing can report a script error while continuing
+the import. This scratch project does not modify the saved annotation project.

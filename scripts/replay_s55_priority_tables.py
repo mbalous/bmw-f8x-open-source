@@ -58,7 +58,7 @@ def signed_source_to_code(raw):
 
 
 def normalize_index(code, mode, mask, substitution=(9, 9)):
-    """Replay 802EA23C..286 and 802CBA5E..82, not the filtered sibling index."""
+    """Replay the normalizer and assumed substitution, not the later forced override."""
     if any(not 0 <= value <= 255 for value in (code, mode, mask, *substitution)):
         raise ValueError("Expected byte inputs")
     if code >= 200:
@@ -193,7 +193,7 @@ def evidence_rows(directory):
                 yield dict(identity, producer="signed-source-domain", condition=condition,
                            source_first=first, source_last=last,
                            converted_code=signed_source_to_code(first) if first >= 128 else "unchanged",
-                           output_index=index, confidence="exhaustive code domain; not live reachability",
+                           output_index=index, confidence="normalizer only; forced override excluded; not live reachability",
                            evidence="80148998;80379230;802EA23C-286;802CBA5E-82")
                 first = last + 1
         for bucket, (low, high) in enumerate(classifier_windows(record), 1):
@@ -202,7 +202,8 @@ def evidence_rows(directory):
                 "previous matching bucket retained, otherwise first matching window"),
                 source_first=bucket, source_last=bucket, converted_code=bucket,
                 output_index=normalize_index(bucket, 0, mask, substitution),
-                confidence="conditional classifier output; mode_low6!=3; physical reachability unproven",
+                confidence=("conditional normalizer output; forced override excluded; "
+                            "mode_low6!=3; physical reachability unproven"),
                 evidence="801D01C8;803105C4-803106EE;803107A0-803107E4")
 
 

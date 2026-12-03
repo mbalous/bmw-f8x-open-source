@@ -70,7 +70,18 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x80148998L, "ConvertSignedIndexToSentinel"},
         {0x80379230L, "DispatchSignedIndexConversion"},
         {0x80288208L, "LookupByteCellByMixedAxisBuckets"},
-        {0x80288b04L, "LookupUnsignedByteCurveLowerBracket"}
+        {0x80288b04L, "LookupUnsignedByteCurveLowerBracket"},
+        {0x80098d5aL, "ReadCircularSampleDelta"},
+        {0x8009913cL, "ReadScaledCircularSampleDeltas"},
+        {0x800fba34L, "AggregateCircularSampleDeltas"},
+        {0x800f8856L, "ConvertSampleAggregateToBoundedRate"},
+        {0x800f8894L, "UpdateSampledControlAxisFamily"},
+        {0x8013a212L, "CopySelectedControlAxisAndRequestFlag"},
+        {0x8013a4a6L, "CopyAlternateControlAxisInput"},
+        {0x80353e00L, "DispatchControlAxisCopyOrClear"},
+        {0x8033c3d4L, "UpdateControlAxisThresholdFlag"},
+        {0x8012ebacL, "UpdateRuntimeTypeAndRelatedInputs"},
+        {0x803550e2L, "PublishPackedConfigurationStatus"}
     };
 
     private static final Object[][] LABELS = {
@@ -120,7 +131,8 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x80048414L, "bulk_accumulator_split_range_bounds"},
         {0x801a90edL, "shift_candidate_extra_clamp_selector"},
         {0x801a72e2L, "control_selector_byte_curve"},
-        {0x80188626L, "state_request_gate_mask"}
+        {0x80188626L, "state_request_gate_mask"},
+        {0x801dba8aL, "control_axis_request_threshold"}
     };
 
     private static final Object[][] TRACE_BOOKMARKS = {
@@ -179,7 +191,23 @@ public class S55ResearchAnnotations extends GhidraScript {
         {0x8033d938L, "Reads RAM root D0018B10+2EC: low16 F708/FB04 initializes type8/4, else1; mirrors type bits2/3 to D000076C.bits3/4. Calibration260a alone does not establish this RAM state."},
         {0x802ccf0aL, "Reset-priority enable latch: reset if !E.bit1 or (!S.bit3 and signed16[-186E]-signed16[-187A]<signed16[-18A2]); else set if E.bit1 and (F.bit5 or E.bit3 or S.bit3); else hold. E=-1F3,F=-1EF,S=-1F0. Pointer[-1A6C] init unresolved."},
         {0x802ccdf0L, "Request gate mask80188626 is1843 in manual260a/38a8 vs1B53 in four EU6 DKG controls. Manual E.bit1=W28 and (F.bit0 or (index!=0 and !W32 and W8)) and W4 and ![-20A].bit0 and W44 and ![-1F2].bit7; Wn=bool([sp+n])."},
-        {0x803550e2L, "Rebuilds packed selector source D001C1B0 only if D0000A95.bit7; otherwise republishes prior word to D0009DDC. Type comparison and copied bit4 can diverge from stale type flags."}
+        {0x803550e2L, "Rebuilds packed selector source D001C1B0 only if D0000A95.bit7; otherwise republishes prior word to D0009DDC. Type comparison and copied bit4 can diverge from stale type flags."},
+        {0x8012ed90L, "Type reclassification requires debounced D0002F1E==0, prior type1 and indexed status handles 231/232. Four increments then a fifth true sample set C0004EA8 from a cleared state; physical signal and scheduling unverified."},
+        {0x8012ef44L, "If D0000B17.bit0 and C0004EA8, write type1 and complement FE after possible flag mirroring; this branch does not update D000076C.bits3/4. Packed selector may reflect stale flags or prior word."},
+        {0x8030dbb4L, "Qualified input byte4.bit6 sets or clears D0000B17.bit0 via 803683E8/E2; input identity and scheduling unverified."},
+        {0x80368934L, "Clears D0000B17.bit0 after C00043E9 reaches20; with a zero initial counter and continuously set bit this is the 21st invocation, not a measured duration."},
+        {0x802cba32L, "If +4B9 and [-B86].bit1 and unsigned [-29B2]>=word80188604, use byte801A74BE instead of normalized index; six EU6 controls have threshold30 and value8. Not proof of live reachability."},
+        {0x802cd65eL, "State1 with selector bit4 set reads signed table801A6658 into [-18DC]; later multiplies by unsigned lookup801A5738. Seven of the ten three-way low-byte conflicts have different manual/CS high bytes."},
+        {0x802cd66aL, "State1 companion lookup801A5738: in stock CSL4911, byte-axis input11 selects a column of64 at all eight signed-axis knots. Input and scheduling reachability unproven."},
+        {0x802cd73aL, "State2 companion lookup801A5696: in stock CSL4911, byte-axis input11 selects a column of64 at all eight signed-axis knots. Input and scheduling reachability unproven."}
+    };
+
+    private static final Object[][] AXIS_BOOKMARKS = {
+        {0x8033c552L, "Signed D0002F1E < [a9+930]->+16 sets D0000AC1.bit5; otherwise clear. ACC.bit0 is set to its inverse here. Default record 801DBA74+16 is 40 in six EU6 packages; overlays and scheduling unproven."},
+        {0x800b3524L, "Copies signed D000282C to D0002F1E; another path at 800B42F8 does likewise. Sampling order and physical signal identity remain unverified."},
+        {0x800f8bf6L, "D000283E axis candidate is produced from a sampled aggregate via 800F8856 or fallback; D000282A follows similar selection. Physical source and units not established."},
+        {0x80099174L, "Assembly scales the circular sample delta returned on the stack; decompiler may incorrectly render the output as zero. Event source and timer units unverified."},
+        {0x802fc5feL, "C0000260 is the first input to both 6x6 boost tables; the original XDF said g/s /3.6 here but RPM /1 for the same unconverted timing input. Boost axes now use RPM /1; physical identity remains unconfirmed."}
     };
 
     @Override
@@ -288,6 +316,10 @@ public class S55ResearchAnnotations extends GhidraScript {
             for (Object[] entry : TRACE_BOOKMARKS) {
                 currentProgram.getBookmarkManager().setBookmark(toAddr((Long) entry[0]),
                     BookmarkType.NOTE, "S55 priority dataflow", (String) entry[1]);
+            }
+            for (Object[] entry : AXIS_BOOKMARKS) {
+                currentProgram.getBookmarkManager().setBookmark(toAddr((Long) entry[0]),
+                    BookmarkType.NOTE, "S55 research", (String) entry[1]);
             }
             success = true;
         }

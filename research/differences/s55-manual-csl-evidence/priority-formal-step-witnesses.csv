@@ -1,0 +1,59 @@
+candidate,result,witness_x,witness_y,witness_previous,shared_state,baseline_raw_step,candidate_raw_step,gain,gain_table_byte_input,scale_factor,condition
+cell-0x801A5C06,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C08,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C0A,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C1A,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C1C,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C1E,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C20,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C2E,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C30,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C32,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5C34,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5D4C,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5D4E,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5D50,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5D52,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5D54,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5D60,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5D64,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5D66,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A5D68,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+cell-0x801A6690,witness,821,6,-32768,1,130,131,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A669E,witness,1203,3,-32768,1,141,140,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A66A0,witness,1204,4,-32768,1,129,128,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A66A2,witness,1203,5,-32768,1,141,140,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A66A4,witness,1203,6,-32768,1,121,120,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A66B2,witness,1609,3,-32768,1,320,319,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A66B4,witness,1606,4,-32768,1,241,240,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A66B6,witness,1611,5,-32768,1,281,280,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A66B8,witness,1614,6,-32768,1,281,280,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A66C8,witness,2414,4,-32768,1,379,380,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A6570,witness,806,6,22,2,60,61,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A6580,witness,1205,4,-33,2,90,91,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A6582,witness,1205,5,-34,2,80,81,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A6584,witness,1207,6,-93,2,90,91,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A6586,witness,1204,7,16,2,72,73,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A6596,witness,1611,5,-146,2,105,106,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A6598,witness,1611,6,-126,2,104,105,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A659A,witness,1609,7,-126,2,100,101,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A65A6,witness,2410,3,32,2,130,131,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A65AA,witness,2408,5,-171,2,114,115,64,11,16,CSL companion input 11; factor default path; reachability unproven
+cell-0x801A65AC,witness,2409,6,-151,2,110,111,64,11,16,CSL companion input 11; factor default path; reachability unproven
+all-conflict-cells,witness,1203,3,-32768,1,141,140,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-CSL,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+tables-state2,witness,-32768,1,100,2,57,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-state1,witness,-32768,2,-32768,1,60,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-state1+state2,witness,-32768,1,100,2,57,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-upper,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+tables-upper+state2,witness,-32768,1,100,2,57,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-upper+state1,witness,-32768,2,-32768,1,60,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-upper+state1+state2,witness,-32768,1,100,2,57,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-lower,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+tables-lower+state2,witness,-32768,1,250,2,57,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-lower+state1,witness,-32768,2,-32768,1,60,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-lower+state1+state2,witness,-32768,1,250,2,57,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-lower+upper,no same-state raw-step difference,,,,,,,,,,same-state comparison with equal gains and factors
+tables-lower+upper+state2,witness,-32768,1,250,2,57,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-lower+upper+state1,witness,-32768,2,-32768,1,60,220,64,11,16,CSL companion input 11; factor default path; reachability unproven
+tables-lower+upper+state1+state2,witness,-32768,1,250,2,57,220,64,11,16,CSL companion input 11; factor default path; reachability unproven

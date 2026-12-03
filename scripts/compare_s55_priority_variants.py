@@ -3,12 +3,16 @@
 
 import argparse
 import csv
+from itertools import product
 from pathlib import Path
 from struct import unpack
 
 from audit_s55_manual_csl import package_record
 from compare_s55_swfl import VERSION
-from replay_s55_priority_tables import ROLES, TABLES, read_mapped
+from replay_s55_priority_tables import (
+    ROLES, TABLES, load_tables, lookup, read_mapped, scaled_step, select_state,
+    update_control,
+)
 
 
 VARIANTS = {
@@ -56,6 +60,67 @@ def compare_variants(directory):
                 row[f"{identifier}_group"] = label
             rows.append(row)
     return packages, objects, rows
+
+
+def candidate_rows(directory, conflicts):
+    manual = load_tables(directory, "260a")
+    csl = load_tables(directory, "4911")
+    for conflict in conflicts:
+        address = int(conflict["object_header"], 16)
+        offset = int(conflict["object_offset"], 16)
+        stock, donor = csl[address], manual[address]
+        if stock[:24] != donor[:24]:
+            raise ValueError(f"{address:#x}: candidate axes differ")
+        _, _, *values = unpack("<BB6h10B60h", stock)
+        row, column = divmod((offset - 24) // 2, 10)
+        low_only = stock[:offset] + donor[offset:offset + 1] + stock[offset + 1:]
+        complete = stock[:offset] + donor[offset:offset + 2] + stock[offset + 2:]
+        x, y = values[row], values[6 + column]
+        yield dict(
+            target=conflict["target"], role=conflict["role"],
+            object_header=conflict["object_header"], axis1_raw=x, axis2_raw=y,
+            manual_bytes=donor[offset:offset + 2].hex().upper(),
+            csl_bytes=stock[offset:offset + 2].hex().upper(),
+            manual_cell=unpack("<h", donor[offset:offset + 2])[0],
+            base_dkg_cell=conflict["260b_cell"],
+            csl_cell=unpack("<h", stock[offset:offset + 2])[0],
+            low_only_hybrid=unpack("<h", low_only[offset:offset + 2])[0],
+            extra_high_byte_changes=int(donor[offset + 1] != stock[offset + 1]),
+            stock_lookup_at_knot=lookup(stock, x, y),
+            complete_lookup_at_knot=lookup(complete, x, y),
+            candidate="260a complete cell, provisional only",
+            disposition="unresolved; live activation and physical effect unverified",
+        )
+
+
+def combination_rows(directory):
+    csl, manual = (load_tables(directory, key) for key in ("4911", "260a"))
+    scenarios = (
+        ("state2", 1600, 5, 100, 1000),
+        ("state3-boundary", 1600, 5, 330, 1000),
+        ("state1", 1600, 5, -200, 1000),
+        ("capped", 1600, 5, 100, 120),
+        ("interpolated", 1400, 5, 100, 1000),
+    )
+    for name, x, y, previous, cap in scenarios:
+        for choices in product((False, True), repeat=4):
+            low, high, cell1, cell2 = (
+                lookup((manual if selected else csl)[address], x, y)
+                for selected, address in zip(choices, TABLES[True])
+            )
+            state = select_state(previous, low, high)
+            step = scaled_step((cell1, cell2)[state - 1], 64, 16) if state in (1, 2) else None
+            published = (update_control((previous, previous), 1, (low, high), step, 0, cap, 0)[3]
+                         if step is not None else None)
+            yield dict(
+                scenario=name, axis1_raw=x, axis2_raw=y, prior=previous, cap=cap,
+                **{role: "260a" if selected else "4911"
+                   for role, selected in zip(ROLES, choices)},
+                lower_value=low, upper_value=high, state=state,
+                unit_gain_step=step, simplified_published=published,
+                assumptions="enabled;selector set;unit gains;no reset;zero additive and floor",
+                confidence="simplified conditional replay; not live ECU behavior",
+            )
 
 
 def write_reports(directory, output):
@@ -109,10 +174,16 @@ def write_reports(directory, output):
                   f"  XML SHA-256: `{record['xml_sha256']}`."]
     output.mkdir(parents=True, exist_ok=True)
     (output / "priority-six-way-comparison.md").write_text("\n".join(lines) + "\n")
-    with (output / "priority-six-way-bytes.csv").open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    reports = {
+        "priority-six-way-bytes.csv": rows,
+        "priority-cell-candidates.csv": list(candidate_rows(directory, rows)),
+        "priority-table-combinations.csv": list(combination_rows(directory)),
+    }
+    for name, report in reports.items():
+        with (output / name).open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(report[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(report)
 
 
 def main():

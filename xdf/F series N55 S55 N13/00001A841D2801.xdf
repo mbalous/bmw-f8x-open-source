@@ -10165,15 +10165,15 @@ KF_F_MDMX_TANS</description>
     </XDFAXIS>
     <XDFAXIS id="z" uniqueid="0x0">
       <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x1A7E18" mmedelementsizebits="16" mmedcolcount="6" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>g/s</units>
+      <units>rpm</units>
       <indexcount>6</indexcount>
       <decimalpl>0</decimalpl>
       <datatype>0</datatype>
       <unittype>0</unittype>
       <embedinfo type="1" />
       <DALINK index="0" />
-      <MATH equation="x/3.6">
-        <VAR id="x" />
+      <MATH equation="X">
+        <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
@@ -10221,15 +10221,15 @@ KF_F_MDMX_TANS</description>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x1A7E18" mmedelementsizebits="16" mmedcolcount="6" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>g/s</units>
+      <units>rpm</units>
       <indexcount>6</indexcount>
       <decimalpl>0</decimalpl>
       <datatype>0</datatype>
       <unittype>0</unittype>
       <embedinfo type="1" />
       <DALINK index="0" />
-      <MATH equation="x/3.6">
-        <VAR id="x" />
+      <MATH equation="X">
+        <VAR id="X" />
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
@@ -10411,15 +10411,15 @@ KF_F_MDMX_TANS</description>
     </XDFAXIS>
     <XDFAXIS id="z" uniqueid="0x0">
       <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x1A7F70" mmedelementsizebits="16" mmedcolcount="6" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>g/s</units>
+      <units>rpm</units>
       <indexcount>6</indexcount>
       <decimalpl>0</decimalpl>
       <datatype>0</datatype>
       <unittype>0</unittype>
       <embedinfo type="1" />
       <DALINK index="0" />
-      <MATH equation="x/3.6">
-        <VAR id="x" />
+      <MATH equation="X">
+        <VAR id="X" />
       </MATH>
     </XDFAXIS>
   </XDFTABLE>
@@ -10467,15 +10467,15 @@ KF_F_MDMX_TANS</description>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
       <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x1A7F70" mmedelementsizebits="16" mmedcolcount="6" mmedmajorstridebits="0" mmedminorstridebits="0" />
-      <units>g/s</units>
+      <units>rpm</units>
       <indexcount>6</indexcount>
       <decimalpl>0</decimalpl>
       <datatype>0</datatype>
       <unittype>0</unittype>
       <embedinfo type="1" />
       <DALINK index="0" />
-      <MATH equation="x/3.6">
-        <VAR id="x" />
+      <MATH equation="X">
+        <VAR id="X" />
       </MATH>
     </XDFAXIS>
     <XDFAXIS id="z">

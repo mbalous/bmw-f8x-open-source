@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from struct import unpack_from
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -150,6 +151,22 @@ class PriorityTableReplayTest(unittest.TestCase):
                     [lookup(tables[a], 1200, 6) for a in TABLES[False]],
                     [167, 346, 150, 75],
                 )
+
+    def test_state1_low_byte_conflicts_are_not_complete_cells(self):
+        directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
+        manual, dkg, csl = (load_tables(directory, package)[0x801A6658]
+                            for package in ("260a", "260b", "4911"))
+        offsets = [offset for offset in range(24, 144, 2)
+                   if len({table[offset] for table in (manual, dkg, csl)}) == 3]
+        self.assertEqual(len(offsets), 10)
+        unequal_high = [offset for offset in offsets if manual[offset + 1] != csl[offset + 1]]
+        self.assertEqual(len(unequal_high), 7)
+        offset = 0x801A66A2 - 0x801A6658
+        self.assertIn(offset, unequal_high)
+        self.assertEqual(unpack_from("<h", manual, offset)[0], 190)
+        self.assertEqual(unpack_from("<h", csl, offset)[0], 280)
+        mixed = manual[offset] | csl[offset + 1] << 8
+        self.assertEqual(mixed, 446)
 
     def test_threshold_equality_priority_and_reset_order(self):
         self.assertEqual([select_state(x, 100, 200) for x in (99, 100, 101, 199, 200, 201)],

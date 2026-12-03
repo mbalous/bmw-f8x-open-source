@@ -4,9 +4,12 @@
 
 The owner reports a 2014 F82 M4 with an S55 engine and a 6-speed manual
 transmission, currently not tuned, running calibration `BG2_HG_EU6` /
-`260a` / `510_S55_BG2_EU6_254`. The vehicle, including the DME, was
-updated to a 2022 I-Step using ISTA. The following connected-DME identifiers
-were supplied by the owner; they have not been independently read from the car:
+`260a` / `510_S55_BG2_EU6_254`. On 2026-12-03 the owner confirmed that
+the vehicle's calibration ID is verified as `260a`; the verification method
+and full version were not provided in that confirmation. The vehicle,
+including the DME, was updated to a 2022 I-Step using ISTA. The following
+connected-DME identifiers were previously supplied by the owner; only the
+calibration ID `260a` has been specifically confirmed in the new report:
 
 | Component | Identifier and version |
 |---|---|
@@ -39,8 +42,9 @@ The subsequently supplied PSdZData `260a` XML explicitly labels that
 calibration `HG-EU6`, while `260b` is labeled `DKG-EU6`. Both reference
 program `1a84-029.040.001`. The
 [manual-versus-CS gap analysis](../differences/S55_manual_CS_gap_analysis.md)
-compares those packages with `4911` and Competition controls; package
-identification still does not independently establish the live car's state.
+compares those packages with `4911` and Competition controls. The verified
+vehicle ID matches the package ID, but does not establish its exact version,
+installed bytes or live operating state.
 
 The file metadata contains the following byte sequences at the same offsets
 in all four files. The final three bytes are the reported version components
