@@ -1,14 +1,7 @@
 # S55 calibration research
 
-This repository compares Base and CSL-labelled S55 calibrations and assesses
-a future CSL-derived EU6 manual calibration. The intended baseline is manual
-EU6 `260a`: use it for transmission-related functionality, with `4911` as
-the candidate source for the rest. This is a research goal, not an approved
-transfer plan; no converted calibration has been produced.
-
-The binaries establish stored bytes, not live vehicle behavior. The full
-images are DKG-labeled; the owner reports the car's calibration ID is `260a`,
-but its installed bytes have not been independently read.
+This repository contains research of S55 DME SWFL executable code and calibrations.
+One of the goals of this repository is to produce a S55 CSL Manual EU6 calibration.
 
 ## Repository layout
 
