@@ -1,122 +1,427 @@
-# S55 manual EU6 versus CS: read-only gap analysis
+# S55 CSL Manual EU6: gap analysis and build gates
 
 ## Decision
 
-This study does not produce a modified image or change the car. The working
-baseline is the Base manual EU6 calibration; the Base DKG, CS DKG and
-Competition manual/DKG calibrations are controls. Target vehicle is currently runs `BG2_HG_EU6` / `260a` /
-`510_S55_BG2_EU6_254`.
+**Target: reproduce CSL `4911` engine behavior wherever it can be separated
+from transmission behavior.** Use Base Manual EU6 `260a` as the foundation
+and retain its clutch, gear/neutral and transmission-facing torque/shift
+behavior. Cooling, boost, ignition and start fueling are in scope; torque
+is not excluded wholesale. Trace mixed objects to both sets of consumers
+before deciding which behavior can be transferred without breaking manual
+operation or EU6/OBD safeguards. The target is behavior, not donor byte count.
 
-The owner has proposed using the 41 Base manual `260a` conflict bytes
-for an experimental CSL-derived manual calibration. This is a donor
-preference, not evidence that the affected control paths are safe or that
-the other manual adaptation, protection and integrity gaps are resolved.
+**Current status: zero approved transfers.** Keep `260a` for unresolved
+objects in any candidate specification; this is a review hold, not a
+permanent exclusion from the target.
+The [stock package comparison](../general/S55_vehicle_DME_identifiers.md)
+identifies `260a` as the Base Manual EU6 reference for offline comparisons.
+
+## Five-way calibration map
+
+All five controls are EU6, `029.040.254`, and reference common program
+`00001a84-029.040.001`. HG is manual; DKG is dual-clutch. The names in the
+right column are XML developer-label suffixes.
+
+| Calibration | Gearbox | Developer-label suffix |
+|---|---|---|
+| `0000260a` | HG, Base | `510_S55_BG2_EU6_254` |
+| `000038a8` | HG, Competition | `510_S55_Comp_EU6_254` |
+| `0000260b` | DKG, Base | `510_S55_BG2_EU6_DKG_254` |
+| `000038aa` | DKG, Competition | `510_S55_Comp_EU6_DKG_254` |
+| `00004911` | DKG, CSL | `510_S55_CSL_EU6_DKG_254` |
+
+The [range map](s55-manual-csl-evidence/calibration-five-way-map.csv) uses the
+union of Base and Competition HG/DKG contrasts as a conservative preservation
+mask. Outside it, compare `4911` with both DKG controls. A Competition-shared
+byte also matches Competition HG there; this is a donor lead, not a proof of
+compatible objects or runtime behavior. `start_byte_*` columns sample only the
+first address of a range.
+
+### Donor rule and exceptions
+
+For the offline candidate specification, start with `260a`. Where either
+matched HG/DKG pair differs, use the value shared by the two manuals if
+they agree. Outside that mask, take a `4911` change against Base DKG
+`260b`, whether or not Competition also has it. Where CSL matches Base
+DKG outside the mask, leave `260a` unchanged. Do not apply this rule to
+identity or integrity fields.
+
+The two manuals agree on **4,891 of 4,898** masked calibration bytes.
+The remaining seven donor choices are now **retain `260a`**:
+
+| Disputed target span (end exclusive) | Selected bytes in address order | Preserve as a unit |
+|---|---|---|
+| `0x801AAF34..0x801AAF39` | `FF FF FF FF 94` | 4x4 ramp table `0x801AAF08..0x801AAF3A` |
+| `0x801BB6A4..0x801BB6A6` | `1E 3A` | Retain `[0x801BB6A0,0x801BB6A8)`, including the full stock integrity word `1E 3A FF C9` |
+
+The XDF calls the first table `KF_RAMP_MDKMIN_COMF`. When `[a0-0x860].bit2`
+is set, `0x802D2A08..1C` passes its header to the signed-axis,
+unsigned-cell lookup `0x80286D32`; the result feeds a conditional
+saturating accumulation. Competition Manual changes the second stored
+axis from `[-500,-100,0,41]` to `[-500,-100,100,500]` and changes cells.
+At supplied inputs `(8000,500)` both tables are at their upper endpoint:
+Base Manual returns raw `660`, Competition Manual `6554`, CSL `524`.
+Retaining the full Base Manual object preserves that baseline behavior.
+
+For the second span, the default slot at `0x8015430C` points to alias
+`0xA01BB6A0`; the next slot points to `0x801BB6A8`. The traced
+`[a9+0x130]` paths read bytes `+0`, `+1` and `+2` for counter comparisons,
+but do not read `+4..+7`, a [separate integrity word](#tail-integrity).
+Keep the span intact, including `C9` at `0x801BB6A7`, which the byte rule
+alone nominated for CSL. The field-specific runtime reader is unverified.
+The [manifest](s55-manual-csl-evidence/static-transfer-review.json) records
+the exact five-way values and the program byte checks behind the decisions.
+
+Outside the mask,
+**8,138** bytes nominate CSL. Review the result at whole-object boundaries:
+seven is the count of **manual donor disagreements**, not the count of
+unresolved objects or dependencies. In particular, six known objects span
+both manual and CSL differences; do not splice them byte by byte.
+
+| Direct `260a` versus `4911` differences | Bytes | Mapping decision |
+|---|---:|---|
+| Inside transmission-preservation mask | **4,857** | Retain `260a` |
+| Outside mask; CSL = Competition HG = Competition DKG | **2,884** | Competition-shared calibration candidates |
+| Outside mask; CSL differs from both Base and Competition DKG | **5,254** | CSL-specific calibration candidates |
+| Known identity/integrity fields | **18** | Exclude from tuning-donor rules |
+| Total | **13,013** | Complete direct-difference accounting |
+
+The mask contains 4,898 non-metadata bytes, 41 already equal to CSL. Of those
+4,898, 4,889 repeat the exact HG/DKG values in both pairs; seven are Base-only
+at `[0x801AAF32,0x801AAF39)` and two vary by pair at
+`[0x801BB6A4,0x801BB6A6)`. Outside registered storage are **104**
+Competition-shared, **3,049** CSL-specific and **4,169** preservation-mask
+differences. These are byte counts, not object or function counts.
+
+### Mixed calibration storage: bounds closed
+
+All six mixed spans in the original storage overlay now have code-backed
+bounds. The [mixed-object ledger](s55-manual-csl-evidence/mixed-object-boundaries.csv)
+records readers, five stock hashes and exact comparisons:
+
+| Span `[start,end)` | Different outputs at common raw knots (`260a` vs `4911`) |
+|---|---:|
+| Lower threshold `0x801A5BD2..0x801A5C62` | 60 / 60 |
+| Upper threshold `0x801A5CF2..0x801A5D82` | 15 / 60 |
+| State-2 table `0x801A6538..0x801A65C8` | 28 / 60 |
+| State-1 table `0x801A6658..0x801A66E8` | 27 / 60 |
+| Request companion `0x801AC364..0x801AC482` | 33 / 120 |
+| Request matrix `0x801BA01E..0x801BA11E` | 98 / 256 |
+
+For the last matrix, default directory slot `0x80154264` points to
+`0xA01B9D1E` (alias of `0x801B9D1E`); the call at `0x800699DE` passes
+record `+0x300` to a stride-16 unsigned-byte reader. The actual column and
+row knots are at `0x801BAA45` and `0x801BAA78`, identical across all five
+controls. `0x801BAA67` feeds a different bracket. The XDF's “AT” label
+does not prove the manual path cannot reach this matrix. Preserve all six
+complete `260a` objects and their dependencies; a raw-knot comparison is
+not a runtime or physical equivalence test.
+
+### Candidate bytes outside the original catalog
+
+The [classification ledger](s55-manual-csl-evidence/uncatalogued-object-classification.csv)
+partitions the frozen workset exactly once. Grades measure storage evidence,
+not permission to transfer:
+
+| Evidence | CSL-specific | Competition-shared | Total |
+|---|---:|---:|---:|
+| Code-bounded object or array | 2,720 | 63 | 2,783 |
+| Fixed-width read only; enclosing object unproven | 216 | 24 | 240 |
+| Stock integrity field; runtime reader open | 1 | 0 | 1 |
+| Unresolved | 112 | 17 | 129 |
+| Total | 3,049 | 104 | 3,153 |
+
+The [Gate A reader ledger](s55-manual-csl-evidence/gate-a-reader-trace.csv)
+reconciles all 313 starting ranges (492 bytes). Lookup and index traces
+bound 121 formerly unresolved bytes. The latest nine are two signed
+cells in the six-knot curve at `0x8018FAFC` (`0x802434EA`), two signed
+knots in the 6x6 matrix at `0x8019AA9A` (`0x8024DDCC`, conditional
+companion `0x8019AAFC`), and the indexed byte `0x801D91B2` in the
+[type-gated bank](../driver-modes/S55_shift_selector_research.md#type-gated-calibration-bank).
+Four additional bytes have fixed-width reads but no enclosing object.
+The remaining 129 need computed-index, cross-call or overlay tracing;
+for example, `0x80368D74` reads `a9+0x7AC` record offset `+0xBD`,
+not the candidate at `+0x3A`. All grades still retain `260a`.
+Reproduce with `python3 scripts/classify_s55_object_bounds.py --output-dir <scratch>`;
+the [full-export procedure](../../ghidra_scripts/README.md#bounded-calibration-reference-export)
+independently checks the retained Ghidra read evidence.
+
+## Current static transfer specification
+
+The [manifest](s55-manual-csl-evidence/static-transfer-review.json),
+[range ledger](s55-manual-csl-evidence/static-transfer-ranges.csv) and
+[storage catalog](s55-manual-csl-evidence/static-transfer-storage.csv) use the
+tracked research XDF. They account for all 523,264 payload bytes, not every
+object or dependency. XDF labels and scales are leads; conditional code
+paths are not evidence of live activation. Equal storage is not evidence of
+equal behavior when selectors or inputs differ.
+
+The payload is `[0x80180000,0x801FFC00)`. Keep the XML hole
+`[0x801FFC00,0x801FFD00)` and signed descriptor `[0x801FFD00,0x80200000)`
+separate. Do not treat the program, uncovered dump bytes, identity or derived
+integrity fields as tuning donors. Map source offsets through the XML; only
+full-image offsets are `target - 0x80000000`. `--require-ready` reports
+the no-go as nonzero. Neither review mode emits firmware.
+
+## Related questions: current answers and remaining work
+
+Do not reopen these completed static checks. Their bounds are the gaps to close.
+
+| Check | Observed | Not established |
+|---|---|---|
+| Package identity and mapping | Mapped program and calibration match all four local DKG images; stock Base Manual EU6 `260a` is the comparison baseline | Uncovered bytes and bootloader provenance of the reference images |
+| Priority conflicts | 41 conflicting bytes are parts of signed cells in four typed objects; full objects group HG, ordinary DKG and CSL/GTS | Manual activation and effect of preserving whole objects instead of CSL |
+| Residual conflicts | 20 have code-backed containing objects; three are part of a stock subrange integrity word | The integrity word's field-specific reader is unverified |
+| Tail integrity | 30/30 stock words reconstructed; separate bulk-check record field traced | Field-specific verification and authorized acceptance |
+| Competition holdout | One apparent missed change is developer-label padding; 265 changed bytes were abstentions | Whole-object inference and anything unique to a hypothetical CSL HG |
+
+## Residual conflicts
+
+This follow-up uses common program `1a84-029.040.001` and EU6
+`029.040.254` controls `260a/260b`, `38a8/38aa`, `4911`, `38b0`.
+Exact-xref queries returned no references to the sampled conflict cells.
+That is **not** absence of use: straight-line pointer construction recovers
+the following references. The reproducible exporter
+[`S55CalibrationReferences.java`](../../ghidra_scripts/S55CalibrationReferences.java)
+checks actual loaded memory against the stock image, exports existing references
+and bounded COPY/add/subtract/shift constants, and forgets state across control
+flow and unsupported writes. A constructed constant is not itself a memory
+read or proof of a call's activation.
+
+| Conflicts | Containing object / new static answer | Decision |
+|---|---|---|
+| Five bytes at `0x801A73D6/D8/DA/DC/DD` | Header `0x801A73C8`, 26 bytes: count 6, six signed-halfword knots, six signed-halfword cells. `0x802CD22E/236` forms the pointer and calls `0x802884B4`; result goes to `[a0-0x18EA]` and conditionally contributes to `[a0-0x188C]`. Manual knots differ from CSL, so matching cell indices are not matching inputs. | Preserve full `260a` object; input/output physical meaning and interactions unresolved |
+| Two bytes at `0x801AC395/397` | Header `0x801AC364`, 286 bytes, 10x12 16-bit cells starting `0x801AC392`. Both conflicts are **high** bytes. Pointer constructions at `0x802D6B56` and `0x802D7C02` select this companion conditionally; the paths include ordinary lookup and inverse use. | Preserve `260a`; full lookup/selector/inverse dependencies required |
+| Two bytes at `0x801ACA8E/CAA8` | First unsigned-halfword knots of separate 26-byte curves `0x801ACA8C/CAA6`, not cells. Calls at `0x802D7650/7638` use unsigned-axis/signed-output helper `0x80288840`; outputs are stored at `[a0-0x152E/1530]` and conditionally blended into `[a0-0x1532]`. | Preserve axes and cells together; guards, scale and physical output unresolved |
+| Nine bytes in `0x801B9E..` / `0x801BA0..` | Six are in the `0x801B9E1E` matrix (record `+0x100`, call `0x80069A34`); three are in the `0x801BA01E` matrix (`+0x300`, call `0x800699DE`). Both are 16x16 unsigned-byte grids using the same column and row brackets. | Preserve both objects and axes; manual activation unresolved |
+| Two bytes `0x801BAA89/AA9A` | First unsigned-byte knots in adjacent eight-knot curves `[0x801BAA88,0x801BAA99)` and `[0x801BAA99,0x801BAAAA)`, both read via `0x8006C55C` | Preserve both complete `260a` curves; physical meaning and activation unresolved |
+| Three bytes `0x801BB6A4..A6` | First three bytes of the stock additive complement at `[0x801BB6A4,0x801BB6A8)` | Preserve the full `260a` span; see [donor rule and exceptions](#donor-rule-and-exceptions) |
+
+**Adjacent curves.** The default `[a9+0x88]` entry at `0x80154264`
+resolves to `0xA01B9D1E`. The pointer loaded at `0x800692CE` feeds
+offsets `+0xD6A` and `+0xD7B` at `0x80069386` and `0x8006939C`; calls at
+`0x80069396/93A4` pass the same unsigned byte from `D0016D90`. The
+helper reads the count and first knot at `0x8006C55C` and `0x8006C560`, then
+clamps to the first/last unsigned-byte cell or interpolates; the
+17-byte layout is a count (`08`), eight knots, and eight cells.
+The first knots are `03/03` in both manual controls, `06/06` in both
+ordinary DKG controls, and `02/00` in CSL. Neither is part of the preceding
+request-matrix row axis, whose 16 knots end just before `0x801BAA88`.
+The `0x801BAA88` result from `0x80069396` is stored at `D001729E`; the
+`0x801BAA99` result from `0x800693A4` is combined with it using the factor from
+`0x800693BA`. The result is stored at `0x800693D2`, clamped to a byte,
+and published at `0x80069418` to `C00025A2`. These are code roles, not
+physical interpretations.
+
+**Directory tail.** A halfword-aligned scan of the two XML-mapped program
+segments for literal `ld.a aN,[a9]0x130` encodings found three sites:
+`0x80072D7A` (one-byte `+1` read), `0x80072DB4` (one-byte `+2` and `+0`
+reads), and `0x8007FA12` (one-byte `+2` read at `0x8007FA24` on the
+flag-clear branch). None covers `+4..+7`. The existing bounded Ghidra
+export over `[0x801BB69C,0x801BB6B0)` returned only adjacent directory
+references to `0x801BB6A8/AE`. Neither search excludes alternate pointer
+construction, pointer copies or wider indirect reads. `0x800EB8C4`
+selects the directory from `[root+0x1C+4*context]` via `D0019B6C`.
+`0x800EBA22/3E` reads a directory pointer word; `0x800EBA44–4C`
+translates the address, but does not dereference the integrity word.
+The three conflict
+bytes are separate from the 492-byte candidate workset; only the fourth
+integrity byte `0x801BB6A7` is a candidate. The manual-only donor
+disagreement covers only `0x801BB6A4–A5`.
+
+The five signed curve knots are not the same operating points: manual first
+axis is `200,1000,1600,2400,3200,4400`; Base DKG and CSL use
+`600,1000,1800,2400,3200,5000`. Manual cells are
+`200,400,500,600,725,1000`, Base DKG
+`320,250,250,350,700,2300`, and CSL/GTS
+`220,110,100,100,700,2300`. These are raw values without verified units.
+
+**Holdout miss closed at the storage level.** `0x801D2CA1` is offset 23
+in the null-padded developer-label text starting `0x801D2C8A`.
+For `38aa`, it is ASCII `4`, the last character of
+`510_S55_Comp_EU6_DKG_254`; for `38a8`, it is zero padding after
+`510_S55_Comp_EU6_254`. All 15 extracted labels match their XML developer
+comment suffixes after `6MC9ED0B#` exactly; see
+[identity evidence](s55-manual-csl-evidence/static-identity-labels.csv).
+This is not a newly discovered missing torque parameter. The original holdout
+count is retained rather than retrospectively improved by excluding this byte.
+
+## Priority control path
+
+The canonical detailed threshold, selector, gain, consumer and monitor traces
+are retained in the expandable audit below. Their code roles are narrower than
+the physical interpretations; none currently authorizes a transfer.
+
+The new supplied-input factor model is `dynamic_step_factor` in
+`replay_s55_priority_tables.py`. For states 1/2/3, a nonzero supplied context
+pointer and bits 0/1/2 of `0x801A74D2` enable the dynamic branch; otherwise
+the factor is 16. Internal mode 3 selects bytes `0x801A74C1/C0/BF`,
+other modes `0x801A74C7/C6/C5`. Instructions extract product bits 7..22
+and cap at 255. The earlier unsigned-byte lookup result supplies the other
+operand. Six state-1 fragment probes cover pointer/mask guards, mode choice,
+zero and saturation. They do not prove those supplied inputs occur in a car.
+
+**State-3 tool limitation.** The instruction probe found a concrete discrepancy
+at `0x802CD86C`, bytes `73 02 6A 00`, decoded as `mul e0,d2,d0`.
+With `d2=10000`, `d0=0x51EB851F`, the full signed 64-bit mathematical
+product is `13743895350000`, but this Ghidra 12.2 p-code execution produces
+`e0=2800`. Its p-code multiplies two four-byte inputs into a four-byte
+temporary, then sign-extends that truncated product to eight bytes.
+The preceding supplied-input divide produced `10000` as expected; the
+discrepancy is in the subsequent wide multiplication, not the divide.
+The revised probe reports this as **LIMITATION**, not successful state-3
+validation. Local `r2` confirms the instruction decoding; r2ghidra shares
+Ghidra's semantics and is not an independent arithmetic check.
+
+**Independent bounded arithmetic.** The [TriCore V1.3/V1.3.1 ISA reference](https://the07k.wiki/upload/8/87/Tc_v131_instructionset_v138.pdf)
+describes the 64-bit extended destination and even/odd register order.
+On QEMU 10.2.2 (`tricore_testboard`, CPU `tc1797`), the exact opcode
+returns `d1:d0 = 00000C80:00000AF0` for the original fixture. Four further
+vectors cover negative products and low-word overflow. Run
+`python3 scripts/probe_s55_state3_qemu.py` to replay the pinned CSL bytes:
+`[0x802CD83A,0x802CD884)` checks zero-divisor bypass, signed normalization
+by 100, and halfword saturation on 14 supplied input pairs;
+`[0x802CD92E,0x802CD944)` checks the signed reciprocal-by-625 result on
+seven supplied products. This resolves the wide-multiply discrepancy for
+these fixtures, not the Ghidra p-code bug. It does not identify the physical
+MCU or validate the complete state-3 path, including lookup composition,
+reset, integration, or delayed feedback.
+
+## Remaining closure sequence
+
+Start with **A**, and run **B** and **C** in parallel where useful. You do
+not need to finish state 3 or acquire vehicle data to establish storage bounds.
+Gates apply to the dependency group being reviewed: an unresolved branch blocks
+that group if it cannot be shown irrelevant, not unrelated static mapping.
+
+| Gate | Work | Close when |
+|---|---|---|
+| **A. Build the object inventory** | The 492-byte sweep bounded 113 bytes, found fixed reads for four, identified one integrity byte and left 138 without a proven reader. Another 236 retain their earlier fixed-read-only grade. Next: follow computed/overlay paths and establish enclosing records for fixed reads. | Record bounds, readers, consumers and evidence grade or retain explicitly. No byte-mask hybrids. |
+| **B. Recover the active manual path and prove the bounded model** | The [selector trace](../driver-modes/S55_shift_selector_research.md#conditional-path-in-the-common-program) establishes a conditional block-8 `FE01` fallback before the type seed and gated packer, two copies into `[a0-3233]`, and startup zeroing of `D0007394`. Still resolve special coding, the `D0003BAA` producer, the nonzero pointer setup and cross-task freshness; compose the state-3 slices. | Replay covers guards, gains, fallback, reset, delayed feedback and masked/exposed differences. Authoritative signals or supported captures must establish physical inputs and actual activation separately. |
+| **C. Separate stock integrity from packaging** | Trace verifier roles and distinguish the two stock tail fields, bulk-check record, signed descriptor and other layers. Resolve the authorized packaging and recovery route separately; do not transplant descriptors. | Acceptance requirements and authorized process are documented; stock CRC/additive reproduction alone does not satisfy this gate. |
+| **D. Review behavior by dependency group (after relevant A/B work)** | Compare stock HG and CSL on common inputs, including shifted axes, inverse lookups, saturation and mode transitions. Follow torque/load and request limits, boost/turbo/compressor, ignition/knock/fallback, and cooling/start-up/fuel/catalyst/diagnostics. Decode the six-channel monitor only to the extent required to establish changed behavior and preserved safeguards. | Each group has linked offline evidence for `retain-260a`, `reviewed CSL candidate`, or `blocked`; document what retained objects prevent matching CSL. Check dependencies of unchanged storage too. |
+| **E. Review a candidate specification before building** | Pin baseline/donor hashes and XML target spans. Require independent review of complete, compatible objects and an explicit allowlist; compare the proposed output diff against it. | No unknown or partially replaced objects, unaccounted diffs, or implicit changes to manual/protection dependencies. Report which CSL behaviors are out of scope or still blocked; do not call an incomplete subset CSL equivalent. |
+| **F. Validate the candidate before release** | Confirm hardware, fuel and aftertreatment are appropriate for the comparison. Use qualified bench/HIL and controlled measurements to compare stock `260a`, intended CSL behavior and the candidate across steady state, shifts, cold start, faults and fallback. Use the authorized route from C and assess applicable emissions/OBD requirements independently. | Agreed manual behavior, protection margins and EU6/OBD criteria pass with measured evidence; recovery is verified. This is a release gate, not a prerequisite for offline research. |
+
+For D, start with [request/selector and inverse paths](../driver-modes/S55_sport_torque_map_research.md),
+[manual shift/timer](../driver-modes/S55_shift_selector_research.md),
+[boost dependencies](../driver-modes/S55_boost_offset_research.md),
+[ignition protection before the alternate gate](S55_CS_comparison_research.md#ignition-related-tables-and-the-gate)
+and [thermal/start-up evidence](S55_CS_comparison_research.md#coolant-target-curves).
+For A, carry forward the [residual object report](s55-manual-csl-evidence/static-residual-storage.csv)
+and [bounded reference results](s55-manual-csl-evidence/static-residual-references.csv).
+Record evidence-backed names in the saved Ghidra project and keep replay
+annotations aligned; preserve uncertain interpretations as candidates.
+
+### Whole-group transfer review
+
+**Allowlist: empty.** Default to `retain-260a`, including storage outside this
+review. [Machine-readable decisions and witnesses](s55-manual-csl-evidence/dependency-group-review.json)
+compare XML-mapped Base HG `260a` and CSL DKG `4911`, both EU6 `029.040.254`
+with program `1a84-029.040.001`. `blocked` also means keep stock for now.
+Numbers below are raw values at identical supplied inputs, not engineering
+units, live activation, or new calibration values.
+
+| Group | Decision | Matched-input result and blocker |
+|---|---|---|
+| Torque request, load and limiting | **Retain `260a`**, including all six mixed objects and their dependencies | Both 12x10 lookups return `5500 → 6500` before filtering and the subsequent signed minimum (`0x802FD264/2E8`). The load selector `1 → 0` changes the cap source from flash to `[a0-0x17CC]`. For a supplied max input `20000` and fallback `18000` the cap path gives `19500 → 18000` (`0x802AEA74–94`); `0x802FCB1A` can write the fallback, but freshness and torque/shift consequences are open. |
+| Boost offset, compressor and regulation | **Blocked** | All 36 offset knots agree, but the `0x801A2310` switch changes the ratio intermediate `1000 → 2000` for denominator `32768` at `0x802C41B4–DC`. The compressor table differs at 20 of 300 common knots, and P/I/D are not equivalent. The result can be rescaled or saturated; controller reset, accumulated state and the actuator envelope remain open. |
+| Ignition, knock and component protection | **Retain `260a`** | At raw `(500,17000)`, the protection lookup stores `120 → 16`. At `0x802F5EC6–D2`, the store precedes the gate; zero skips only a later offset. Main and fallback values can also differ. Final spark, the physical protection trigger and margins are open. |
+| Cooling target and selection | **First offline allowlist-review candidate; retain `260a`** | Stock entry and non-reset exit work with either whole curve. Bounded arbitration can carry the difference into `D000C59B` after exit or mask it. See [offline cooling decision](#offline-cooling-decision). |
+| Start fueling, catalyst and OBD | **Retain `260a`** | Selected start lookup and unchanged multiplier give `2535 → 7605` at raw `(900,9000,4800)` before actuation. The catalyst-labeled signed bound at `0x801849D4` changes `200 → 75`; with incoming step `150` and prior state `1000`, the clamp stores `1150 → 1075` in `D000B5B6` (`0x8024E2AC–C4`). The three nearby fuel-map objects match in storage, but select/multiply paths write `D000B5C8` and `0x8024D300` copies it onward. No decoded link from these witnesses to an emissions outcome or DTC is established. Separately, `D0000A74.bit6` conditionally skips the six-channel counter/reporting body; preserve its dependencies, not just known diagnostic tables. |
+
+Reproduce with `python3 scripts/review_s55_dependency_groups.py --output <scratch.json>`.
+The report pins stock code anchors and suppresses exact-knot counts for axes
+with repeated or unsorted knots rather than assuming a tie rule. Ghidra
+annotations record the downstream RAM reads and stores; local radare2
+disassembly checks instruction order and signedness. To reopen a blocked
+group, close its specific dependencies above and show that the whole group
+preserves required manual and EU6/OBD behavior. Unchanged lookup storage
+alone is not grounds for an allowlist entry.
+
+#### Offline cooling decision
+
+**Review only `[0x8018AFAE,0x8018AFC0)` as the first offline candidate.**
+The whole 18-byte code-3 curve contains all ten differences in the
+reviewed cooling windows. The [JSON ledger](s55-manual-csl-evidence/dependency-group-review.json)
+pins both objects and matching request, ramp and protection storage across
+five stocks. Code-3 lookup outputs differ at 32,766 of 65,536 signed
+inputs; that is a lookup-domain count, not a runtime range.
+
+**Stock entry and normal exit.** `0x80354314` scales `C0003CF0` into
+signed `D000ACA2`. Bytes `106/107` give `315/322` around the raw-4
+threshold `320`; bytes `113/114` give `367/375` around the raw-5
+threshold `370` (`0x80266028`). With competing requests inactive and
+`C0000C70.bit5` set, raw `5` wins even while the raw-4 predicate is
+true. The producer writes a non-reset request only when active and
+pending agree. Held `1 → 4` and **`4 → 5`** both commit on call six
+from timer zero (`+12000`, saturating at `65535`). The exit publishes
+the old code-3 target on calls 1–2 and the common code-4 target `8000`
+on calls 3–6. Request `0` still does **not** exit raw `4`; raw `11`
+is a separate reset. The code-3 bit-4 alternate gate has a stock-disabled
+setter (`0x801B367B`).
+
+**Read and arbitrate.** In `0x8025D13C`, transition precedes controller
+and target publication follows it. At `0x8026164A` the controller
+therefore sees the prior publication if no other writer intervenes.
+The scheduled controller uses `D000BA7E/BA80` for raw/filtered error
+(not alternate-controller `D000BABE/BAC0`). The filtered lookup
+`0x801B31B4` feeds `D000C5AC`, unless previous raw minus filtered
+and new raw error are both negative. The raw lookup `0x801B3216`
+feeds the bounded Q16 accumulator and `D000C5A1`. Both compete in the
+max capped at `255` (`D000C5A7`). Raw `4/5` map to target codes `3/4`
+but both map to protection selector `1` (`0x801B3278`), so the tested
+exit does not change the protection selector. Code `1` picks the
+aggregate, `2/3` pick flash bytes, and `0/4` pick the alternate term;
+both selectors must be below `5` for a new selection. The result at
+`D000C5A4` is then conditionally scaled to `D000C5A5` and mapped by
+`0x801B313E` to `D000C59B` (store `0x80261CF6`).
+
+| Paired instruction slice (`260a` / CSL curve only) | Target read | Raw error; filtered error | Aggregate `C5A7` | Published `C59B` |
+|---|---:|---:|---:|---:|
+| Second code-3 read | `9500 / 8500` | `500 / 1500`; `0 / 30` | `17 / 31` | `40 / 51` |
+| First read after exit commits | `8000 / 8000` | `2000 / 2000`; `140 / 210` | `69 / 77` | `81 / 88` |
+| Same post-exit states, competing `C59F=200` | same | same | `200 / 200` | `187 / 187` |
+| Same terms, supplied raw `6/6` control selects flash `255` | same inputs to arbitration | same | `69 / 77` | `233 / 233` |
+
+The probe supplies the common minuend `10000`, initial Q16 state and
+competing terms. It runs the transition, prior-target read, protection
+and new publication in wrapper order on every exit tick with filter and
+accumulator carryover. The full scheduler, mixed protection selectors,
+other writes and physical margins are not verified.
+`0x80283362` publishes fixed `11000` before the adjacent alternate
+controller; `0x8023453E` can copy `C00002D6` into the target.
+`0x802833F2` copies `D000C59B` downstream, but other writers also
+publish it. Equal exit targets do **not** guarantee equal protection
+state. The allowlist remains empty; retain `260a` for any build or release.
+
+The first milestone is a **read-only, object-level decision ledger** for the
+six mixed spans: a whole `260a` retention boundary, the observed difference
+from `4911` on matched inputs, and the next unresolved reader or dependency
+for each. No firmware output is needed to reach it.
 
 ### Names used in this report
 
-These readable aliases combine the XML's variant, gearbox and market labels;
-they are **not** verbatim BMW identifiers. `BG2` denotes the Base packages
-here, `Comp` the Competition packages, `CSL` the CS reference, `HG` the
-manual gearbox and `DKG` the dual-clutch gearbox.
-
-| Alias | SWFL | XML developer comment |
-|---|---|---|
-| `BG2_HG_EU6` | `260a` | `510_S55_BG2_EU6_254` |
-| `BG2_DKG_EU6` | `260b` | `510_S55_BG2_EU6_DKG_254` |
-| `CSL_DKG_EU6` | `4911` | `510_S55_CSL_EU6_DKG_254` |
-| `COMP_HG_EU6` | `38a8` | `510_S55_Comp_EU6_254` |
-| `COMP_DKG_EU6` | `38aa` | `510_S55_Comp_EU6_DKG_254` |
-
-All five are version `029.040.254`. The transmission and market in each
-alias also appear in its XML variant field. 
-
-### Actual car and software
-
-The owner reports a 2014 F82 M4 with a six-speed manual transmission and
-reports that it is currently not tuned. The owner has verified calibration ID `260a`,
-`510_S55_BG2_EU6_254`, corresponding to `BG2_HG_EU6` in this report. The
-local `260a-029.040.254` XML identifies the variant as
-`MEVD17.2.G-S55-BG2-B30-F080-HG-EU6` and references program
-`1a84-029.040.001`, consistent with the previously reported DME software
-identifier. See [vehicle and DME identifiers](../general/S55_vehicle_DME_identifiers.md)
-for the other reported identifiers.
-
-The owner's new confirmation verifies the calibration ID, but does not
-specify the verification method or reconfirm the full version. Stock status
-and the other identifiers remain owner reports. The local package's hash
-below identifies that file only; the verified ID does not prove that the
-car's calibration bytes match it. Vehicle hardware, full I-level/SVT and
-the installed bytes remain independently unverified here.
+Historical aliases `BG2_HG_EU6`, `BG2_DKG_EU6`, `CSL_DKG_EU6`,
+`COMP_HG_EU6`, and `COMP_DKG_EU6` mean `260a`, `260b`, `4911`, `38a8`,
+and `38aa` respectively; use the [identity table](#five-way-calibration-map)
+and manifest for exact variants, labels and versions.
 
 ## Package and comparison evidence
 
-| Calibration | SHA-256 of `.bin` |
-|---|---|
-| `BG2_HG_EU6` | `73bf0287b34265a63017c5c56812a54dc56e35c7bfbd6ca35b9936265d185e96` |
-| `BG2_DKG_EU6` | `da9bff31e85f54ff310f50c9c87c717e434f7615060d6ab019bedfa5381ea64c` |
-| `CSL_DKG_EU6` | `90a00986d2aacab30499e23eda8ef626fb2cefb0e4cb9d0951c4cfc9e2485aa7` |
-| `COMP_HG_EU6` | `258ef7ebc9d76c75b95f9ab44eaac6a2525a8ade4f0394253ee209fa730241df` |
-| `COMP_DKG_EU6` | `e2546aa7d9cdf56c013f34ca839bea4bbd40ea3ed38ac3f932578c47d28a6f60` |
-| Program `1a84` | `f077f4002d2f592042f7bd0c4107dd72ccbbf612d489b1df04fbaef40580ed73` |
+`260b` versus `4911` reproduces all 8,393 differing address/value pairs in
+the [DKG image diff](Base_vs_CS.radiff.txt), including descriptors. The
+mapped `1a84` program matches the tracked public reference as well as the
+four local DKG images. See [reproduction](#reproduce-the-inventory) for the
+local reference path and [manifest](s55-manual-csl-evidence/static-transfer-review.json)
+for the package/segment identities and hashes.
 
-The XML maps source `0x000000–0x07FBFF` to target
-`0x80180000–0x801FFBFF`, and source `0x07FC00–0x07FEFF` to
-`0x801FFD00–0x801FFFFF`. The intervening target addresses
-`0x801FFC00–0x801FFCFF` are **not supplied** by these files. The second
-segment contains descriptor/signature metadata; it is reported separately.
-Existing full-image offsets equal target addresses minus `0x80000000`;
-container offsets are not full-image offsets after the gap.
-
-The `BG2_DKG_EU6` versus `CSL_DKG_EU6` comparison matches all **8,393** differing
-address/value pairs in [the earlier full-image diff](Base_vs_CS.radiff.txt)
-exactly, including the descriptor segment. The four `1a84` XML-mapped
-program segments also match the previously researched
-[public full reference](https://github.com/dmacpro91/BMW-XDFs/blob/54af7a610fc9df0270f4796feb16eceae36a9003/F%20series%20N55%20S55%20N13/00001A841D2801_original.bin)
-byte-for-byte; this does not cover the bootloader, gaps, runtime overlays,
-or prove the car currently contains those bytes.
-
-### Three-way equality patterns
-
-Counts are **individual bytes**, not maps or independently meaningful
-calibration parameters. Each row describes which of the three named
-calibrations have the same value at a changed byte.
-
-| Matching values | Main payload bytes | Descriptor-segment bytes | Interpretation |
-|---|---:|---:|---|
-| `BG2_HG_EU6` = `BG2_DKG_EU6` ≠ `CSL_DKG_EU6` | 8,141 | 7 | CS-associated lead, not proof it is independent of DKG |
-| `BG2_DKG_EU6` = `CSL_DKG_EU6` ≠ `BG2_HG_EU6` | 4,800 | 15 | Manual/DKG-associated lead, not proof of function |
-| `BG2_HG_EU6` = `CSL_DKG_EU6` ≠ `BG2_DKG_EU6` | 41 | 1 | Ambiguous |
-| All different | 72 | 131 | Ambiguous; descriptor bytes include opaque metadata |
-
-In the payload, **4,918 of 8,141** CS-associated bytes and **463 of
-4,800** manual-associated bytes overlap at least one supported contiguous
-axis/cell span in the pinned XDF. Overlaps can be duplicated, autogenerated
-or incorrect; XDF constants, flags, noncontiguous spans and unsupported
-element sizes are not counted. Non-overlap means **unclassified**, not
-irrelevant. An overlap is a lead, not a verified map or function.
-
-### Cross-market and Competition controls
-
-The supplied US Base manual/DKG pair (`260c`/`260d`), US CS DKG `4913`,
-and US Competition manual/DKG pair (`38ac`/`38ae`) provide additional
-controls. Of the 8,141 payload bytes where both EU Base calibrations match
-and CS differs, **8,062** have
-exactly the same DKG Base-to-CS byte values in the US pair. The other
-79 do not differ between the US DKG Base and CS at that byte; 29 of those
-also differ between EU and US Base values. This supports a repeated
-variant-associated pattern, not market-independent emissions or hardware
-compatibility.
-
-Of the 4,800 payload bytes where EU Base DKG and CS match and Base manual
-differs, **4,786** have identical
-manual/DKG values in the EU Competition pair; **4,566** retain those exact
-values in all four Base/Competition manual/DKG pairs across EU and US.
-These are byte-level associations, not proof that any particular byte
-controls a gearbox. Many are still outside supported XDF spans; for example,
-the changed runs `0x801865FE–0x8018665D`,
-`0x80186CA4–0x80186CE3` and `0x801871D0–0x80187217` recur with the
-same respective manual/DKG values in all four pairs, but their purpose and
-consumers have not been independently established. Keep them unclassified.
+US `260c/260d`, `38ac/38ae`, `4913` are comparison controls, not EU6
+donors. Of 8,141 Base-HG/DKG-equal EU6 payload bytes that differ in CSL,
+8,062 repeat the same DKG Base-to-CSL values in the US. Of 4,800
+Base-HG-only differences in the three-way comparison, 4,786 repeat the
+exact HG/DKG values in EU6 Competition, and 4,566 in all four EU6/US pairs.
+These are associations, not proof of market compatibility.
 
 ## Specific clusters
 
@@ -160,31 +465,19 @@ in all three. The existing conditional trace uses the runtime-derived
 source when the stored switch is clear. That does not prove an override
 can never be active or the physical identity of the mode selector.
 
-## Open gaps and preservation boundaries
+For gate F, BMW describes a [DKG M4 CS with a separate transmission oil cooler](https://www.press.bmwgroup.com/canada/article/detail/T0271370EN/the-new-bmw-m4-cs)
+and a [manual M4 with a double-plate clutch](https://www.press.bmwgroup.com/united-kingdom/article/attachment/T0184062EN_GB/270490).
+Published vehicle specifications do not establish component capacity or
+interchangeability. A clean diagnostic scan is not an emissions assessment.
 
-| Gap | Evidence required before a future candidate can be considered |
-|---|---|
-| Vehicle identity and installed bytes | The owner has verified calibration ID `260a`, matching the local manual EU6 package ID; full version, vehicle identification, hardware and I-level/SVT remain to be confirmed. Compare an authorized readout of the installed calibration if available. An MHD-generated stock file need not be a readout of the installed calibration. |
-| Gearbox and driver modes | Reliable exact-version signal definitions or supported read-only observations of clutch, gear/neutral, mode and selector states; trace producers, consumers, scheduling, overrides and overlays. Existing static paths do not establish the dashboard-to-selector or automatic/manual mapping. |
-| Manual shift and rev matching | The [candidate lookup, selector and conditional timer](../driver-modes/S55_shift_selector_research.md) are traced, but their physical signals, scheduling, complete enable conditions and interaction with clutch, gear detection and torque intervention remain unknown. Cross-variant evidence does not prove the XDF label. |
-| CS-associated control | For each changed cluster, establish axes, units, guards, fallbacks and downstream interactions, including tables with changed breakpoints and indirect effects on other limiters. Unknown or ambiguous bytes are not safe to treat as irrelevant. |
-| Hardware and operating envelope | Establish the actual clutch, transmission, sensors, turbo/charge-air and cooling components, aftertreatment and fuel specification, and compare them to the intended CS reference using authoritative part and vehicle data. BMW documents the M4 CS with seven-speed M DCT and a separate transmission oil cooler ([BMW](https://www.press.bmwgroup.com/canada/article/detail/T0271370EN/the-new-bmw-m4-cs)); its [CS specification](https://www.press.bmwgroup.com/south-africa/article/attachment/T0269875EN/382841) lists 600 Nm and RON 95–98, 98 recommended. BMW's [original M4 announcement](https://www.press.bmwgroup.com/united-kingdom/article/attachment/T0184062EN_GB/270490) describes a six-speed manual, double-plate clutch and 550 Nm. These are advertised vehicle figures, **not** verified component capacity or interchangeability. |
-| Emissions, OBD and protections | Identify catalyst/start-up, diagnostic monitoring, knock, thermal, fuel and fail-safe paths and their dependencies on changed requests and selectors. The start and protection candidates above show why a simple table-copy boundary is insufficient. Neither unchanged bytes nor a clean diagnostic scan proves continued emissions compliance. |
-| Integrity and future validation | XML identifies signed packages; signature/integrity handling and any authorized programming process are outside this research. A future validation plan would require independent qualified review, legal/emissions assessment and controlled measurement, not a road flash based on this report. |
-
-No identified cluster currently satisfies all of: supported semantics,
-verified active manual path, and demonstrated independence from DKG,
-hardware, emissions/OBD and protection dependencies. **Retain `BG2_HG_EU6` as
-the research baseline; treat all transfer ideas as unresolved.**
+<details>
+<summary>Historical CSL-first experiments: priority traces, proofs and tail evidence</summary>
 
 ## CSL-first manual conversion audit
 
-The proposed derived `510_S55_CSL_EU6_254` would retain `4911` as the
-donor payload and use `260b` → `260a` as gearbox-change evidence, not as a
-patch. The audit verified all 16 SWFL layouts, the mapped `1a84` and
-calibration bytes in all four DKG images, and the pinned public original
-against the mapped program. It accounts for every one of the 523,264
-payload bytes. The descriptor and unmapped ranges are separate.
+These experiments hold unspecified inputs or bytes equal to CSL to isolate
+differences. They are not the build process above. Their provisional donor
+assessments do not supersede the `260a` preservation policy.
 
 Of the **4,913** Base DKG→HG payload changes, CSL matches Base DKG at
 **4,800**, already matches HG at **41**, and differs from both at **72**.
@@ -192,8 +485,8 @@ Of the latter 72, **63** have the same ordered DKG→HG value pair in all
 four stock Base/Competition pairs. This shows why even a replicated
 gearbox-associated change cannot overwrite a conflicting CSL object.
 For example, four consecutive conflicts at `0x801B9E1F–0x801B9E22`
-fall within the XDF's “Driver torque request 1 (AT)” cell span. The label
-and transfer implications are unverified. Four more conflicts starting
+fall within the code-bounded `0x801B9E1E` request matrix. The XDF's “AT”
+label does not establish live activation. Four more conflicts starting
 at `0x801FFB78` have no XDF coverage and are inside the main payload,
 not the signed descriptor: Ghidra lists a read from a word-copy loop at
 `0x800EB534` and two data references. That code trace alone does not classify
@@ -307,8 +600,7 @@ do not establish the signed axis's physical identity or manual runtime state.
 This pass uses Base manual EU6 `260a`, Base DKG EU6 `260b`, and CSL DKG EU6
 `4911`, calibration `029.040.254`, common program `1a84-029.040.001`.
 Competition EU6 `38a8/38aa` and US Base `260c/260d`, Competition
-`38ac/38ae`, CSL `4913` are controls, not evidence of installed vehicle
-state. The owner has verified the car's `260a` ID, not its complete bytes.
+`38ac/38ae`, and CSL `4913` are additional package controls.
 Both full analysis images are DKG.
 The [index report](s55-manual-csl-evidence/priority-index-reachability.csv)
 records package hashes and exact identity per row; the
@@ -349,7 +641,7 @@ physical preconditions are unresolved.
 
 A previous matching bucket is retained; otherwise the first match wins.
 Manual bucket 7's `[0,0]` window means raw zero is conditionally eligible,
-not that the car has a seventh gear or reaches this path.
+not that the bucket represents a seventh gear or is reached at runtime.
 
 Source choice is separate from classification: runtime flags can select
 an external signed source, `-1`, zero or a forced override. The checked
@@ -377,31 +669,13 @@ records the normalizer, not the runtime override.
 The normalizer covers byte inputs, not physical reachability. External
 sources, other writers, stale state and scheduler ordering remain unresolved.
 
-**Selection and enable.** In the checked EU6 objects, constant lookup rows
-reduce selector bit 4 to `bool([a0+0x4B7] || [a0+0x4B8])`. The flags
-come from packed runtime state; a second packer may republish stale state.
-This conditional predicate is not a permanent manual selector setting.
+**Selection and enable.** Constant EU6 rows reduce selector bit 4 to
+`bool([a0+0x4B7] || [a0+0x4B8])`, not `+4B9` or the stock package label.
+See the [coding and packer trace](../driver-modes/S55_shift_selector_research.md#coding-ram-to-selector-flags)
+for stale flags. On the same fresh `D0002F1E` sample, the reclassification
+zero test precludes request term `W28` (`>= 40`); later activation is open.
 
-Type selection depends on runtime coding at `D0018DFC` and later
-reclassification, not the calibration's “manual” label. Type bits can
-persist or differ from their mirrored packed flags; static imports contain
-flash, not captured RAM.
-
-**Runtime type reclassification.** Common program code debounces a zero
-test on `D0002F1E` and can reclassify runtime type `1` to `4`, `8` or `1`
-after indexed status checks. A later override can set type `1` without
-updating the mirrored selector bits, so type and selector can diverge.
-The override has several conditional writers; its input and indexed
-handles have no verified vehicle or message definitions.
-
-If the request and reclassification paths sample the same fresh
-`D0002F1E` in the assumed order, the zero sample cannot satisfy request
-term `W28` (which requires at least `40`). Persistent state, scheduling
-and other writers leave later activation possible. The traced code and
-handles match mapped program `1a84-029.040.001` in Base DKG `260b` and
-CSL DKG `4911`; this is not a readout of the manual car.
-
-The separate enable writer is now located: `0x802CCF16..26` reads the
+The separate enable writer at `0x802CCF16..26` reads the
 byte through `[a0-0x1A6C]` and stores its nonzero status into
 `[a0-0x1F3].bit6` (a2 established at `0x802CCEE8`).
 The preceding instructions `0x802CCEBE..CF14` implement a reset-priority
@@ -531,10 +805,11 @@ controls. Neither that value nor the cap at `10000` establishes torque
 units. Exact output references and a literal-pointer search did not
 identify a reader of `D0006390/6392`; computed access is not excluded.
 The signed-axis source slots' conditional producers are narrowed above,
-but their physical sources remain unresolved. Startup calls
-`0x800BF5EC/0x80148E32` were inspected and do not identify the `D0007394`
-pointer's initial target. Nearby RAM-range records are not treated as
-decoded pointer-initialization descriptors.
+but their physical sources remain unresolved. The
+[selector trace](../driver-modes/S55_shift_selector_research.md#shift-dispatch-and-consumers)
+establishes startup zero-fill of the entire `D0007394` slot, not its first
+nonzero target. The latch stores to the pointed byte, not the slot.
+The two unrelated offset hits at `0x802995CE/0x80291726` resolve to flash.
 
 **Current evidence boundary.** Physical attribution needs an independently
 traced output/event-source mapping or exact-version signal/reporting
@@ -543,21 +818,12 @@ type/coding and synchronized state, not just stock calibration bytes.
 A qualified read-only capture would include `D0018DFC`,
 `C0003E3C/3E3D`, `D000076C`, `D0000A95.bit7`, `D001C1B0`,
 `D0009DDC`, `C0004EA8/4EA9`, `D0000B17.bit0`, `D0014287/4288/42A0`,
-`D0003BA2/3BA3`, `D0003EAB`, `[a0+0x4B7/8]`, the selector/status bytes, the pointer
-slot **and its pointed byte**, comparison inputs, and the request
-intermediates above, alongside the state/output capture described below.
+`D0003BA2/3BA3`, `D0003EAB`, `[a0+0x4B7/8/9]`, mode/status, shift
+selector/hold/counter, the pointer slot **and its pointed byte**, comparison
+inputs and request intermediates, alongside the state/output capture below.
 No such capture or authoritative physical definition is present in
 this evidence set. Static conditional predicates are now narrower;
 physical identity and actual vehicle execution remain unestablished.
-
-Verification of this checkpoint: all nine priority replay tests pass;
-the six-row path report and eight-row object ledger regenerate identically.
-The XML-mapped common program matches all `3,407,360` covered reference-image
-bytes. Both saved primary Ghidra programs contain the updated annotations;
-on disposable copies, the annotation replay passes twice per program,
-including checks before replay for the new names, labels and bookmark text.
-The replay inventory is 35 functions, 47 data labels and 56 trace bookmarks.
-These checks do not substitute for the missing runtime or physical evidence.
 
 **Object conclusions.** The selector-clear lower and upper thresholds are
 byte-identical between manual and CSL: retaining those bytes is an
@@ -786,7 +1052,7 @@ aggregate handles. These observations make **misfire monitoring a candidate
 function**, but do not establish it: the event source, channel-to-cylinder
 mapping, invocation rate, and diagnostic metadata have not been independently
 decoded. In particular, do not translate those counts into revolutions or
-time, or claim that this path disables misfire detection in the car.
+time, or claim that this path disables misfire detection at runtime.
 
 The observed application initialization at `0x80116020–0x8011602C`
 sets `a0 = 0xD0008E00` and `a1 = 0x800387F0`. Under that context,
@@ -826,8 +1092,8 @@ At `0x802CD558..654`, enable bit 6 must be set, the pre-update value
 must be below the selected lower threshold (state 1), and selector
 bit 4 must be set for this object to be read. The signed axis is a
 rotational-speed candidate; the byte axis is a transmission-index
-candidate, not a confirmed gear number. Neither has a verified physical
-mapping in the owner's car.
+candidate, not a confirmed gear number. Neither axis has a verified physical
+mapping.
 
 The resulting interpolated signed value is stored at `[a0-0x18DC]`.
 At `0x802CD66A..68C` it is multiplied by an unsigned-byte lookup from
@@ -919,67 +1185,13 @@ dependencies and protection behavior remain unverified.
 
 ##### Six-way EU6 decision table for the 41 conflict bytes
 
-Direct XML-mapped reads were checked against every selected byte in
-`csl-priority-evidence.csv`, excluding the separate eight tail-field bytes.
-All six calibrations are `029.040.254`, referencing `1a84-029.040.001`.
-ZCP below means Competition: Base manual `260a`, ZCP manual `38a8`,
-Base DKG `260b`, ZCP DKG `38aa`, CS-labelled CSL DKG `4911`, and
-GTS DKG EU6 `38b0`. The GTS column was read directly from its XML-mapped
-package; it is not an existing column in the priority byte ledger.
-
-**Every one of the 41 bytes follows `M, M, D, D, C, C`, where M, D and C
-are three different byte values at that address.** These symbols are
-per-address groups, not shared constants or proposed donor values.
-The same three-way grouping holds for each complete 144-byte object,
-not just the conflicting subset: all four GTS objects are byte-identical
-to their CS counterparts.
-
-| Object / conflict bytes | Base manual | ZCP manual | Base DKG | ZCP DKG | CS DKG | GTS DKG | Transfer decision |
-|---|---|---|---|---|---|---|---|
-| Lower threshold `0x801A5BD2` / 11 | M | M | D | D | C | C | Unresolved |
-| Upper threshold `0x801A5CF2` / 9 | M | M | D | D | C | C | Unresolved |
-| State-1 step `0x801A6658` / 10 | M | M | D | D | C | C | Unresolved |
-| State-2 step `0x801A6538` / 11 | M | M | D | D | C | C | Unresolved |
-
-Decision interpretation: Base-to-ZCP retains the same objects within each
-gearbox family, so these objects are not a Base-versus-ZCP distinction.
-Both families repeat a manual-versus-DKG distinction, but CS and GTS share a
-third calibration instead of simply inheriting the ordinary DKG values.
-Thus copying manual bytes would replace shared CS/GTS values, not uniquely
-CS-only values. Retaining CS/GTS is still not demonstrated correct for the
-manual runtime path. Neither choice is approved by equality patterns alone.
-
-Illustrative complete **signed 16-bit cells**, not unsigned byte values:
-
-| Cell target address / role | Base manual | ZCP manual | Base DKG | ZCP DKG | CS DKG | GTS DKG |
-|---|---:|---:|---:|---:|---:|---:|
-| `0x801A5C06` / lower | 168 | 168 | 18 | 18 | -32 | -32 |
-| `0x801A5D4C` / upper | 277 | 277 | 137 | 137 | 297 | 297 |
-| `0x801A6690` / state-1 | 150 | 150 | 140 | 140 | 120 | 120 |
-| `0x801A6570` / state-2 | 130 | 130 | 70 | 70 | 90 | 90 |
-
-For example, the upper cell's conflicting low bytes are `15/15/89/89/29/29`
-hex, but its complete values are `277/277/137/137/297/297`: grouping byte
-values does not justify applying byte-sized arithmetic to a signed cell.
-The [byte ledger](s55-manual-csl-evidence/csl-priority-evidence.csv) retains
-all 41 exact addresses/values and package/full-image offset distinctions;
-`replay_s55_priority_tables.py --compare` reproduces the complete-object
-equality groups and differences for the original controls. The dedicated
-[six-way comparison script](../../scripts/compare_s55_priority_variants.py)
-reproduces all six EU6 variants, their four complete-object equality groups,
-and all 41 individual conflict-byte values from XML-mapped stock packages:
-
-```sh
-python scripts/compare_s55_priority_variants.py
-```
-
-The saved [generated tables](s55-manual-csl-evidence/priority-six-way-comparison.md)
-include package/XML hashes and exact variant identities;
-[the six-way byte report](s55-manual-csl-evidence/priority-six-way-bytes.csv)
-includes each byte value, its complete signed cell, and its equality group.
-The script exports research reports only, not calibration bytes or donor
-approvals. Its tests check the conflict set against the existing byte ledger
-and reproduce the saved outputs exactly.
+The [generated six-way comparison](s55-manual-csl-evidence/priority-six-way-comparison.md)
+and [byte/cell report](s55-manual-csl-evidence/priority-six-way-bytes.csv)
+are canonical: all 41 conflict bytes and all four complete objects group
+Base/Competition HG, Base/Competition DKG, and CSL/GTS DKG, separately.
+The CSL/GTS values are not ordinary DKG values; retaining whole manual
+objects leaves a real CSL storage difference to assess. Reproduce with
+`python3 scripts/compare_s55_priority_variants.py`.
 
 ##### Offline candidate assessment and instruction probes
 
@@ -1069,9 +1281,6 @@ each complete-cell alternative separately against CSL `4911-029.040.254`, all
 41 cells together, and all 16 independent combinations of the four complete
 `260a`/`4911` objects. Everything outside the chosen cells or objects is held
 equal to CSL; this is **not** a comparison of complete stock calibrations.
-The owner has verified vehicle calibration ID `260a`; the full calibration
-version and the reported `1a84-029.040.001` program have not been reconfirmed.
-The verified ID does not establish all installed bytes.
 
 The model enumerates every signed-16 first-axis input and every unsigned-byte
 second-axis input. These objects have byte knots `0..9`, so `9..255` select the
@@ -1130,7 +1339,7 @@ input 11 selects value 64 at all eight signed-axis knots. The same stored
 column occurs in six EU6 packages (`260a`, `260b`, `38a8`, `38aa`, `4911`,
 `38b0`). Factor 16 is the default branch when the relevant pointer loaded
 from `[sp+12]` is zero. These inputs and that branch are **not** proven
-reachable in the car, and the factor-selection branch was not emulated.
+reachable at runtime, and the factor-selection branch was not emulated.
 
 The separately bounded integration fragment `0x802CDB6A..9E` computes
 `acc = sat16(previous_acc + selected_step + additive)` and
@@ -1144,153 +1353,54 @@ traces and probes remain conditional and are not composed into an
 exhaustive scheduler-aware model. The observed consumer fragment copies
 and saturating-adds a supplied value; it does not prove that any candidate
 difference reaches it. Physical identity, live selector/enable/index and
-gain reachability, feedback, full consumers, installed bytes, intended
+gain reachability, feedback, full consumers, intended
 behavior and transfer safety remain unresolved. These results do not select
 or approve a calibration.
 
-#### Separate tail-field classification
+<a id="tail-integrity"></a>
+
+#### Separate integrity fields
+
+The XML-mapped header words at `0x80180058/5C` give the inclusive bounds
+`0x801B9880–0x801BB6A7`. The little-endian unsigned halfword sum of
+`[0x801B9880,0x801BB6A4)` plus the word at `0x801BB6A4` equals
+`0xD01FE500` modulo `2^32` in all 15 stock packages. The end pointer is
+metadata, not a dereference. The observed bulk checksum range starts at
+`0x80800000`; no mapping tying that reader to this subrange was established.
+The directory loads above stop at the application counter bytes, not the
+integrity word. This identifies stock storage, not a runtime verifier or
+acceptance condition.
 
 For the tail, the entire XML-mapped `0x801FFB78–0x801FFBFF` span was
-compared in all 15 local `029.040.254` calibration packages. Exactly the
-two endpoint words vary; each is distinct across all 15 packages. The
-128 intervening bytes are identical, with 102 distinct byte values.
-That makes two package-varying fields around a fixed block a useful
-format hypothesis, not proof of two checksums or of their declared
-width. The aligned literal scan of the CSL image found the previously
-traced source/destination pointers and `0x801FFBFF` at calibration
-header `0x8018003C`. The latter marks the payload endpoint; no
-field-specific read was found there. Neither corresponding `0xA...`
-alias had an aligned literal match. These checks do not exclude
-computed or unaligned references. A fresh exact-xref check finds the
-existing block-copy source read and destination write for the first
-word and no exact reference at either address for the last word. On
-the traced bulk comparison path, `0x800EB4E8` compares the result from
-`0x800EB18E` with a separate record slot read at `0x800EB4E4`.
-`0x800EB1EC` stores the calculated result in a corresponding `+0x48`
-slot in its record-writing path. Neither comparison operand is
-loaded directly from either tail word on this path. This identifies
-the separate comparison field for the observed path, not every use of
-the copied block. **Both tail words are data covered by this check;
-that code trace alone does not identify their individual formats.**
-The numerical evidence below now supports integrity-field candidates,
-without identifying a field-specific runtime verifier. No transfer or
-editable definition is proposed.
+compared across all 15 local `029.040.254` packages. Only the endpoint
+words vary; the intervening 128 bytes match. The literal/xref scan found
+the block-copy source/destination and payload endpoint pointer at
+`0x8018003C`, not a field-specific verifier. Computed/unaligned references
+remain possible. The bulk comparison at `0x800EB4E8` compares the result
+from `0x800EB18E` with the separate `+0x48` record field read at
+`0x800EB4E4` (corresponding store `0x800EB1EC`). The tail words are covered
+data, not comparison operands.
 
 ##### Numerical tail patterns across all 15 packages
 
-A subsequent read-only calculation found two exact invariants, not merely
-visually similar bytes. Inputs are XML-mapped calibration bytes, not a
-reconstructed full image. All packages are revision `029.040.254`:
-`260a`, `260b`, `260c`, `260d`, `38a8`, `38aa`, `38ac`, `38ae`,
-`38b0`, `38b2`, `4911`, `4913`, `4a33`, `4a37`, `4a3b`.
-The ten Base/Competition/CSL controls retain the gearbox/market identities
-listed above; this calculation does not assign additional gearbox/market
-identities to the other five packages.
-
-- CRC-32 as returned by Python `zlib.crc32`, over target
-  `0x80180000..0x801FFB7B` inclusive (including the first varying word),
-  equals **`0xBC504CA5` in every package**. Extending through the fixed
-  128-byte block to `0x801FFBFB` yields **`0x00E929A9` in every package**.
-  The second invariant follows from the first plus the shared fixed block;
-  it is not independent corroboration.
-- The sum of little-endian unsigned 16-bit words over target
-  `0x80180000..0x801FFBFB`, plus the final little-endian unsigned 32-bit
-  word at `0x801FFBFC`, modulo `2^32`, equals
-  **`0xD01FE500` in every package**.
-
-For example, Base manual EU6 `260a` has first/final words
-`0xDE72B6B9 / 0x721C2ED5`; Base DKG EU6 `260b` has
-`0x0CEE19F7 / 0x71BE9F0D`; CSL DKG EU6 `4911` has
-`0x19CD99F1 / 0x6FFB5424`. All three satisfy the same invariants,
-as do the other twelve. The first field behaves as a CRC-residue adjustment
-and the last as an additive complement. This is **strong byte-level evidence
-for integrity-related fields rather than gear-index tuning**, but it does not
-establish the producer algorithm's initialization/range, the intended ECU
-verification routine, or the absence of other consumers. In particular,
-neither first word is simply asserted to equal `zlib.crc32` of its prefix.
-Do not treat their package-unique values as manual donor constants.
-
-Original invariant check (read-only; no checksum repair or payload output):
-
-```python
-import struct
-import sys
-import zlib
-from pathlib import Path
-sys.path.insert(0, "scripts")
-from compare_s55_swfl import package_layout
-from replay_s55_priority_tables import read_mapped
-
-directory = Path("bmw/swe/swfl")
-for xml in sorted(directory.glob("swfl_*.xml.029_040_254")):
-    identifier = xml.name.split(".")[0][-4:]
-    binary, _, spans = package_layout(directory, identifier)
-    main = read_mapped(binary, spans, 0x80180000, 0x7FC00)
-    assert zlib.crc32(main[:-132]) == 0xBC504CA5
-    assert zlib.crc32(main[:-4]) == 0x00E929A9
-    total = sum(struct.unpack("<261630H", main[:-4]))
-    final = int.from_bytes(main[-4:], "little")
-    assert (total + final) & 0xFFFFFFFF == 0xD01FE500
-```
+For all 15 packages, the CRC through `0x801FFB7B` is `0xBC504CA5`;
+through `0x801FFBFB` it is `0x00E929A9`, a dependent result because the
+intervening block is shared. The unsigned little-endian halfword sum
+through `0x801FFBFB` plus the final word is `0xD01FE500` modulo `2^32`.
+The first word behaves as a CRC-residue adjustment, not the prefix CRC
+itself; the final word behaves as an additive complement.
 
 ##### Independent reproduction of both tail fields
 
-The read-only [validator](../../scripts/validate_s55_tail_fields.py) now
-reconstructs both words **without using either stored field as an input**.
-All **30 of 30 four-byte fields match exactly** in the 15 stock packages
-listed above (120 matching bytes, zero mismatches). The
-[generated report](s55-manual-csl-evidence/tail-field-validation.csv)
-records each stored/calculated byte sequence, binary/XML SHA-256,
-calibration version, full XML variant, gearbox, market, program dependency,
-and observed residues. XML metadata additionally identifies `38b0/38b2`
-as GTS DKG EU6/US, `4a33` as CSL DKG CN5, `4a37` as Base DKG CN6,
-and `4a3b` as Competition DKG CN6. All 15 reference `1a84-029.040.001`.
+The read-only [validator](../../scripts/validate_s55_tail_fields.py) derives
+the first word from the mapped payload prefix and the final word using the
+reconstructed first word, without either stored word as input. The
+[report](s55-manual-csl-evidence/tail-field-validation.csv) records **30/30**
+matches with exact input provenance. This is retrospective reproduction on the
+stock set, not an independent holdout, a factory verifier trace or proof of
+authorized acceptance.
 
-Calculation order and exact bounds:
-
-1. Read the main calibration through the XML segment mapping, target
-   `[0x80180000,0x801FFC00)`. Do not include the unmapped hole or signed
-   descriptor; package source offsets are not substituted for target addresses.
-2. Compute `zlib.crc32` of `[0x80180000,0x801FFB78)`, excluding the stored
-   first word. Solve for the four-byte suffix which makes the CRC through
-   `0x801FFB7B` equal `0xBC504CA5`. The implementation constructs the
-   32-bit affine suffix map from single-bit CRC differences and inverts it
-   over GF(2); its rank is 32, so the four-byte result is unique for this
-   prefix and residue. Output byte order follows the suffix's little-endian
-   bit numbering, not an assumed display order of a conventional CRC value.
-3. Sum unsigned little-endian 16-bit words in
-   `[0x80180000,0x801FFBFC)`, substituting the **reconstructed** first word
-   and retaining the intervening 128 bytes. Independently calculate the final
-   word as `(0xD01FE500 - sum) mod 2^32`, stored little-endian.
-4. Only then compare the two calculated words against the stored words.
-   The extended CRC residue is also checked; a mismatch causes a nonzero
-   validator exit status rather than a success-shaped report.
-
-Reproduce the evidence and focused tests from the repository root:
-
-```sh
-python scripts/validate_s55_tail_fields.py \
-  --csv research/differences/s55-manual-csl-evidence/tail-field-validation.csv
-python -m unittest discover -s tests -p test_validate_s55_tail_fields.py -v
-```
-
-Tests check CRC inversion against forward CRC evaluation on distinct prefixes,
-independence from both stored words, detection of individual word corruption
-and covered-data changes, rejection of wrong main-segment sizes, and exact
-reproduction of the saved 15-package report. Corruptions exist only in
-in-memory or disposable temporary test copies; the CLI failure test confirms
-the validator leaves the corrupt input unchanged and returns failure.
-No repository calibration binary, descriptor, signature, or Ghidra program
-bytes were changed; the only exported artifact is CSV evidence.
-
-This closes the **stock field-calculation reproduction** gap. It is
-retrospective validation using constants inferred from this same stock set,
-not a blind holdout, authoritative reconstruction of the factory generator,
-or proof that an ECU uses these exact CRC parameters/ranges internally.
-The field-specific runtime verifier remains untraced. No modified calibration
-or flash package is produced, and descriptor/signature requirements, other
-integrity checks, safe execution, and the unresolved manual-table adaptation
-decisions are not established by these matches.
+</details>
 
 ### Known-manual holdout
 
@@ -1309,9 +1419,9 @@ to score the prediction:
 | Predicted unchanged, actual value changed | 1 |
 | Correctly predicted unchanged | 518,350 |
 
-The miss at `0x801D2CA1` is `0x34` in `38aa` and `0x00` in `38a8` and
-the other eight core EU6/US controls. It has no supported XDF span or
-observed direct Ghidra xref. Among the abstentions are XDF-labeled
+The miss at `0x801D2CA1` is now identified as developer-label text/padding,
+not an unexplained functional parameter; see [residual conflicts](#residual-conflicts).
+Among the abstentions are XDF-labeled
 power/torque display filtering and a catalyst-heating torque-reserve
 gradient; their labels are leads, not verified functions. The result
 tests a byte heuristic on one known pair; it neither validates whole
@@ -1319,80 +1429,35 @@ objects nor finds changes unique to a hypothetical CSL HG.
 
 ### Audit artifacts and build decision
 
-The [tracked audit outputs](s55-manual-csl-evidence/) include the byte
-ledger, holdout and provenance results, the [ranges covering 72
-three-way conflict bytes](s55-manual-csl-evidence/csl-three-way-conflicts.csv), and the
-49 [priority addresses](s55-manual-csl-evidence/csl-priority-evidence.csv).
-The [tracked research XDF](../../xdf/F%20series%20N55%20S55%20N13/00001A841D2801.xdf)
-and [sidecar](../../xdf/F%20series%20N55%20S55%20N13/00001A841D2801-research.md)
-document the verified roles without adding editable priority tables.
-
-Run the read-only audit with the pinned files linked
-[below](#reproduce-the-inventory) and an existing output directory:
-
-```sh
-python3 scripts/audit_s55_manual_csl.py bmw/swe/swfl --images bmw \
-  --xdf /path/to/00001A841D2801.xdf \
-  --reference /path/to/00001A841D2801_original.bin --output-dir /path/to/report
-```
-
-`payload-ledger.csv` gives non-overlapping target ranges with exclusive
-ends, control results, exact overlapping XDF storage IDs, and review
-status. `evidence.json` provides hash-checked package/segment provenance,
-descriptor and gap boundaries, XDF metadata, and holdout counts by
-candidate storage region and by XDF item across its supported spans.
-To recover any source byte, use the matching
-manifest range's `source_start + target - target_start` in the hashed
-package. The audited XDF has 2,029 supported storage candidates and
-651 groups sharing exact spans. Masked flags are inventoried separately;
-one directly addressed axis has conflicting dimensions and is excluded.
-The pinned directory also contains `00001A841D1401.xdf` for
-`029.020.001`; it is not an independent definition for this program
-revision. `MapSwitchBase` is not used as a stock reference. Candidate
-spans and XDF scaling equations are not semantic approvals. The audit
-artifacts preserve the pinned upstream XDF metadata, including its
-original erroneous `g/s` axis equations; the tracked research XDF
-subsequently corrects those axes to the stronger RPM interpretation.
-The pinned hash below remains the historical audit input, not the hash
-of the modified research XDF.
-
-**No-go.** The ledger records observations, not approved replacements.
-The 72 conflicting addresses, uncovered runs, and dependencies in
-shared selectors and protections still need object-level decisions.
-The manual shift trace now has an MCP cross-check, but installed vehicle
-bytes, exact runtime signals, and qualified bench/HIL evidence for
-gearbox behavior, protections and emissions remain unavailable. The
-stock `4911` files were left unchanged; no converted payload was produced.
+Historical outputs: [provenance and holdout](s55-manual-csl-evidence/evidence.json),
+[three-way conflicts](s55-manual-csl-evidence/csl-three-way-conflicts.csv)
+and [49 priority addresses](s55-manual-csl-evidence/csl-priority-evidence.csv).
+They use the pinned upstream XDF, not the corrected
+[research XDF and sidecar](../../xdf/F%20series%20N55%20S55%20N13/00001A841D2801-research.md).
+Use the current review for new decisions.
 
 ## Reproduce the inventory
 
-The script reads local user-supplied packages and does not construct an image.
-It writes only addresses, named equality patterns, a Competition-pair equality
-flag, and overlapping XDF labels. Each CSV run groups consecutive changed
-bytes with the same three-way pattern and Competition flag; an XDF label
-means it overlaps at least one byte in the run, not necessarily every byte.
-No CSV row proves a map's identity or a safe transfer. The `equality` field
-names all three EU calibrations, for example
-`BG2_HG_EU6=BG2_DKG_EU6!=CSL_DKG_EU6`; `all-different` means all three
-values differ. This replaces the earlier single-letter values in the CSV
-and console output.
-
-Use the [pinned XDF](https://github.com/dmacpro91/BMW-XDFs/blob/54af7a610fc9df0270f4796feb16eceae36a9003/F%20series%20N55%20S55%20N13/00001A841D2801.xdf)
-(SHA-256 `b613f6ab706d25887e0a39b8deb047b1a8343a0c0e9cd96f672cdf716eac3560`)
-and the linked public reference (SHA-256
-`54833b9029b46fdccb0985aef7d55166635510c63e00567f672db1fc80f99786`):
+From the repository root, regenerate the evidence and cross-check the legacy
+image diff and public reference:
 
 ```sh
+python3 scripts/review_s55_transfer.py
 python3 scripts/compare_s55_swfl.py bmw/swe/swfl \
-  --xdf /path/to/00001A841D2801.xdf \
-  --reference /path/to/00001A841D2801_original.bin \
+  --reference 'xdf/F series N55 S55 N13/00001A841D2801_original.bin' \
   --radiff research/differences/Base_vs_CS.radiff.txt \
-  --cross-market \
-  --csv /path/to/inventory.csv
+  --cross-market
 ```
 
-`--xdf`, `--reference`, `--radiff`, `--cross-market` and `--csv` are optional.
-The market option also needs the five US packages named above. An identity,
-coverage, mapping, reference-byte or legacy-diff mismatch is an error.
-Results are reproducible only with the matching inputs and hashes; do not
-commit the supplied firmware or generated binary images.
+The local original `.bin` matches the historical reference SHA-256
+`54833b9029b46fdccb0985aef7d55166635510c63e00567f672db1fc80f99786`.
+Only the historical audit requires the external
+[pinned XDF](https://github.com/dmacpro91/BMW-XDFs/blob/54af7a610fc9df0270f4796feb16eceae36a9003/F%20series%20N55%20S55%20N13/00001A841D2801.xdf)
+(SHA-256 `b613f6ab706d25887e0a39b8deb047b1a8343a0c0e9cd96f672cdf716eac3560`):
+
+```sh
+python3 scripts/audit_s55_manual_csl.py bmw/swe/swfl --images bmw \
+  --xdf /path/to/pinned/00001A841D2801.xdf \
+  --reference 'xdf/F series N55 S55 N13/00001A841D2801_original.bin' \
+  --output-dir /path/to/existing/report
+```

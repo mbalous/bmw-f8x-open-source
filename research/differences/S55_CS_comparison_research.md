@@ -1,26 +1,16 @@
 # S55 Base vs CS DME: calibration research
 
-## Contents
-
-- [Sport torque-map follow-up](../driver-modes/S55_sport_torque_map_research.md)
-- [Turbo, compressor and ignition comparison charts](S55_base_cs_visual_comparison.md)
-- [At a glance](#at-a-glance)
-- [Scope and confidence](#scope-and-confidence)
-- [Image comparison](#image-comparison)
-- [Cross-check against a public XDF](#cross-check-against-a-public-xdf)
-- [Memory map](#memory-map)
-- [XDF-guided differences](#xdf-guided-differences)
-- [Normal, Sport and Sport+](#normal-sport-and-sport)
-- [Traced lookup paths and runtime qualifications](#traced-lookup-paths-and-runtime-qualifications)
-- [Appendix: raw lookup-table layouts](#appendix-raw-lookup-table-layouts)
-- [Reproduction](#reproduction) and [open questions](#open-questions)
+**Current identities:** Base is `260b-029.040.254` DKG EU6; "CS" here is
+the embedded **CSL** reference `4911-029.040.254` DKG EU6. Both map to
+program `1a84-029.040.001`. The stock Base Manual EU6 comparison uses `260a`.
+The [manual transfer specification](S55_manual_CS_gap_analysis.md#current-static-transfer-specification)
+preserves `260a` and approves no CSL transfers; the comparisons below do not
+supersede that decision.
 
 ## At a glance
 
-The two 4 MiB images differ in **8,393 bytes**, all within file offsets
-`0x180000–0x1FFFFF`. The inspected lookup code is identical; this does not
-prove that every byte in the changed region is calibration or establish
-official BMW SWFK/SWFL assignments.
+This is the DKG engine-path reference; see the [comparison charts](S55_base_cs_visual_comparison.md)
+and [request/selector trace](../driver-modes/S55_sport_torque_map_research.md).
 
 The table below uses names and scales from the third-party XDF. They are
 **interpretations of calibration values**, not measured vehicle behavior.
@@ -58,7 +48,7 @@ each line gives the Base offset and bytes, then the CS bytes and offset.
 | Binary comparison | Which bytes and raw table cells differ | Runtime use or physical effect |
 | Radare2 and Ghidra TriCore analysis | The inspected lookup, selection and arithmetic paths | ECU scheduling, live inputs or overlays |
 | Third-party XDF | Candidate names, units and conversions | Authoritative definitions for this ECU |
-| ECU or packaging metadata | Not independently obtained for this investigation | The complete live memory map or active calibration |
+| XML package mapping | All covered program/calibration bytes match the four corresponding DKG images | Uncovered bytes, image origin or runtime memory state |
 
 Ghidra 12.2 was also used through its MCP with the
 `tricore:LE:32:default` language. The reusable local project is
@@ -70,7 +60,10 @@ is a reusable starting point, not a fully recovered source-level
 decompilation.
 Selected decompilation findings were checked against instructions.
 Ghidra's output is not treated as authoritative for TriCore saturating
-arithmetic or signed division.
+arithmetic, signed division or wide multiplication. A reproducible
+[wide-MUL p-code discrepancy](S55_manual_CS_gap_analysis.md#priority-control-path)
+is confirmed by an independent QEMU probe. The bounded arithmetic passes
+there; the complete state-3 path remains unverified.
 
 ## Image comparison
 
@@ -705,21 +698,12 @@ the changed high curve, code `4` chooses the unchanged high + KFT
 curve, and other codes choose other candidates. When both codes are
 below 11 and differ, the two selected values are blended using a
 runtime byte at `0xD000C698`. The result is stored at `0xD000BAAC`
-and `0xD000BABC`. These selector codes are not established physical
-operating modes; the inputs, blend state, final target and ECU behavior
-remain unverified. This analysis does not establish a change to fan
-or water-pump settings.
-
-```mermaid
-flowchart LR
-    Input["Signed runtime input<br/>0xD000ACA2"] --> High["High curve<br/>0x18AFAE: changed"]
-    Input --> HK["High + KFT curve<br/>0x18AFC0: unchanged"]
-    High --> Select["Two mapped selector codes<br/>and other candidates"]
-    HK --> Select
-    Other["Other candidate values"] --> Select
-    Select --> Blend["Conditional blend<br/>0xD000C698"]
-    Blend --> Result["Stored result<br/>not a measured temperature"]
-```
+and `0xD000BABC`. The [offline Manual EU6 cooling decision](S55_manual_CS_gap_analysis.md#offline-cooling-decision)
+verifies offline that the shared selector path can publish the CSL
+curve without changing `260a` selector bytes. Stock cooling stays in
+place for release pending downstream review. The trace does not establish
+which physical inputs request a selector or a change to fan or water-pump
+behavior.
 
 ### Start-valve-lift candidate: lookup and input traced
 
@@ -1062,6 +1046,9 @@ applies unsigned-16 saturation, and stores `[a0-0x17BE]`. This is a
 Q15-like arithmetic factor, not a verified physical scale; `0xFFFF` is
 not proven to be a sentinel.
 
+<details>
+<summary>Raw lookup layouts and detailed numerical reproduction</summary>
+
 ## Appendix: raw lookup-table layouts
 
 The two-dimensional lookup routines read two one-byte dimension fields,
@@ -1286,16 +1273,8 @@ print("Mode thresholds and codeword verified")
 PY
 ```
 
-## Open questions
+</details>
 
-| Question | Evidence still needed |
-|---|---|
-| Which lookups actually run? | Trace input producers, gate values, scheduling and overlay state on the ECU |
-| What do the runtime signals mean? | Verify the candidate `a0` base at the inspected calls and trace inputs and outputs |
-| How are Normal, Sport and Sport+ encoded? | Trace the producers of `[a0-0x167]`, `[a0+0x485]`, `[a0+0x4B5]`, selectors and overlay state |
-| Are names and scales correct? | Obtain an exact-match A2L/DAMOS or independently validated definition |
-| Is the physical memory map correct? | Check matching BMW packaging metadata or ECU observations |
-| What changes in vehicle behavior? | Controlled measurements; static tables alone cannot establish this |
-
-Neither filenames nor table shapes establish a 2014/2022 software comparison,
-an emissions function, a power difference, or a safe calibration to flash.
+The [manual build gates](S55_manual_CS_gap_analysis.md#remaining-closure-sequence)
+track remaining storage, activation, signal and validation work. This DKG
+comparison does not answer what physically changes on a manual car.

@@ -2,6 +2,13 @@
 
 ## What is established
 
+**Manual-preservation decision:** retain all three `260a` shift structures
+and timer while enable/input/output identity and intervening writers are
+unresolved. Their common program and stock-package comparison are available;
+the missing evidence is activation and physical interpretation, not the
+existence of a manual package. See the
+[current question matrix](../differences/S55_manual_CS_gap_analysis.md#related-questions-current-answers-and-remaining-work).
+
 The third-party XDF calls the 10-by-18 byte table at full-image header
 `0x1A8810` “Rev match - 1”, and labels its two neighbors “Rev match - 2”
 and “Rev match - 3”. These labels are **not independent proof of rev
@@ -21,29 +28,100 @@ signal, operating mode, or safe calibration change.
 
 ## Conditional path in the common program
 
-Ghidra MCP confirmed the calls at `0x8029EA90`, `0x8029EAB0` and
-`0x8029EAB8` in the CSL DKG analysis copy. The shared `0x802CFF2E`
-routine is annotated `UpdateShiftRelatedControlCandidates`; this name does
-not identify a physical rev-match signal. Both DKG imports report a read
-reference from `0x802D0192` to `0x801888B2`. The table pointer at
-`0x802D0174–0x802D017E` is formed by `movh.a`/`lea` even though Ghidra
-lists no direct xref to `0x801A8810`. A stock `260a` payload view
-confirmed the zero timer and zero sample cells. A separate sparse `260a`
-and `1a84` import, built from the XML target ranges, reproduced the timer
-and code bytes and left the calibration hole unreadable. Neither view
-establishes how the live car enters this path.
+Scope: Base Manual EU6 `260a`, Base DKG EU6 `260b`, CSL DKG EU6 `4911`
+(calibrations `029.040.254`); instructions checked on the DKG references
+against XML-mapped program `1a84-029.040.001`. A sparse `260a`/`1a84`
+import reproduced the timer and code bytes and left the calibration hole
+unmapped. Neither import is RAM or DME readback.
 
-The supplied program `1a84-029.040.001` matches the mapped program bytes
-in the [previously analyzed public reference](../differences/S55_manual_CS_gap_analysis.md#package-and-comparison-evidence).
-Radare2 6.2.7 decodes the path below in that reference. A call to
-`0x802CFF2E` occurs at `0x8029EAB0`; the call's existence does not establish
-runtime scheduling or that this path executes in the owner's car.
+### Coding RAM to selector flags
 
-1. At `0x802D0000–0x802D002A`, the routine updates selector `[a0-407]`.
-   If bit 4 of `[a0-403]` is set, it retains the existing selector.
-   Otherwise bit 2 of `[a0-359]` selects `2`; if clear, bit 3 selects
-   `0` or `1`. The relevant mode-state connection is described below;
-   the physical sources of these bits are not established.
+| Stage | Traced instructions and conditions |
+|---|---|
+| Startup clear | `0x80116276` calls the clear guarded at `0x800BF66A–6B8`. Its first descriptor at `0x80040100` clears `[D0018B10,D001F000)`, including `D0018DFC`. The earlier bulk clear at `0x801161DA–F6` is separate and does not reach that word. |
+| Nonzero stock writer | Startup callback `0x8009636C` calls `0x800EF3EE` at `0x800963FC`. Block 8 (`0x800363A4`, 20-byte records) has flags `0xA323`, RAM offset `0x2B4` and length `0x70`, covering `[D0018DC4,D0018E34)`. The indirect block reader at `0x800EF486` takes that destination; if it returns `12`, `0x800EF4A4` dispatches to `0x800EF4BC`. With default offset `+0x394` valid, the copy at `0x800EF542 → 0x800C1302` writes stock flash `0x80034830…489F` to the RAM span. At block offset `0x38`, bytes `01 FE 00 00` give low word `FE01` at `D0018DFC`, **not** `FB04`/`F708`. The other stored default has the same four bytes. |
+| Type seed | `0x8033D938` reads pointer `0x800365AC = D0018B10`, offset `+0x2EC`. Low words `FB04`/`F708` seed `C0003E3C/3E3D` with `04/FB` or `08/F7`; otherwise `01/FE`. `0x8033D97C/992` mirrors type bits 2/3 to `D000076C` bits 3/4. `0x8033E2E0–E30E` compares the pair with the source, not a coding write. |
+| Reclassify or override | At `0x8012ED90`, type `1`, debounced `D0002F1E == 0`, and indexed checks 231/232 allow reclassification. Selected `[a0-0x525E/-0x525D] & 0x0E` equal to `0`/`2`/other gives `4`/`8`/`1` and refreshes the mirror. Four increments then a fifth true sample set `C0004EA8` from clear. At `0x8012EF44`, `D0000B17.bit0 && C0004EA8` resets type/complement to `01/FE` without refreshing the mirror. |
+| Publish | `0x80354CBA` packs `D0000A7E.bit2` into bit 1 and mirror bits 3/4 into bits 28/29, publishing `D0009DDC` at `0x80354F38`. `0x803550E2` rebuilds `D001C1B0` only if `D0000A95.bit7`, using the same sources for bits 1/29 but `type == 4` for bit 28; either way it publishes that word at `0x803553A8`. The `st.t` bytes `d5 d2 be 90` at `0x80363278` touch `D0000A7E.bit2`; Ghidra and radare2 6.2.7 disagree on the value (`0` vs `1`). |
+| Unpack | `0x802EA452–49C` extracts bits 28/29 to `[a0+0x4B7/8]`; `[a0+0x4B9] = !(bit1 \|\| bit28 \|\| bit29)`. `0x802B46E4` also reads the word, but the inspected path uses bits 22/2. |
+
+**Startup order:** the call at `0x8011631E` passes descriptor `0x80060790`
+to `0x80124B8E`; `0x80124CD0–D08` installs its first word (`0x80062534`)
+in the callback cursor, and `0x80124C04–1C` walks it using `calli`.
+Entries `0x8006256C`, `0x800626C0`, `0x8006280C` run block initialization,
+type seed and the gated packer in that order on normal traversal.
+For block 8, flag bits 10–12 select backend 0 (`0x80034478 → 0x800ED1A2`).
+Its phase-2 call at `0x800ED21C` reaches `0x800EE208`, which can copy
+from sector staging at `D0011B8C` into the caller's block RAM. The byte
+loop at `0x800EE250` covers the coding word on the single-chunk path.
+The queue at `0x80095CEC` separately supports indirect stores into block 8:
+state `20` stages job data, then descriptor bit 0 and offset/length decide
+the copy to block RAM. Neither path establishes a specific persisted or
+queued `FB04`/`F708` payload. Callback order does not
+guarantee the packer rebuilt its word or prove freshness in later tasks.
+
+`0x800FF71C` seeds the two reclassification source bytes with `0x0F`.
+Copies from `[a0-0x4EF7/-0x4EF6]` occur at `0x800B7832–7842`,
+`0x800B8A9A`, `0x800B9AEC`; the reverse copy is `0x800B5726–573C`.
+`0x8030DBB4` qualifies input byte 4 bit 6 to update `D0000B17.bit0`
+via `0x803683E8/E2`; `0x80368934` can clear it when `C00043E9` reaches
+20 (21st invocation from zero with the bit continuously set).
+
+**Stale-state counterexample:** after `4 → 1` without mirror refresh,
+packer one can publish bit 28 set, packer two can clear it on rebuild,
+and packer two with rebuild disabled can retain the previous bit. With
+bits 1/29 clear this flips `+4B9` and EU6 priority bit 4 in opposite
+directions. The stock `260a` label cannot select a row in RAM.
+
+### Connection to an internal mode selector
+
+`0x80232B10` seeds `[a0+0x485]` from `0x801AE825` (stored `1`).
+`0x802E8C12` cycles, resets, or overrides it via the
+[mode controls](S55_sport_torque_map_research.md#further-upstream-internal-mode-selector-controls).
+`0x802D18DE` reads it with `ld.bu`, so `0x802D18F0` testing bit 15
+cannot take the bypass on that entry path. The `0x801A9FA4` lookup
+maps `1/2/3 → 2/0/1`; `0x802D1910` stores whether the result is `1`
+in bit 2 of `[a0-359]`. The distinct conditional bit-3 path stores
+at `0x802D19AA`. This byte is not the boost pending/active code or
+the shift selector.
+
+Wrapper `0x8029EA76` calls the mode producer at `0x8029EA90`, then
+`0x802D7F34`, `0x802D6C14`, `0x802CA0C8`, `0x802CFAE2`, `0x802CB9DE`,
+`0x802C648E`, `0x802D44E4` in order (`0x8029EA94–AAC`). In these calls,
+the inspected direct accesses at `0x802CFB24/2C`, `0x802CFCCE/CD2`,
+and `0x802C6674/82` read the status byte. The fourth call **does**
+write the shift hold bit at `0x802CFDE8`: `[a0-522].bit0` reloads
+byte `[a0-382]` to `1` and sets hold; otherwise a nonzero old
+counter decrements and sets hold for that invocation, even at `1 → 0`.
+Otherwise hold clears. Nested or asynchronous writers are not excluded.
+
+### Shift dispatch and consumers
+
+With `a0 = D0008E00`, `[a0-3233]` is `D000815F`. The first startup clear
+descriptor (`0x800400D8`, `[D0000020,D0018AB0)`) zeroes it and the
+four-byte priority pointer slot `D0007394..7397`. Both later byte stores
+(`0x80138EDA`, `0x80351028`) copy `D0003BAA` unchanged. The stock table
+directory starts at `0x80049544` with 48-byte records. Record `0x1E`
+(`0x80049AE4`) points at `+0x18` to `0x8004B234`; entry 10 (12-byte
+stride) points to the 40-byte record at `0x8004E3E4`. Its first words
+are `D0003BA0` and `0x325` (source byte would be at buffer `+0xA`).
+The similarly addressed stores at `0x80114CBC` and `0x803790F2` write
+`C0003BAA`, not the traced source `D0003BAA`. Dispatch and the actual
+buffer writer remain unproven.
+
+Two registered call sequences bound publication vs. consumption:
+
+| Task entry pointer | Observed order on the relevant path |
+|---|---|
+| `0x80062CB4 → 0x80082492` | `0x80082676 → 0x80350EFE` reaches the `0x80138EDA` copy if `D0000ACC.bit0` is set, otherwise the `0x80351028` copy. Then `0x80082712 → 0x8036C1FA` and `0x80082746 → 0x8036C332` enter the unpack and shift wrappers respectively if `D0000ACC.bit0 && !D0000A25.bit0` at each check. |
+| `0x80061574 → 0x80082B0A` | In the straight-line call list, `0x80082C6A` copies via `0x80350DF2 → 0x80138D12`; then `0x80082D26` and `0x80082DF2` lead via `0x8036C126/15A` to unpack and shift respectively. This is order within one invocation when calls return, not proof of scheduling between tasks. |
+
+1. `0x802305D4` initializes `[a0-407] = 0` at `0x802306B8` and
+   clears `[a0-403]` bits 0/2/4 at `0x8023065C`. At `0x8029EAB0`
+   the wrapper calls `0x802CFF2E`. Its `0x802D0000–2A` retains the
+   selector if `[a0-403].bit4`; otherwise bit 2 of `[a0-359]` selects
+   `2`, or bit 3 selects `0/1`. Thus mode code `3` selects `2` only
+   if the mapped status survives and hold is clear.
 2. At `0x802D0020–0x802D002E`, the byte at `0x801A8AA6` gates the
    subsequent path. Its stored value is `1` in all ten packages inspected;
    runtime guards, writes and overlays remain qualifications.
@@ -51,9 +129,10 @@ runtime scheduling or that this path executes in the owner's car.
    `0x801A88E2`, selector `1` looks up `0x801A89B4`, and **any other
    value** looks up the manual/DKG-differing `0x801A8810`. All three calls
    use helper `0x80286C72`, with signed byte `[a0-396]` and unsigned byte
-   `[a0-3233]` as the respective inputs. The first is selected or retained
-   by the preceding state logic; neither input has a verified physical unit
-   or signal identity.
+   `[a0-3233]`. At `0x802D0032–00D4`, the first input updates from
+   `[a0+0x3DE]` or retains its old value under the hold/countdown checks.
+   The `0x801A8810` pointer is formed by `movh.a`/`lea`
+   at `0x802D0174–7E`, even without a direct xref.
 4. The helper uses signed-byte and unsigned-byte axis searches
    (`0x80288EC6` and `0x80288D0A`) followed by unsigned byte
    interpolation (`0x80287BB0`). At `0x802D018A`, the returned value is
@@ -73,46 +152,60 @@ runtime scheduling or that this path executes in the owner's car.
    unresolved. The table and this separate value therefore form a
    **potential dependency**, not proof of an observed rev-match feature.
 
-The common code and stored enable make this a stronger lookup-path finding
-than an XDF label alone. The connection to a physical gear, clutch input,
-dashboard mode, or rev-matching operation is still unproven. Other callers,
-runtime values, alternate paths and overlays are not ruled out. No
-transfer or modification follows from this trace.
+The wrapper next calls `0x802D2D32` at `0x8029EAB4` and `0x802E74F4`
+at `0x8029EAB8`. The latter skips `0x802E7528` if `+4B9 == 0`;
+otherwise it maps `[a0-3233]` values `129/130/132/136/144/160` to
+`1..6`. `0x802A1CFC` is another read, not a producer. `+4B9` also
+selects the [torque table pairs](S55_sport_torque_map_research.md#selector-and-blend-state-producers)
+and gates the priority index override at `0x802CBA32`. In the checked EU6
+objects, priority **table selector bit 4** is `bool(+4B7 || +4B8)`,
+not `+4B9`; its [enable latch](../differences/S55_manual_CS_gap_analysis.md#manual-index-reachability-conditional-code-paths-not-gear-labels)
+is a separate predicate. `0x802CCF10/16` loads `D0007394`; `0x802CCF14`
+stores **one byte through the pointer**, not into the slot. Reset writes
+zero, set writes one, and hold reads the old pointed byte.
 
-The second lookup input `[a0-3233]` has a further **consumer**, not a
-verified producer, at `0x802E7528–0x802E7584`. When `[a0+0x4B9]` is
-nonzero, that code interprets byte values `129, 130, 132, 136, 144, 160`
-as internal values `1, 2, 3, 4, 5, 6`; other encoded states have separate
-handling. This pattern is consistent with an encoded discrete state but
-does not independently identify gears. The same wrapper calls this
-consumer at `0x8029EAB8`, after the shift-related routine; this order
-does not prove state freshness or physical meaning.
+Bounded Ghidra instruction replay checked stale-mirror set, retained word,
+and rebuilt bit clear; all eight combinations of bits 1/28/29; six shift
+hold/update cases (including `1 → 0` expiry); and `0xFF` falling through
+the mode bit-15 test. It also checked the first bulk clear's span, both
+encoded byte copies, the block-8 fallback copy, and that six latch cases
+change or retain the pointed byte without changing the supplied pointer.
+These are bounded inputs, not a scheduler replay.
 
-### Connection to an internal mode selector
+**Remaining edges:** identify the persisted source or job, if any, for
+`FB04`/`F708`; resolve what writes `D0003BAA` (start at the
+`D0003BA0` buffer descriptor); find the first **nonzero** store to
+`D0007394` and prove it precedes latch use; resolve cross-task freshness.
+The Base project scan covered 693,970 defined instructions for these
+selector offsets, overlapping `a0` stores, direct xrefs and RAM alias
+literals. It does not exclude register-computed stores or untraced copies.
+The traced input bytes, hold and selector do not identify a physical gear,
+clutch, dashboard mode, or rev-matching operation. No transfer follows.
 
-`[a0-359]` is the same address as `[a0-0x167]` in the
-[existing mode trace](S55_sport_torque_map_research.md#link-from-the-internal-mode-selector-to-the-blend).
-On its normal path, `0x802D18DE–0x802D1910` translates the internal
-selector `[a0+0x485]` through `0x1A9FA4`: codes `1`, `2`, `3` produce
-`2`, `0`, `1` using stored lookup bytes identical across all ten packages;
-the last result sets bit 2 and the first two clear it.
-The wrapper calls that producer at `0x8029EA90` and the shift-related
-routine at `0x8029EAB0`, with other calls in between.
+### Type-gated calibration bank
 
-**If** bit 2 remains set through those intervening calls, the shift
-routine takes its normal update rather than retaining the previous
-selector, and its stored gate is used, internal mode code `3` selects
-the manual/DKG-differing `0x1A8810` table. With bit 2 clear, the two
-possible bit-3 values select the matching neighbor tables. This is a
-conditional shared-state link, not proof of call scheduling, last-writer
-status, a dashboard Sport+ mapping or physical rev matching. In
-particular, no claim is made that code `3` reaches this branch in the
-live car.
+A separate consumer, `0x800BAB02`, uses the **current** `C0003E3C` type,
+not the packed mirror. On the inspected branch, `C0003E4C == 1` takes
+precedence and uses the bank at `0x801D91B1`; otherwise type `4/8` uses
+`0x801D91A6`, and other types use `0x801D919B`. These addresses resolve
+from default `a9+0x7AC → 0x801D90FE`; for signed index `0..9`, the
+loads are at `0x800BAB82`, `0x800BABD2` and `0x800BAC10`. A negative
+index uses the byte before the bank; `10` or higher uses its last cell.
+The selected byte scales a signed halfword
+before the saturated result is stored to `C0003762`.
+
+At index `1` the latter two banks give `1` and `2` in all five stocks;
+the priority bank gives `1` in `260a` and `3` in `4911` (`0x801D91B2`).
+With supplied signed input `320` and addend `100`, the CSL instruction
+slice gives `130` on the priority branch, versus `110` for type `4/8`
+and `120` for type `1` when that gate is clear. This closes a Gate A
+reader, not the live dispatch or gate source. The encoded shift input,
+type and this separate byte gate are not interchangeable.
 
 ## Reproduce the packaged-byte checks
 
 This checks the supplied uncompressed segment layout and ten calibration
-variants; it does not read the car. Addresses below are main-segment
+variants offline. Addresses below are main-segment
 container offsets derived from the matching XML.
 
 ```sh

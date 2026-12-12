@@ -2,14 +2,22 @@
 
 ## Scope and confidence
 
-This traces the local `Base.bin` and `CS.bin`, not a live car. File offsets
+This is a static trace of the local `Base.bin` and `CS.bin`. File offsets
 map to Ghidra addresses by adding `0x80000000`. The third-party XDF's names
 and units are useful interpretations, not proof of the physical signals.
-The owner's four accepted torque-map associations are a separate working
-reference; they do not prove which dashboard button produces a selector
+The forum's four torque-map associations are working hypotheses;
+they do not prove which dashboard button produces a selector
 value. Base and CS are DKG-labeled; a separate supplied HG-US image is
 discussed in the [pedal-map comparison](S55_pedal_map_tables.md), but
 its boost paths have not been evaluated here.
+
+**Transfer boundary:** equality of the offset table does not imply equality of
+the path: switch `0x801A2310`, selectors, retained state and downstream inputs
+matter. Internal code 3 is not independently established as dashboard Sport+.
+The [manual specification](../differences/S55_manual_CS_gap_analysis.md#current-static-transfer-specification)
+therefore preserves `260a`; no boost behavior is approved from these shared
+cells. Remaining closure needs the selector's coding/source, scheduling,
+physical input/output definitions and complete manual dependency path.
 
 ## The offset table and its use
 

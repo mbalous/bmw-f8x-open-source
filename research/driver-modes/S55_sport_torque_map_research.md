@@ -3,18 +3,10 @@
 ## Scope and sources
 
 This read-only investigation focuses on local `Base.bin` and
-`CS.bin`; earlier comparisons also included `ZCP.bin`
-and `GTS.bin`. The owner reports a 2014 F82 M4 with a manual
-transmission; the four local images are labeled DKG. See the
-[vehicle identifier comparison](../general/S55_vehicle_DME_identifiers.md) and
-[earlier Base/CS investigation](../differences/S55_CS_comparison_research.md).
-
-**The binaries are the source of truth** for their bytes and the code
-analyzed here. At the owner's request, the four forum table names and
-mode/transmission associations below are **accepted as the working
-reference** for this investigation. They have not been independently
-proven by the binary traces; other external names and units remain leads.
-Static files alone do not establish the running car's state or calibration.
+`CS.bin`; all four [mapped full images](../general/S55_vehicle_DME_identifiers.md)
+are DKG. Factory manual data comes from the `260a` and `38a8` packages.
+The four forum names and mode/transmission associations below are working
+hypotheses, not conclusions from the code.
 
 ## Driver-facing behavior versus ECU evidence
 
@@ -29,15 +21,11 @@ engine-speed adaptation for gear changes and states that engine
 Sport Plus disables it:
 [manual-transmission description](https://www.manualslib.com/manual/4598445/Bmw-F80.html?page=42#manual),
 [Sport Plus behavior](https://www.manualslib.com/manual/4598445/Bmw-F80.html?page=43#manual).
-This supports the owner's rev-matching observation for the documented
-vehicle, but it does not identify its switch in these firmware images.
-The owner's observations of more off-throttle burbles and frequent fan
-operation in Sport Plus remain leads, not verified DME command traces
-or evidence that the fan must run continuously.
+The manual does not identify the rev-matching switch in these firmware
+images.
 
-The owner supplied a forum description of four S55 tables and asked that
-the following associations be used as the reference for torque request
-and Sport-mode sensitivity. Offsets point to **cells**, not headers:
+A forum excerpt gives the following proposed associations for torque
+request and Sport-mode sensitivity. Offsets point to **cells**, not headers:
 
 | Reference name | Mode / transmission | Cell offset |
 |---|---|---:|
@@ -51,11 +39,9 @@ torque-request tables, and that Sport+ is affected by boost-request offset
 tables. These claims are leads, not verified descriptions of the complete
 runtime behavior.
 
-The owner-provided text corresponds to a post in this
+The excerpt corresponds to a post in this
 [SpoolStreet thread](https://www.spoolstreet.com/threads/has-anyone-else-noticed-the-throttle-tables-in-the-mhd-s55-xdf-are-broken.9614/).
-The forum presented a browser-verification challenge during this
-investigation; the text above is attributed to the owner's excerpt rather
-than an independently retrieved full post.
+The full post was not independently retrieved.
 
 ## What is actually in the four images
 
@@ -123,7 +109,7 @@ In `FUN_802d6c14`, the conditional path at `0x802D789C–0x802D790A`:
    then continues through further calculations. Selection and blending
    are conditional, not a proven fixed one-table-per-button mapping.
 
-Under the owner's accepted reference, the zero branch corresponds to
+Under the forum hypothesis, the zero branch corresponds to
 automatic and the nonzero branch to manual. This assignment has not
 been independently established from the binary. The producers of the
 selector and blend state are traced below; none has yet been linked
@@ -144,12 +130,9 @@ The following is a static trace in Base; the same code and calibration bytes
 for the specific paths and curves described here are present in all four
 images. This is not a measurement of live RAM or overlay values.
 
-* `FUN_802ea452` at `0x802EA452–0x802EA49C` reads a 32-bit word at
-  `0xD0009DDC` and writes `[a0+0x4B9] = 1` exactly when bits **1, 28
-  and 29 are all clear**; otherwise it writes `0`. It also copies bits 28
-  and 29 to `[a0+0x4B7]` and `[a0+0x4B8]`. Some upstream sources are
-  traced below, but this is not yet a confirmed automatic/manual
-  identification.
+* `[a0+0x4B9]` selects the torque table pairs. See
+  [coding RAM to selector flags](S55_shift_selector_research.md#coding-ram-to-selector-flags)
+  for initialization, packer divergence and the exact predicate.
 * In `FUN_802d6c14`, `0x802D75B6–0x802D75EC` updates the signed
   16-bit state `[a0-0x153C]` toward a lookup target, using a second
   lookup as the increment or decrement and limiting the step to the
@@ -171,17 +154,14 @@ images. This is not a measurement of live RAM or overlay values.
   zero at signed-state zero. Exact physical units and the ultimate cause
   of state transitions remain unknown.
 
-`FUN_8029ea76` calls the earlier selector/pedal routine `FUN_802d18de`
-before `FUN_802d6c14`; `FUN_8029ead0` separately calls
-`FUN_802d7a82`. This establishes call order inside the first wrapper,
-not the relative scheduling or fresh-state timing between the two wrappers.
+The [shared wrapper](S55_shift_selector_research.md#connection-to-an-internal-mode-selector)
+calls the mode producer before `FUN_802d6c14`. `FUN_8029ead0` separately
+calls `FUN_802d7a82`; relative scheduling between wrappers is unknown.
 
 ### Link from the internal mode selector to the blend
 
-The previously traced internal selector **does reach these tables**. In the
-normal path of `FUN_802d18de`, selector byte `[a0+0x485]` is mapped through
-`0x1A9FA4`: codes `1`, `2`, `3` yield `2`, `0`, `1`; result `1` sets
-bit 2 of `[a0-0x167]`. At `0x802D19AC–0x802D19E0`, the routine writes
+The [mapped status byte](S55_shift_selector_research.md#connection-to-an-internal-mode-selector)
+`[a0-0x167]` also feeds the blend. At `0x802D19AC–0x802D19E0`, the routine writes
 the second input to both state tables, `[a0-0x168]`, as follows:
 
 | Condition, in priority order | Raw input to state tables |
@@ -191,11 +171,7 @@ the second input to both state tables, `[a0-0x168]`, as follows:
 | Neither bit set | `base` |
 
 `base` is `2` when `[a0+0x4B9]` is nonzero; otherwise it is
-`[a0-0xC18]` when that byte is below `3`, or `0`. Bit 3 depends on
-additional conditions; it is not simply another name for a dashboard mode.
-The branch at `0x802D18F0` tests bit 15 after an unsigned-byte load,
-which Ghidra treats as unreachable; the mapping above describes the
-normal decoded path.
+`[a0-0xC18]` when that byte is below `3`, or `0`.
 
 The first input to the state tables is byte `0xD000BCA9`; in the observed
 producer paths it is copied from `0xC0003E4B`, whose meaning is unresolved.
@@ -214,134 +190,45 @@ weight for the nonnegative-sign table pair. With bit 2 clear, bit 3
 selects the negative target; with both clear, the target is zero. This
 is a code-level connection between the internal selector and the reported
 10x6 lookup path, **not proof** that code `3` is the dashboard Sport+
-button or that a given live car is in a particular mode. State update,
+button or that the corresponding mode is active at runtime. State update,
 rounding, branch guards and transmission-related inputs still matter.
-
-The configuration word also has two observed producer paths:
-`FUN_80354cba` copies bit 2 of byte `0xD0000A7E` into word bit 1,
-and bits 3 and 4 of byte `0xD000076C` into word bits 28 and 29.
-`FUN_803550e2` conditionally constructs the same word but uses a test
-of `0xC0003E3C == 4` for bit 28 instead; when its guard is false, it
-copies the previously stored word. Both copy the word to `0xD0009DDC`.
-These addresses are intermediate signals, not established transmission
-identifiers. The corresponding Base/CS code ranges are byte-identical.
-One additional initialization-like path at `0x80363278` touches
-`0xD0000A7E` bit 2. Ghidra decodes its bytes `d5 d2 be 90` as
-`st.t ..., 2, 0`, while radare2 6.2.7 displays `st.t ..., 2, 1`.
-Treat that write's value as a **tool-decoder disagreement**, not
-independently established evidence of live configuration.
 
 ### Further upstream: internal mode-selector controls
 
-In Base and CS, `FUN_80232b10` initializes `[a0+0x485]` from flash byte
-`0x1AE825`, whose stored value is `1`. `FUN_802e8c12` can subsequently
-change it. The stored bytes at `0x1AE822..0x1AE826` are
-`(1, 0, 1, 1, 3)` in both images; the following describes their effect
-when the flash values are used without an overlay:
+`0x802E8C12` uses stored bytes `(1, 0, 1, 1, 3)` at `0x1AE822..26`.
+When `[a0-0xBC1].bit0` stays set, `[a0+0x482]` advances `1..4` and
+stays above threshold until the input clears. At `3` the flag sets and
+the candidate cycles `1 → 2 → 3 → 1`; a guard selects candidate or old.
+If `[a0-0xBF7].bit0` is clear, the final selector is `1`; otherwise it
+uses the candidate/old value when `[a0-0x69].bit0` is clear or the counter
+flag is set, and `[a0-0x70]` otherwise. `0x802218F8` derives those two
+override bytes from runtime inputs.
 
-* Bit 0 of `[a0-0xBC1]` controls a counter at `[a0+0x482]`. With the
-  input continuously set, the counter can advance through `1`, `2`,
-  `3` and `4`; it remains above the threshold until the input clears.
-  At counter `3`, a flag is set and the candidate selector cycles
-  `1 -> 2 -> 3 -> 1`. A separate runtime check determines whether
-  that candidate or the old selector is used.
-* The final source depends on bit 0 of `[a0-0xBF7]`, bit 0 of
-  `[a0-0x69]` and the counter flag. If the first bit is clear, the
-  stored value `1` is used. If it is set, the routine uses the
-  candidate/old value when `[a0-0x69]` is clear or the counter flag
-  is set, otherwise it takes `[a0-0x70]`. `FUN_802218f8` derives
-  these latter two bytes from additional runtime states and sources.
-  Their vehicle-level meanings are not established.
+With startup `a0 = D0008E00` (`0x80116020–24`, `0x801160D2–D6`),
+the gate and counter input resolve to `D0008209` and `D000823F`.
+`0x803550E2–5126` clears `D0008209` bits 0/7 when `D001C837 == 12`,
+otherwise sets both; `0x8031F3DE–F3E2` and `0x8031F410–F414` write `12`.
+`0x8013A874–A894` also copies `D0000A54.bit5` to the gate and
+`D0000B1C.bit6` to the counter input. The order and sources are unresolved.
 
-There is a further conditional link to the second gate: startup-like code
-at `0x80116020–0x80116024` and `0x801160D2–0x801160D6` loads `a0`
-with `0xD0008E00`. **If** that register value applies to the selector
-routine, `[a0-0xBF7]` is `0xD0008209`. At `0x803550E2–0x80355126`,
-`FUN_803550e2` clears bits 0 and 7 of that byte when runtime byte
-`0xD001C837` is `12`, and sets both bits otherwise. Code at
-`0x8031F3DE–0x8031F3E2` and `0x8031F410–0x8031F414` writes `12`
-to `0xD001C837`. These paths do not identify what that runtime byte
-represents, whether it is the last writer, or when the producer runs
-relative to the selector.
-
-There is also a conditional trace to the counter input. If `a0` retains
-the startup value `0xD0008E00`, `[a0-0xBC1]` is `0xD000823F`.
-`CopyRuntimeFlagsToControlInputs` at `0x8013A874–0x8013A894` copies
-bit 6 of `0xD0000B1C` into bit 0 of that byte. The same routine copies
-bit 5 of `0xD0000A54` into bit 0 of `0xD0008209`; it is not the only
-observed writer of that gate.
-
-One producer of `0xD0000B1C` bit 6 is the code at
-`0x800A232C–0x800A24CE`, subject to its entry guards. It compares the
-unsigned halfword `[a0-0x58FA]` with two halfwords at offsets `+4`
-and `+0xA` in a structure addressed through `[a9+0x660]`. Above
-the latter threshold it sets `0xC0005320` to `1`; below the former
-it clears that byte; between thresholds it retains its previous value.
-It then sets bit 6 when the retained byte is zero and clears it
-otherwise. This is a threshold/hysteresis path, not an identified
-button signal. The pointer's target, input units, other writers and
-execution order remain unresolved. The code at `0x80063504` contains
-a data reference to this routine; that does not establish when it runs.
-These producer and copy instruction ranges are identical in Base, CS
-and the supplied HG-US file.
-
-The selector can therefore be reset or overridden rather than simply
-cycling on every input. Neither the counter input nor the override
-sources has been identified as a physical dashboard control. The nearby
-third-party XDF's Sport/Sport+ labels are useful leads, not independent
-proof that codes `1`, `2`, or `3` correspond to particular buttons.
+Guarded producer `0x800A232C–24CE` compares unsigned `[a0-0x58FA]`
+against halfwords at `+4/+0xA` through `[a9+0x660]`: below the lower
+threshold clears `C0005320`, above the upper sets it, otherwise retains.
+`D0000B1C.bit6` is set iff that byte is zero. `0x80063504` contains a
+data reference, not execution order. These producer/copy ranges match
+Base, CS and HG-US. The pointer target, units and dashboard inputs are unknown.
 
 ### Further upstream: configuration states 1, 4 and 8
 
-The following paths are byte-identical in Base and CS. Their physical
-meaning is not established:
-
-* `FUN_8012ebac` (`0x8012EBAC–0x8012EF7F`) handles the current byte
-  `0xC0003E3C` as an internal state. When it is `1`, and additional
-  runtime checks pass, the code chooses a source byte at `[a0-0x525E]`
-  or `[a0-0x525D]`. It writes state `4` when `(source & 0x0E) == 0`,
-  state `8` when that expression is `2`, or state `1` otherwise.
-  It then copies state bits 2 and 3 into bits 3 and 4 of
-  `0xD000076C`, respectively. A later guarded path can reset the state
-  to `1` without immediately updating those copied bits, so their values
-  cannot be assumed synchronized at all times.
-* Initialization at `0x8033D918–0x8033D992` loads a pointer from
-  `0x800365AC`; the stored pointer is `0xD0018B10` in both images.
-  It reads a word at pointer `+0x2EC`, i.e. runtime RAM address
-  `0xD0018DFC`. When its low 16 bits equal `0xFB04` or `0xF708`, it
-  copies the first two bytes into `0xC0003E3C` and `0xC0003E3D`,
-  yielding state `4` or `8` and its byte complement. Otherwise it uses
-  `1` and `0xFE`. It then copies the two state bits to `0xD000076C`.
-  The value being read is runtime data, not a byte that can be determined
-  from the flash image merely by reading that pointer.
-* The source bytes `[a0-0x525E]` and `[a0-0x525D]` initialize to `0x0F`
-  in `FUN_800ff71c`; other code copies `[a0-0x4EF7]` and `[a0-0x4EF6]`
-  to them at `0x800B7832–0x800B7842` and corresponding paths at
-  `0x800B8A9A` and `0x800B9AEC`. The opposite copies occur at
-  `0x800B5726–0x800B573C`. These are transfer paths, not an
-  independently identified vehicle signal.
-
-If these copies have taken effect, the relevant word producer has run,
-and word bit 1 is clear, the resulting **internal** selection is:
-
-| `0xC0003E3C` | Word bits 28, 29 | `[a0+0x4B9]` | First 10x6 header | Nonnegative-sign second header |
-|---:|---|---:|---:|---:|
-| `1` | `0, 0` | `1` | `0x1AC63A` | `0x1ABF5A` |
-| `4` | `1, 0` | `0` | `0x1AC5A0` | `0x1ABEC0` |
-| `8` | `0, 1` | `0` | `0x1AC5A0` | `0x1ABEC0` |
-
-If word bit 1 is set, `[a0+0x4B9]` is `0` regardless of those two
-bits. The copied bits may be stale, and `FUN_803550e2` may preserve a
-previous word; the table is therefore a conditional relationship, not
-proof that a current state always chooses that row. The forum's
-manual/automatic labels align with the selector branches, but neither
-state `1` nor states `4`/`8` have been independently identified as
-manual, automatic or DKG.
+See the [shared coding trace](S55_shift_selector_research.md#coding-ram-to-selector-flags).
+With fresh synchronized flags and packed bit 1 clear, type `1` selects
+first/nonnegative headers `0x1AC63A/0x1ABF5A`; `4/8` select
+`0x1AC5A0/0x1ABEC0`. A stale mirror or packed word can change that result.
 
 ### Independent verification status: requested labels
 
-The associations in the reference table above are used as the owner's
-working premise; this table records what the binary trace independently
+The associations in the reference table above are hypotheses; this table
+records what the binary trace independently
 establishes and what remains unverified.
 
 | Label | What is verified | What remains unverified |
@@ -351,9 +238,8 @@ establishes and what remains unverified.
 | Sport | The internal selector can cycle through three codes, with conditional overrides. | Which code corresponds to the dashboard's Sport setting. |
 | Sport+ | Internal code `3` requests the positive blend target and, after settling, near-full weighting of the nonnegative second pair. | That dashboard Sport+ produces code `3`, or that this alone describes its complete torque and boost behavior. |
 
-These are static paths through the local DKG-labeled images, not live
-observations of the owner's 6MT car. Dashboard transitions and gearbox
-associations require independent read-only live-state observations or
+These are static paths through the local DKG-labeled images. Dashboard
+transitions and gearbox associations require independent read-only live-state observations or
 reliable matching DME signal definitions. A stock 6MT image may provide
 useful comparison evidence, but alone does not establish runtime inputs.
 
@@ -366,7 +252,6 @@ using `[a0+0x4B9]`. On the other sign branch it selects
 between the reported 10x6 tables and additional 10x12 lookups, but does not
 by itself prove the forum's exact names, units, physical signals or modes.
 
-The screenshot served only as a search aid. Independently of its labels,
 Base and CS contain four consecutive structures at these offsets:
 
 | Header | Cell range | Dimensions | Changed cells, Base to CS |
@@ -418,8 +303,8 @@ positive target, the **zero-selector** branch can use the changed
 `0x1ABFF4` map as its heavily weighted second lookup. The nonzero-selector
 branch uses unchanged structures in this particular pair. The first lookup
 is also blended, guards determine whether this inverse path runs, and
-other ECU paths may differ. This is not sufficient to predict the behavior
-of the owner's 6MT car or assign the selector values to transmissions.
+other ECU paths may differ. This does not assign selector values to
+transmissions or establish manual gearbox behavior at runtime.
 
 The four forum-addressed 10x6 structures themselves are unchanged between
 Base and CS. Their related inverse lookups run on a different branch of
@@ -466,10 +351,10 @@ and first axis match. Some cells also differ; do not compare identical
 array indices as the same operating point at that changed knot.
 
 The existing conditional lookup trace still distinguishes the zero and
-nonzero `[a0+0x4B9]` branches. Although the user's working reference
+nonzero `[a0+0x4B9]` branches. Although the forum hypothesis
 associates them with automatic and manual respectively, their live physical
 mapping is not proven. The manual factory data and this overlap therefore
-do not establish which of these CS-associated tables runs in the car.
+do not establish which of these CS-associated tables is selected at runtime.
 
 To reproduce the raw bytes from the supplied packages:
 
@@ -564,8 +449,7 @@ structures are also identical to each other, as are the two
 Comfort-labeled structures. The supplied HG-US image shares those four
 structures and the Eco pairs; see the linked pedal-map comparison for
 the selector trace and a differing upstream override constant. This does
-not imply identical complete torque response across these images or that
-the HG-US image is the owner's particular calibration.
+not imply identical complete torque response across these images.
 
 ### A separate Sport+ gradient candidate
 
@@ -632,11 +516,9 @@ shows which bounded stateful value these guarded paths can affect and
 where later routines consume it. It does not identify a physical torque
 signal or a direct actuator command.
 
-The XDF also has three “Rev match” tables at headers `0x1A8810`,
-`0x1A88E2` and `0x1A89B4`; their selection, mode association and
-effect on a particular transmission remain untraced. The documented
-vehicle behavior above does not establish that these tables control it.
-No fan or exhaust-valve command has been tied to the selector above.
+The [shift trace](S55_shift_selector_research.md) establishes a conditional
+lookup and timer for the XDF's “Rev match” group, not its physical role.
+No fan or exhaust-valve command has been tied to this selector.
 
 ### A non-monotonic row matters for the inverse lookup
 
@@ -740,17 +622,8 @@ r2 -q -a tricore.cs -b 32 -m 0x80000000 \
   -c 'pD 0x36 @ 0x802D19AC; pD 0x76 @ 0x802D75AE; pD 0xB0 @ 0x802D788C; pD 0xB0 @ 0x802D7B84; pD 0x50 @ 0x802EA452' bmw/510_S55_BG2_EU6_DKG_254.bin
 ```
 
-## Open questions
-
-- Identify the vehicle-level sources of the configuration bits and
-  internal selector, and verify their live drive-mode and transmission
-  associations and scheduler/overlay behavior.
-- Independently establish the four 10x6 tables' axis units, cell scale,
-  and relationship to driver-request and boost-offset signals.
-- Compare a stock file generated for the owner's manual car; it would not
-  necessarily be a readout of the installed calibration, which the owner
-  reports is currently not tuned.
-- If supported read-only logging is available, compare the selector byte
-  and relevant configuration bits against known gearbox configurations
-  and dashboard modes, including overlay state. A manual-car stock file
-  alone cannot prove those live associations.
+The [manual build gates](../differences/S55_manual_CS_gap_analysis.md#remaining-closure-sequence)
+track the missing dashboard/coding source and runtime ordering. The
+[residual findings](../differences/S55_manual_CS_gap_analysis.md#residual-conflicts)
+record inverse use of `0x801AC364` and conflicts in the axis knots of
+`0x801ACA8C/CAA6`, not their output cells.

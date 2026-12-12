@@ -3,9 +3,8 @@
 The Comfort- and Sport-labeled tables below are complete 12x12 **stored
 breakpoint tables**. Their four underlying structures are byte-identical in
 `Base.bin`, `CS.bin`, and the supplied `00001A841D2801_original.bin`.
-Base and CS are DKG-labeled; the supplied third image is labeled HG-US
-(inferred 6MT). This is not proof that the third image is the owner's
-particular calibration. The four Eco-labeled structures discussed below
+Base and CS are DKG-labeled; the third image is labeled HG-US
+(manual, US market). The four Eco-labeled structures discussed below
 are also identical across these three files. The HG-US file from the
 supplied BMW-XDFs folder has SHA-256
 `54833b9029b46fdccb0985aef7d55166635510c63e00567f672db1fc80f99786`.
@@ -25,9 +24,17 @@ associations have not been independently established.
 
 For the driver-facing engine settings, [BMW M](https://www.bmw-m.com/en/topics/magazine-article-pool/how-to-use-m-setup.html)
 describes Efficient as the default, with Sport and Sport Plus as the
-other choices. The owner's “Normal” refers to the everyday default;
-it must not be equated automatically with the XDF's Comfort label.
+other choices. The default Efficient setting must not be equated
+automatically with the XDF's Comfort label.
 BMW's description does not identify any of the ECU's internal codes.
+
+**Question disposition:** stored pedal-map equality is answered; actual
+pedal-to-torque equality is not. Internal selection/blending is traced in the
+[mode notes](S55_sport_torque_map_research.md#ghidra-and-radare2-lookup-and-selection).
+Dashboard association, coding/freshness and downstream altered limiters remain
+the required evidence. Preserve `260a` pending the
+[manual dependency review](../differences/S55_manual_CS_gap_analysis.md#current-static-transfer-specification);
+the separate HG-US reference is not an EU6 calibration.
 
 ## Interpolated line comparisons
 
@@ -157,17 +164,10 @@ is identical. The last stored pedal breakpoint is approximately 95%, not
 | 5500 | 0 | 5 | 10 | 18 | 28 | 36 | 46 | 63 | 75 | 90 | 95 | 100 |
 | 6500 | 0 | 5 | 10 | 18 | 28 | 36 | 46 | 63 | 75 | 90 | 95 | 100 |
 
-## Owner-supplied screenshots
+## Relationship to the forum reference tables
 
-The screenshot's Sport take-off axes and values differ from these stock
-structures; its calibration and XDF identity are not established. The
-seven `K_MD_*` scalar names shown in the other screenshot do not occur
-in the supplied `00001A841D2801.xdf`. Neither screenshot establishes
-their addresses or connection to this selector and lookup path.
-
-## Relationship to the owner's four reference tables
-
-The owner's accepted reference assigns the 10x6 cells at `0x1AC65C` to
+The [forum reference](S55_sport_torque_map_research.md#driver-facing-behavior-versus-ecu-evidence)
+assigns the 10x6 cells at `0x1AC65C` to
 Efficient/manual and `0x1ABF7C` to Sport/Sport+/manual. These are **not**
 the 12x12 RPM/pedal maps above. Their first axis has raw values
 `0, 30, 100, 200, 400, 600, 900, 1200, 1600, 2400`; it is not established

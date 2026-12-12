@@ -1,30 +1,11 @@
-# Vehicle DME identifiers and S55 binary comparison
-
-## Vehicle
-
-The owner reports a 2014 F82 M4 with an S55 engine and a 6-speed manual
-transmission, currently not tuned, running calibration `BG2_HG_EU6` /
-`260a` / `510_S55_BG2_EU6_254`. On 2026-12-03 the owner confirmed that
-the vehicle's calibration ID is verified as `260a`; the verification method
-and full version were not provided in that confirmation. The vehicle,
-including the DME, was updated to a 2022 I-Step using ISTA. The following
-connected-DME identifiers were previously supplied by the owner; only the
-calibration ID `260a` has been specifically confirmed in the new report:
-
-| Component | Identifier and version |
-|---|---|
-| Bootloader | `00001a83-010.059.002` |
-| Software | `00001a84-029.040.001` |
-| Calibration | `0000260a-029.040.254` |
-| Coding | `00000b0a-000.115.002` |
+# Stock S55 DME identifiers and binary comparison
 
 ## Comparison with local binaries
 
 The file names in the table are the original analysis aliases; the corresponding
 images are in `bmw/` under their embedded variant labels with a `.bin` suffix.
-All four 4 MiB files contain identifiers matching the reported bootloader
-and software versions. Their apparent calibration identifiers differ from
-the reported `0000260a-029.040.254`:
+All four 4 MiB files contain the same bootloader and software identifiers
+shown below. Their embedded calibration identifiers differ:
 
 | File | Embedded calibration identifier | Embedded variant label |
 |---|---|---|
@@ -33,21 +14,20 @@ the reported `0000260a-029.040.254`:
 | `CS.bin` | `00004911-029.040.254` | `510_S55_CSL_EU6_DKG_254` |
 | `GTS.bin` | `000038b0-029.040.254` | `510_S55_GTS_EU6_DKG_254` |
 
-All four variant labels contain `DKG`, while the owner's car is a manual.
-That makes transmission configuration a plausible explanation for the
-`260a` versus `260b` difference, but the identifiers alone do not prove it.
-No reliable match for the reported coding identifier was established.
-
-The subsequently supplied PSdZData `260a` XML explicitly labels that
-calibration `HG-EU6`, while `260b` is labeled `DKG-EU6`. Both reference
-program `1a84-029.040.001`. The
+The PSdZData XML identifies `260a` as `HG-EU6` and `260b` as `DKG-EU6`;
+both reference program `1a84-029.040.001`. The four local full images are
+DKG references, not the manual baseline. The
 [manual-versus-CS gap analysis](../differences/S55_manual_CS_gap_analysis.md)
-compares those packages with `4911` and Competition controls. The verified
-vehicle ID matches the package ID, but does not establish its exact version,
-installed bytes or live operating state.
+compares the stock manual `260a` package with `4911` and Competition controls.
+
+The [static input manifest](../differences/s55-manual-csl-evidence/static-transfer-review.json)
+records all 15 package identities, hashes, developer comments and four mapped
+full-image hashes. Embedded variant text matches the developer-comment suffix
+after `6MC9ED0B#`; notably the Competition holdout byte `0x801D2CA1`
+is the final `4` in the longer DKG label versus manual zero padding.
 
 The file metadata contains the following byte sequences at the same offsets
-in all four files. The final three bytes are the reported version components
+in all four files. The final three bytes are the version components
 encoded as hexadecimal bytes: for example, `1d 28 fe` corresponds to
 `029.040.254`.
 
@@ -66,12 +46,8 @@ The metadata at `0x1FFD01` is:
 | `CS.bin` | `00 00 49 11 1d 28 fe` |
 | `GTS.bin` | `00 00 38 b0 1d 28 fe` |
 
-Matching identifiers do not establish that the actual bytes in the car
-match a file, that the DME is unlocked, or that a file is suitable for the
-car. Do not flash a DKG file to the manual car on the basis of these matches.
-The owner's generated stock file, if available, could be compared with the
-local files; an MHD-generated stock file is not necessarily a readout of the
-currently installed calibration.
+A shared program identifier does not establish compatibility between DKG
+and manual calibrations.
 
 The existing [Base-versus-CS research](../differences/S55_CS_comparison_research.md) provides
 a detailed analysis of those two files, including its limitations.
@@ -130,7 +106,8 @@ is `37844a257282cafbb9a2c2daeb4510e3d4b4fbe0131fc575bdcd88183abff814`.
 Zeros in these files do not establish physical flash contents or whether a
 tool supplied padding. Package source offsets are not full-image offsets:
 each XML segment must be placed at its declared target address, with gaps
-preserved. Neither the matches nor this layout establish the car's bytes.
+preserved. Neither the matches nor this layout establishes what is installed
+on a particular DME.
 
 To reproduce the comparisons without modifying an image, from the repository
 root:

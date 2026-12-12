@@ -1,7 +1,12 @@
 # S55 calibration research
 
-This repository contains research of S55 DME SWFL executable code and calibrations.
-One of the goals of this repository is to produce a S55 CSL Manual EU6 calibration.
+**CSL Manual EU6 target: CSL engine behavior with `260a` manual transmission
+behavior. Zero transfers are approved yet.** The [gap analysis and build gates](research/differences/S55_manual_CS_gap_analysis.md#remaining-closure-sequence)
+are the source of truth for what is missing. Start with the
+[six mixed spans](research/differences/S55_manual_CS_gap_analysis.md#mixed-calibration-storage-bounds-closed)
+whose bounds are traced but whose transfer dependencies are still open.
+`python3 scripts/review_s55_transfer.py` regenerates the evidence;
+`--require-ready` returns nonzero while blocked. Neither emits firmware.
 
 ## Repository layout
 
@@ -13,11 +18,10 @@ One of the goals of this repository is to produce a S55 CSL Manual EU6 calibrati
 - [`xdf/F series N55 S55 N13/`](xdf/F%20series%20N55%20S55%20N13/):
   tracked definitions and research notes from the
   [BMW-XDFs fork](https://github.com/mbalous/BMW-XDFs) at revision
-  `bc6e33c1b1716a1a30e265ae8a8f25244f20016e`. The fork's
-  [binary index](https://github.com/mbalous/BMW-XDFs/blob/docs/bin-index/F%20series%20N55%20S55%20N13/BIN_INDEX.md)
-  identifies the paired reference binaries, which are not included
-  with these definitions. Its S55 examples are US manual, not the owner's
-  reported EU6 calibration. `MapSwitchBase` binaries are modified images.
+  `bc6e33c1b1716a1a30e265ae8a8f25244f20016e`. The local
+  [binary index](xdf/F%20series%20N55%20S55%20N13/BIN_INDEX.md)
+  identifies the tracked paired binaries. Its S55 examples are US manual,
+  not EU6 manual references. `MapSwitchBase` images are modified.
 
 ## Research
 
@@ -30,7 +34,7 @@ One of the goals of this repository is to produce a S55 CSL Manual EU6 calibrati
   [shift](research/driver-modes/S55_shift_selector_research.md),
   [pedal maps](research/driver-modes/S55_pedal_map_tables.md), and
   [boost offset](research/driver-modes/S55_boost_offset_research.md).
-- **Vehicle identity:** [reported IDs and package comparison](research/general/S55_vehicle_DME_identifiers.md).
+- **Firmware identity:** [stock image IDs and package comparison](research/general/S55_vehicle_DME_identifiers.md).
 
 SVG charts are in [`research/figures/`](research/figures/). To regenerate the
 three Base/CS comparison charts, run `python3 scripts/render_comparison_charts.py`

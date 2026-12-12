@@ -5,9 +5,8 @@ packages are EU6 `260a` (Base manual), `260b` (Base DKG), and `4911`
 (CSL DKG, XML label `CSL`), referred to as `BG2_HG_EU6`,
 `BG2_DKG_EU6` and `CSL_DKG_EU6` in the
 [gap analysis](S55_manual_CS_gap_analysis.md#names-used-in-this-report).
-The car's live software and active paths
-have not been independently established. XDF names and units are
-working interpretations, not confirmed physical definitions.
+The comparisons do not establish which paths execute at runtime. XDF
+names and units are working interpretations, not confirmed physical definitions.
 
 ## Turbo control candidates
 

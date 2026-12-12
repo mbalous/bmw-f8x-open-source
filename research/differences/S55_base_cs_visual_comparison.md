@@ -5,8 +5,7 @@ Map names, axis meanings and scales are interpretations from the
 [third-party XDF](https://github.com/dmacpro91/BMW-XDFs/blob/54af7a610fc9df0270f4796feb16eceae36a9003/F%20series%20N55%20S55%20N13/00001A841D2801.xdf),
 not independently verified physical definitions. The Ghidra traces and
 limitations are in the [comparison research](S55_CS_comparison_research.md).
-These images are labeled DKG and do not match the owner's reported 6MT
-calibration ID; this is not a recommendation to flash either image.
+Both images are DKG references; this is not a recommendation to flash either image.
 
 Each dot is a stored knot, plotted using that image's own axes; each line
 connects its knots with ideal linear interpolation. This is not a bit-exact
