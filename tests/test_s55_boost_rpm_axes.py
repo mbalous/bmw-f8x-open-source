@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1] / "xdf/F series N55 S55 N13"
+ROOT = Path(__file__).resolve().parents[1] / "xdf/F series S55"
 
 
 class BoostRpmAxesTests(unittest.TestCase):

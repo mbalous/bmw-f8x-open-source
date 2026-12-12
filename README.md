@@ -18,13 +18,13 @@ whose bounds are traced but whose transfer dependencies are still open.
   [structured evidence](research/differences/s55-manual-csl-evidence/README.md).
 - [`scripts/`](scripts/): Python analysis tools
   ([index](scripts/README.md)); [`tests/`](tests/): unit tests.
-- [`xdf/F series N55 S55 N13/`](xdf/F%20series%20N55%20S55%20N13/):
-  tracked definitions and research notes from the
+- [`xdf/F series S55/`](xdf/F%20series%20S55/):
+  tracked S55 definitions and research notes from the
   [BMW-XDFs fork](https://github.com/mbalous/BMW-XDFs) at revision
   `bc6e33c1b1716a1a30e265ae8a8f25244f20016e`. The local
-  [binary index](xdf/F%20series%20N55%20S55%20N13/BIN_INDEX.md)
-  identifies the tracked paired binaries. Its S55 examples are US manual,
-  not EU6 manual references. `MapSwitchBase` images are modified.
+  [binary index](xdf/F%20series%20S55/BIN_INDEX.md)
+  identifies the tracked paired S55 binaries (all US manual, not EU6 manual
+  references; `MapSwitchBase` images are modified).
 
 ## Research
 

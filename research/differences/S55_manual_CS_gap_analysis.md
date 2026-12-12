@@ -536,7 +536,7 @@ image diff and public reference:
 ```sh
 python3 scripts/transfer/review_s55_transfer.py
 python3 scripts/swfl/compare_s55_swfl.py bmw/swe/swfl \
-  --reference 'xdf/F series N55 S55 N13/00001A841D2801_original.bin' \
+  --reference 'xdf/F series S55/00001A841D2801_original.bin' \
   --radiff research/differences/Base_vs_CS.radiff.txt \
   --cross-market
 ```
@@ -550,6 +550,6 @@ Only the historical audit requires the external
 ```sh
 python3 scripts/transfer/audit_s55_manual_csl.py bmw/swe/swfl --images bmw \
   --xdf /path/to/pinned/00001A841D2801.xdf \
-  --reference 'xdf/F series N55 S55 N13/00001A841D2801_original.bin' \
+  --reference 'xdf/F series S55/00001A841D2801_original.bin' \
   --output-dir /path/to/existing/report
 ```
