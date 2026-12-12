@@ -5,15 +5,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from review_s55_dependency_groups import EVIDENCE, ROOT
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.transfer.review_s55_dependency_groups import EVIDENCE, ROOT
 
 
 class DependencyGroupReviewTests(unittest.TestCase):
     def test_stock_review_reproduces_storage_and_downstream_witnesses(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "review.json"
-            subprocess.run([sys.executable, str(ROOT / "scripts/review_s55_dependency_groups.py"),
+            subprocess.run([sys.executable, str(ROOT / "scripts/transfer/review_s55_dependency_groups.py"),
                             "--output", str(out)], check=True, capture_output=True)
             self.assertEqual(out.read_bytes(), (EVIDENCE / "dependency-group-review.json").read_bytes())
             report = json.loads(out.read_bytes())

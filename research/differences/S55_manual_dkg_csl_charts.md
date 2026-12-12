@@ -44,7 +44,7 @@ With the matching local package binaries and XMLs present, run from
 the repository root:
 
 ```sh
-python3 scripts/render_manual_cs_charts.py
+python3 scripts/charts/render_manual_cs_charts.py
 ```
 
 The generator checks the three package hashes and XML target mappings,

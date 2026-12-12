@@ -7,9 +7,15 @@ from itertools import product
 from pathlib import Path
 from struct import unpack
 
-from audit_s55_manual_csl import package_record
-from compare_s55_swfl import VERSION
-from replay_s55_priority_tables import (
+if __package__ in (None, ""):
+    import sys as _sys
+    _root = str(Path(__file__).resolve().parents[2])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+
+from scripts.transfer.audit_s55_manual_csl import package_record
+from scripts.swfl.compare_s55_swfl import VERSION
+from scripts.priority.replay_s55_priority_tables import (
     ROLES, TABLES, load_tables, lookup, read_mapped, scaled_step, select_state,
     update_control,
 )
@@ -190,7 +196,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--swfl", type=Path, default=Path("bmw/swe/swfl"))
     parser.add_argument("--output-dir", type=Path,
-                        default=Path("research/differences/s55-manual-csl-evidence"))
+                        default=Path("research/differences/s55-manual-csl-evidence/priority"))
     args = parser.parse_args()
     write_reports(args.swfl, args.output_dir)
 

@@ -13,18 +13,24 @@ from itertools import groupby
 from pathlib import Path
 from struct import unpack
 
-from audit_s55_manual_csl import (
+if __package__ in (None, ""):
+    import sys as _sys
+    _root = str(Path(__file__).resolve().parents[2])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+
+from scripts.transfer.audit_s55_manual_csl import (
     END, IDS, IMAGES, START, XDF_HASH, package_record, sha256, verify_image,
     write_ledger, xdf_objects,
 )
-from compare_s55_swfl import VERSION
-from replay_s55_priority_tables import ROLES, TABLES, read_mapped
-from validate_s55_tail_fields import validate_main
+from scripts.swfl.compare_s55_swfl import VERSION
+from scripts.priority.replay_s55_priority_tables import ROLES, TABLES, read_mapped
+from scripts.swfl.validate_s55_tail_fields import validate_main
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 XDF = ROOT / "xdf/F series N55 S55 N13/00001A841D2801.xdf"
-EVIDENCE = ROOT / "research/differences/s55-manual-csl-evidence"
+EVIDENCE = ROOT / "research/differences/s55-manual-csl-evidence/transfer"
 RESEARCH_XDF_HASH = "5397de61953873191fae8d04292a38018593fd1c0dbf794d7b6122846b48be7d"
 EXTERNAL_GATES = (
     "live RAM, overlays and scheduling are not captured",

@@ -4,15 +4,15 @@ from pathlib import Path
 from struct import unpack_from
 from tempfile import TemporaryDirectory
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from replay_s55_priority_tables import (
+from scripts.priority.replay_s55_priority_tables import (
     CLASSIFIER, TABLES, classifier_windows, classify_ratio, compare_objects, evidence_rows,
     load_tables, lookup, normalize_index, object_rows, path_rows, read_mapped, scaled_step,
     select_state, selector_bit, signed_source_to_code, update_control, update_enable_latch,
     write_evidence, dynamic_step_factor,
 )
-from compare_s55_swfl import package_layout
+from scripts.swfl.compare_s55_swfl import package_layout
 
 
 class PriorityTableReplayTest(unittest.TestCase):
@@ -142,7 +142,7 @@ class PriorityTableReplayTest(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             output = Path(temporary)
             write_evidence(directory, output)
-            saved = directory.parents[2] / "research/differences/s55-manual-csl-evidence"
+            saved = directory.parents[2] / "research/differences/s55-manual-csl-evidence/priority"
             for name in ("priority-index-reachability.csv", "priority-object-decisions.csv",
                          "priority-path-predicates.csv"):
                 self.assertEqual((output / name).read_bytes(), (saved / name).read_bytes())

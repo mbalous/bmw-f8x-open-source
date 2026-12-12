@@ -159,7 +159,7 @@ otherwise it maps `[a0-3233]` values `129/130/132/136/144/160` to
 selects the [torque table pairs](S55_sport_torque_map_research.md#selector-and-blend-state-producers)
 and gates the priority index override at `0x802CBA32`. In the checked EU6
 objects, priority **table selector bit 4** is `bool(+4B7 || +4B8)`,
-not `+4B9`; its [enable latch](../differences/S55_manual_CS_gap_analysis.md#manual-index-reachability-conditional-code-paths-not-gear-labels)
+not `+4B9`; its [enable latch](../differences/S55_manual_CS_priority_audit.md#manual-index-reachability-conditional-code-paths-not-gear-labels)
 is a separate predicate. `0x802CCF10/16` loads `D0007394`; `0x802CCF14`
 stores **one byte through the pointer**, not into the slot. Reset writes
 zero, set writes one, and hold reads the old pointed byte.
@@ -242,6 +242,6 @@ PY
 ```
 
 The `1a84` package's mapped program/reference equality can be reproduced
-with `scripts/compare_s55_swfl.py --reference ...` as described in the
+with `scripts/swfl/compare_s55_swfl.py --reference ...` as described in the
 [gap analysis](../differences/S55_manual_CS_gap_analysis.md#reproduce-the-inventory).
 The byte checks above do not establish live operating conditions.

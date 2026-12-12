@@ -6,14 +6,14 @@ from array import array
 from pathlib import Path
 from struct import pack_into
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from compare_s55_priority_variants import compare_variants
-from prove_s55_priority_lookup import (
+from scripts.priority.compare_s55_priority_variants import compare_variants
+from scripts.priority.prove_s55_priority_lookup import (
     MAX16, MIN16, column_values, decode_table, integrate_step, integrate_trajectory,
     state_difference_count, state_difference_intervals, write_report,
 )
-from replay_s55_priority_tables import (
+from scripts.priority.replay_s55_priority_tables import (
     ROLES, TABLES, load_tables, lookup, scaled_step, select_state,
 )
 
@@ -89,7 +89,7 @@ class PriorityFormalLookupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
             write_report(SWFL, output)
-            saved = ROOT / "research/differences/s55-manual-csl-evidence"
+            saved = ROOT / "research/differences/s55-manual-csl-evidence/priority"
             for name in ("priority-formal-lookup.csv", "priority-formal-state.csv",
                          "priority-formal-step-witnesses.csv"):
                 self.assertEqual((output / name).read_bytes(), (saved / name).read_bytes())

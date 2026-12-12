@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "compare_s55_swfl.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/swfl/compare_s55_swfl.py"
 SPEC = importlib.util.spec_from_file_location("compare_s55_swfl", SCRIPT)
 compare = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(compare)

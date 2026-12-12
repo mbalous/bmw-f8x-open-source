@@ -4,12 +4,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from compare_s55_priority_variants import (
+from scripts.priority.compare_s55_priority_variants import (
     VARIANTS, candidate_rows, combination_rows, compare_variants, write_reports,
 )
-from replay_s55_priority_tables import TABLES, compare_objects, load_tables, lookup
+from scripts.priority.replay_s55_priority_tables import TABLES, compare_objects, load_tables, lookup
 
 
 class PriorityVariantComparisonTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class PriorityVariantComparisonTests(unittest.TestCase):
         self.assertEqual([obj["conflict_bytes"] for obj in objects], [11, 9, 10, 11])
         for obj in objects:
             self.assertEqual([obj[key] for key in VARIANTS], ["M", "M", "D", "D", "C", "C"])
-        with (saved / "csl-priority-evidence.csv").open(newline="") as stream:
+        with (saved / "audit/csl-priority-evidence.csv").open(newline="") as stream:
             ledger = {int(row["target"], 16): row for row in csv.DictReader(stream)
                       if int(row["object_header"], 16) in TABLES[True]}
         self.assertEqual({int(row["target"], 16) for row in rows}, set(ledger))
@@ -38,7 +38,7 @@ class PriorityVariantComparisonTests(unittest.TestCase):
             write_reports(directory, output)
             for name in ("priority-six-way-comparison.md", "priority-six-way-bytes.csv",
                          "priority-cell-candidates.csv", "priority-table-combinations.csv"):
-                self.assertEqual((output / name).read_bytes(), (saved / name).read_bytes())
+                self.assertEqual((output / name).read_bytes(), (saved / "priority" / name).read_bytes())
 
     def test_candidate_cells_include_extra_high_bytes_and_hybrids(self):
         directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"

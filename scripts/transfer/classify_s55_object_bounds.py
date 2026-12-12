@@ -10,10 +10,16 @@ from itertools import product
 from pathlib import Path
 from struct import unpack_from
 
-from audit_s55_manual_csl import END, PROGRAM_TARGETS, START, package_record, pinned_file, sha256
-from compare_s55_swfl import VERSION
-from replay_s55_priority_tables import lookup, read_mapped
-from review_s55_transfer import EVIDENCE, FACTORIAL_IDS, ROOT, calibration_signature
+if __package__ in (None, ""):
+    import sys as _sys
+    _root = str(Path(__file__).resolve().parents[2])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+
+from scripts.transfer.audit_s55_manual_csl import END, PROGRAM_TARGETS, START, package_record, pinned_file, sha256
+from scripts.swfl.compare_s55_swfl import VERSION
+from scripts.priority.replay_s55_priority_tables import lookup, read_mapped
+from scripts.transfer.review_s55_transfer import EVIDENCE, FACTORIAL_IDS, ROOT, calibration_signature
 
 
 MAP_HASH = "d230be5ae62ea5e37eead6f21f84023be24c4c54f73d2a3e3cb4fb2e7d5dc6f1"

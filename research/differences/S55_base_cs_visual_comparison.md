@@ -72,7 +72,7 @@ establishes the final commanded spark timing or actual engine behavior.
 With the two matching local binaries present, run from the repository root:
 
 ```sh
-python3 scripts/render_comparison_charts.py
+python3 scripts/charts/render_comparison_charts.py
 ```
 
 The generator checks both documented SHA-256 hashes, reads table dimensions,

@@ -7,8 +7,14 @@ import html
 import struct
 from pathlib import Path
 
-from compare_s55_swfl import BASE, load_package
-from render_comparison_charts import FIGURES, TABLES, render_panel, text
+if __package__ in (None, ""):
+    import sys as _sys
+    _root = str(Path(__file__).resolve().parents[2])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+
+from scripts.swfl.compare_s55_swfl import BASE, load_package
+from scripts.charts.render_comparison_charts import FIGURES, TABLES, render_panel, text
 
 
 ORIGIN = 0x180000

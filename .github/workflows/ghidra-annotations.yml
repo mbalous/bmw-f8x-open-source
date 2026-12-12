@@ -95,7 +95,7 @@ jobs:
           grep -Fq 'PASS: bounded helper probes' "$log"
           grep -Fq 'PASS: verified stock memory' "$log"
           cmp "$RUNNER_TEMP/references.csv" \
-            research/differences/s55-manual-csl-evidence/static-residual-references.csv
+            research/differences/s55-manual-csl-evidence/transfer/static-residual-references.csv
           # A bounded PASS does not clear the separately reported state3 limitation.
 
   research:
@@ -110,7 +110,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check SWFL comparison against the images
         run: |
-          python scripts/compare_s55_swfl.py bmw/swe/swfl \
+          python scripts/swfl/compare_s55_swfl.py bmw/swe/swfl \
             --radiff research/differences/Base_vs_CS.radiff.txt \
             --reference bmw/510_S55_BG2_EU6_DKG_254.bin \
             --cross-market
@@ -119,8 +119,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/figures"
-          python scripts/render_comparison_charts.py --output-dir "$RUNNER_TEMP/figures"
-          python scripts/render_manual_cs_charts.py --output-dir "$RUNNER_TEMP/figures"
+          python scripts/charts/render_comparison_charts.py --output-dir "$RUNNER_TEMP/figures"
+          python scripts/charts/render_manual_cs_charts.py --output-dir "$RUNNER_TEMP/figures"
           for figure in "$RUNNER_TEMP"/figures/*.svg; do
             cmp "$figure" "research/figures/$(basename "$figure")"
           done

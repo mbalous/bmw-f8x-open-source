@@ -7,11 +7,11 @@ import unittest
 import zlib
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from audit_s55_manual_csl import IDS, package_record
-from compare_s55_swfl import VERSION
-from validate_s55_tail_fields import (
+from scripts.transfer.audit_s55_manual_csl import IDS, package_record
+from scripts.swfl.compare_s55_swfl import VERSION
+from scripts.swfl.validate_s55_tail_fields import (
     CRC_RESIDUE, FINAL, FIRST, calculate_fields, crc_suffix, validate_main, validate_subrange,
     validation_rows,
 )
@@ -81,7 +81,7 @@ class TailFieldValidationTests(unittest.TestCase):
                 self.assertEqual(row["crc_through_first"], "0xBC504CA5")
                 self.assertEqual(row["crc_before_final"], "0x00E929A9")
                 self.assertEqual(row["sum_plus_final"], "0xD01FE500")
-        report = ROOT / "research/differences/s55-manual-csl-evidence/tail-field-validation.csv"
+        report = ROOT / "research/differences/s55-manual-csl-evidence/audit/tail-field-validation.csv"
         with report.open(newline="") as stream:
             saved = list(csv.DictReader(stream))
         self.assertEqual(saved, [{key: str(value) for key, value in row.items()} for row in rows])
@@ -110,7 +110,7 @@ class TailFieldValidationTests(unittest.TestCase):
             corrupt[layout[0][0] + FIRST] ^= 1
             path.write_bytes(corrupt)
             result = subprocess.run(
-                [sys.executable, str(ROOT / "scripts/validate_s55_tail_fields.py"),
+                [sys.executable, str(ROOT / "scripts/swfl/validate_s55_tail_fields.py"),
                  "--swfl", str(directory)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
             self.assertIn("Tail-field validation failed: 000038b0", result.stderr)

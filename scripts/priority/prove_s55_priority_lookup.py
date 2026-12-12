@@ -9,9 +9,15 @@ from itertools import product
 from pathlib import Path
 from struct import unpack
 
-from compare_s55_priority_variants import compare_variants
-from compare_s55_swfl import package_layout
-from replay_s55_priority_tables import (
+if __package__ in (None, ""):
+    import sys as _sys
+    _root = str(Path(__file__).resolve().parents[2])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+
+from scripts.priority.compare_s55_priority_variants import compare_variants
+from scripts.swfl.compare_s55_swfl import package_layout
+from scripts.priority.replay_s55_priority_tables import (
     ROLES, TABLES, bracket, load_tables, read_mapped, sat16, select_state,
 )
 
@@ -296,7 +302,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--swfl", type=Path, default=Path("bmw/swe/swfl"))
     parser.add_argument("--output-dir", type=Path,
-                        default=Path("research/differences/s55-manual-csl-evidence"))
+                        default=Path("research/differences/s55-manual-csl-evidence/priority"))
     args = parser.parse_args()
     write_report(args.swfl, args.output_dir)
 

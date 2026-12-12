@@ -7,9 +7,15 @@ from itertools import product
 from pathlib import Path
 from struct import calcsize, unpack
 
-from audit_s55_manual_csl import PINNED_PACKAGES, package_record, sha256
-from classify_s55_object_bounds import EVIDENCE, ROOT, hx, mixed_rows, slice_stock, stock
-from replay_s55_priority_tables import read_mapped, sat16
+if __package__ in (None, ""):
+    import sys as _sys
+    _root = str(Path(__file__).resolve().parents[2])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+
+from scripts.transfer.audit_s55_manual_csl import PINNED_PACKAGES, package_record, sha256
+from scripts.transfer.classify_s55_object_bounds import EVIDENCE, ROOT, hx, mixed_rows, slice_stock, stock
+from scripts.priority.replay_s55_priority_tables import read_mapped, sat16
 
 
 # Offsets below are relative to 0x80000000. The decoder uses target addresses.

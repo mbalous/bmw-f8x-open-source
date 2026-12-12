@@ -12,7 +12,13 @@ from collections import Counter, defaultdict
 from itertools import groupby
 from pathlib import Path
 
-from compare_s55_swfl import BASE, VERSION, package_layout
+if __package__ in (None, ""):
+    import sys as _sys
+    _root = str(Path(__file__).resolve().parents[2])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+
+from scripts.swfl.compare_s55_swfl import BASE, VERSION, package_layout
 
 
 START, END, DESCRIPTOR, CAL_END = 0x80180000, 0x801FFC00, 0x801FFD00, 0x80200000

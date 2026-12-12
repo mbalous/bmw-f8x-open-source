@@ -41,7 +41,7 @@ registers; the returned value is a sign-extended 16-bit interpolation result.
 These types describe storage and code roles, not physical units or live behavior.
 The index annotations distinguish ratio buckets, negative sentinels and
 conditional masking from unverified physical gear positions; see the
-[manual-index findings](../research/differences/S55_manual_CS_gap_analysis.md#manual-index-reachability-conditional-code-paths-not-gear-labels).
+[manual-index findings](../research/differences/S55_manual_CS_priority_audit.md#manual-index-reachability-conditional-code-paths-not-gear-labels).
 The selector/enable annotations record the stock parity simplification,
 manual request mask, reset-priority latch and separate RAM type dependency;
 they do not identify a physical signal or demonstrate live manual activation.
@@ -122,7 +122,7 @@ the scheduler. Lookups run in separate emulator contexts, and mixed-target
 slices supply the signed wide product. A separate slice checks the
 type-indexed calibration banks and gate precedence.
 The script rejects memory faults and changes only emulator memory. See the
-[candidate assessment](../research/differences/S55_manual_CS_gap_analysis.md#offline-candidate-assessment-and-instruction-probes)
+[candidate assessment](../research/differences/S55_manual_CS_priority_audit.md#offline-candidate-assessment-and-instruction-probes)
 for results and limitations.
 
 For a disposable headless import with Ghidra 12.2, from the repository root:
@@ -162,7 +162,7 @@ regression check and clears propagated state across control-flow boundaries.
 Unsupported operations, aliases through RAM, calls and initialization remain
 outside this deliberately bounded scan.
 
-The [filtered residual report](../research/differences/s55-manual-csl-evidence/static-residual-references.csv)
+The [filtered residual report](../research/differences/s55-manual-csl-evidence/transfer/static-residual-references.csv)
 records source instructions, containing functions, reference kinds and image
 hashes. `STRAIGHT_LINE_CONSTANT` is a constructed value, **not** proof of a
 dereference or completeness. The CI command records the exact filter and runs
@@ -179,7 +179,7 @@ separate writable output directory:
   -process CS.bin -noanalysis -readOnly -scriptPath "$PWD/ghidra_scripts" \
   -postScript S55CalibrationReferences.java \
   "$PWD/bmw/510_S55_CSL_EU6_DKG_254.bin" "$scratch/references.csv"
-python3 scripts/classify_s55_object_bounds.py \
+python3 scripts/transfer/classify_s55_object_bounds.py \
   --references "$scratch/references.csv" --output-dir "$scratch"
 ```
 

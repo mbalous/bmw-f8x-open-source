@@ -9,7 +9,7 @@
   account for gaps and descriptor/signature segments. XML manifests use a
   default namespace. Full-image offsets correspond to target addresses minus
   `0x80000000`; package offsets are not interchangeable with them. Reuse
-  `scripts/compare_s55_swfl.py` where applicable.
+  `scripts/swfl/compare_s55_swfl.py` where applicable.
 - Distinguish program bytes from calibration bytes and bytes not covered by
   the packages. Matching identifiers or mapped bytes do not establish the
   full image's origin or the bytes installed on any particular DME.

@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import audit_s55_manual_csl as audit
-import review_s55_transfer as review
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import scripts.transfer.audit_s55_manual_csl as audit
+import scripts.transfer.review_s55_transfer as review
 
 
 class ManualCslAuditTests(unittest.TestCase):
@@ -175,7 +175,7 @@ class ManualCslAuditTests(unittest.TestCase):
     def test_readiness_command_fails_and_only_exports_evidence(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temporary:
-            command = [sys.executable, str(root / "scripts/review_s55_transfer.py"),
+            command = [sys.executable, str(root / "scripts/transfer/review_s55_transfer.py"),
                        "--output-dir", temporary, "--require-ready"]
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1, result.stderr)

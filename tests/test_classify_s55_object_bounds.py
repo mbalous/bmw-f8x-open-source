@@ -6,8 +6,8 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import classify_s55_object_bounds as bounds
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import scripts.transfer.classify_s55_object_bounds as bounds
 
 
 def read_csv(path):
@@ -19,7 +19,7 @@ class ObjectBoundsTests(unittest.TestCase):
     def test_retained_evidence_replays_and_partitions_the_exact_workset(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
-            subprocess.run([sys.executable, str(bounds.ROOT / "scripts/classify_s55_object_bounds.py"),
+            subprocess.run([sys.executable, str(bounds.ROOT / "scripts/transfer/classify_s55_object_bounds.py"),
                             "--output-dir", directory], check=True, capture_output=True)
             for name in ("mixed-object-boundaries.csv", "uncatalogued-direct-reads.csv",
                          "uncatalogued-object-classification.csv", "gate-a-reader-trace.csv"):

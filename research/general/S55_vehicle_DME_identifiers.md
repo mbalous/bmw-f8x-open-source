@@ -20,7 +20,7 @@ DKG references, not the manual baseline. The
 [manual-versus-CS gap analysis](../differences/S55_manual_CS_gap_analysis.md)
 compares the stock manual `260a` package with `4911` and Competition controls.
 
-The [static input manifest](../differences/s55-manual-csl-evidence/static-transfer-review.json)
+The [static input manifest](../differences/s55-manual-csl-evidence/transfer/static-transfer-review.json)
 records all 15 package identities, hashes, developer comments and four mapped
 full-image hashes. Embedded variant text matches the developer-comment suffix
 after `6MC9ED0B#`; notably the Competition holdout byte `0x801D2CA1`

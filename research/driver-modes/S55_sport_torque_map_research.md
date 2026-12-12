@@ -463,7 +463,7 @@ conversion and normalization: negative source codes become index `9`,
 nonnegative codes cap at `8`, and a stock mode-dependent mask can force `0`.
 The manual ratio classifier has six nonzero bands and a seventh `[0,0]`
 window; it does not prove that the byte is always a physical forward gear.
-See the [conditional index matrix](../differences/S55_manual_CS_gap_analysis.md#manual-index-reachability-conditional-code-paths-not-gear-labels).
+See the [conditional index matrix](../differences/S55_manual_CS_priority_audit.md#manual-index-reachability-conditional-code-paths-not-gear-labels).
 The signed input's physical source and both inputs' live states remain unverified.
 The helper brackets the axes and interpolates unsigned 16-bit cells.
 Cells use the XDF scale `raw/4096`, with the first-axis index varying
@@ -511,7 +511,7 @@ and used to modify another intermediate; otherwise that factor is
 `0x10`. Its physical meaning and units are not identified. These
 separate gradient-related paths explain why selecting the same pedal
 family would not, by itself, prove identical dynamic response.
-The [priority-table trace](../differences/S55_manual_CS_gap_analysis.md#downstream-trace-bounded-control-update-and-bulk-range-check)
+The [priority-table trace](../differences/S55_manual_CS_priority_audit.md#downstream-trace-bounded-control-update-and-bulk-range-check)
 shows which bounded stateful value these guarded paths can affect and
 where later routines consume it. It does not identify a physical torque
 signal or a direct actuator command.

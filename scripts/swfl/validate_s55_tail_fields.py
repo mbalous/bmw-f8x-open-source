@@ -8,9 +8,15 @@ import sys
 import zlib
 from pathlib import Path
 
-from audit_s55_manual_csl import IDS, package_record
-from compare_s55_swfl import VERSION
-from replay_s55_priority_tables import read_mapped
+if __package__ in (None, ""):
+    import sys as _sys
+    _root = str(Path(__file__).resolve().parents[2])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+
+from scripts.transfer.audit_s55_manual_csl import IDS, package_record
+from scripts.swfl.compare_s55_swfl import VERSION
+from scripts.priority.replay_s55_priority_tables import read_mapped
 
 
 MAIN_SIZE = 0x7FC00

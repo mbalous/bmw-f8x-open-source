@@ -4,8 +4,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from compare_s55_swfl import load_package, verify_reference
+sys.path.insert(0, str(ROOT))
+from scripts.swfl.compare_s55_swfl import load_package, verify_reference
 
 
 class FirmwareDataTests(unittest.TestCase):
