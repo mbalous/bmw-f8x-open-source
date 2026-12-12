@@ -1,0 +1,737 @@
+start,end_exclusive,bytes,baseline_class,classification,object_start,object_end_exclusive,layout,reader,decision
+0x80181BF4,0x80181BF6,2,CSL-specific-candidate,direct-read-only,0x80181BF4,0x80181BF8,32-bit fixed-width read,"0x802f28ea ld.w d15,[a15]0x1bf4",retain-260a; not an approved transfer
+0x80181BF9,0x80181BFA,1,CSL-specific-candidate,direct-read-only,0x80181BF8,0x80181BFC,32-bit fixed-width read,"0x802f2898 ld.w d15,[a15]0x1bf8",retain-260a; not an approved transfer
+0x8018289E,0x8018289F,1,competition-shared-candidate,direct-read-only,0x8018289E,0x801828A0,16-bit fixed-width read,"0x80244876 ld.h d15,[a3]#0x0",retain-260a; not an approved transfer
+0x801828A2,0x801828A3,1,competition-shared-candidate,direct-read-only,0x801828A2,0x801828A4,16-bit fixed-width read,"0x8024473c ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018499C,0x8018499E,2,competition-shared-candidate,direct-read-only,0x8018499C,0x8018499E,16-bit fixed-width read,"0x8022f3e4 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018499E,0x8018499F,1,competition-shared-candidate,direct-read-only,0x8018499E,0x801849A0,16-bit fixed-width read,"0x8022f3d4 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801849A8,0x801849AA,2,competition-shared-candidate,direct-read-only,0x801849A8,0x801849AA,16-bit fixed-width read,"0x802b74a8 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801849AA,0x801849AC,2,competition-shared-candidate,direct-read-only,0x801849AA,0x801849AC,16-bit fixed-width read,"0x802b7448 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801849AE,0x801849AF,1,competition-shared-candidate,direct-read-only,0x801849AE,0x801849B0,16-bit fixed-width read,"0x802b7434 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x801849B2,0x801849B4,2,competition-shared-candidate,direct-read-only,0x801849B2,0x801849B4,16-bit fixed-width read,"0x802b741c ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x801849B4,0x801849B6,2,competition-shared-candidate,direct-read-only,0x801849B4,0x801849B6,16-bit fixed-width read,"0x802b7402 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801849E1,0x801849E2,1,CSL-specific-candidate,direct-read-only,0x801849E0,0x801849E2,16-bit fixed-width read,"0x8024d6dc ld.hu d0,[a15]0x0",retain-260a; not an approved transfer
+0x801849EC,0x801849F4,8,CSL-specific-candidate,code-bounded,0x801849E6,0x80184A00,6 knots and cells; 16-bit,8024EC62/8024EC66 -> 802884B4,retain-260a; not an approved transfer
+0x801849FA,0x801849FB,1,CSL-specific-candidate,code-bounded,0x801849E6,0x80184A00,6 knots and cells; 16-bit,8024EC62/8024EC66 -> 802884B4,retain-260a; not an approved transfer
+0x801849FC,0x801849FD,1,CSL-specific-candidate,code-bounded,0x801849E6,0x80184A00,6 knots and cells; 16-bit,8024EC62/8024EC66 -> 802884B4,retain-260a; not an approved transfer
+0x801849FE,0x801849FF,1,CSL-specific-candidate,code-bounded,0x801849E6,0x80184A00,6 knots and cells; 16-bit,8024EC62/8024EC66 -> 802884B4,retain-260a; not an approved transfer
+0x80184A06,0x80184A0E,8,CSL-specific-candidate,code-bounded,0x80184A00,0x80184A1A,6 knots and cells; 16-bit,8024EC38/8024EC3C and 8024EC50/8024EC54 -> 802884B4,retain-260a; not an approved transfer
+0x80184A14,0x80184A15,1,CSL-specific-candidate,code-bounded,0x80184A00,0x80184A1A,6 knots and cells; 16-bit,8024EC38/8024EC3C and 8024EC50/8024EC54 -> 802884B4,retain-260a; not an approved transfer
+0x80184A16,0x80184A17,1,CSL-specific-candidate,code-bounded,0x80184A00,0x80184A1A,6 knots and cells; 16-bit,8024EC38/8024EC3C and 8024EC50/8024EC54 -> 802884B4,retain-260a; not an approved transfer
+0x80184A18,0x80184A19,1,CSL-specific-candidate,code-bounded,0x80184A00,0x80184A1A,6 knots and cells; 16-bit,8024EC38/8024EC3C and 8024EC50/8024EC54 -> 802884B4,retain-260a; not an approved transfer
+0x80184CA0,0x80184CA1,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x80184CA2,0x80184CA3,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x80184CB4,0x80184CB5,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x80184CB6,0x80184CB7,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x80184CC8,0x80184CC9,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x80184CCA,0x80184CCB,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x80184CDC,0x80184CDD,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x80184CDE,0x80184CDF,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x80184CF0,0x80184CF1,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x80184CF2,0x80184CF3,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x8018847A,0x8018847C,2,CSL-specific-candidate,direct-read-only,0x8018847A,0x8018847C,16-bit fixed-width read,"0x802c94ac ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018847C,0x8018847D,1,CSL-specific-candidate,direct-read-only,0x8018847C,0x8018847E,16-bit fixed-width read,"0x802c9436 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x801889DA,0x801889DC,2,competition-shared-candidate,direct-read-only,0x801889DA,0x801889DC,16-bit fixed-width read,"0x802d65ac ld.h d2,[a15]#0x0",retain-260a; not an approved transfer
+0x80189410,0x80189411,1,CSL-specific-candidate,direct-read-only,0x80189410,0x80189412,16-bit fixed-width read,"0x802800d2 ld.hu d4,[a15]0x0",retain-260a; not an approved transfer
+0x80189416,0x80189417,1,CSL-specific-candidate,direct-read-only,0x80189416,0x80189418,16-bit fixed-width read,"0x80280056 ld.hu d3,[a15]0x0",retain-260a; not an approved transfer
+0x8018941C,0x8018941E,2,CSL-specific-candidate,direct-read-only,0x8018941C,0x8018941E,16-bit fixed-width read,"0x80280024 ld.hu d2,[a15]0x0",retain-260a; not an approved transfer
+0x80189434,0x80189435,1,CSL-specific-candidate,direct-read-only,0x80189434,0x80189436,16-bit fixed-width read,"0x802801ca ld.hu d3,[a15]0x0",retain-260a; not an approved transfer
+0x8018943A,0x8018943B,1,CSL-specific-candidate,direct-read-only,0x8018943A,0x8018943C,16-bit fixed-width read,"0x80280150 ld.hu d2,[a15]0x0",retain-260a; not an approved transfer
+0x80189440,0x80189442,2,CSL-specific-candidate,direct-read-only,0x80189440,0x80189442,16-bit fixed-width read,"0x80280822 ld.hu d0,[a15]0x0",retain-260a; not an approved transfer
+0x80189446,0x80189447,1,CSL-specific-candidate,direct-read-only,0x80189446,0x80189448,16-bit fixed-width read,"0x80280822 ld.hu d0,[a15]0x0",retain-260a; not an approved transfer
+0x8018948E,0x80189490,2,CSL-specific-candidate,direct-read-only,0x8018948E,0x80189490,16-bit fixed-width read,"0x8027ecd6 ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x80189494,0x80189495,1,CSL-specific-candidate,direct-read-only,0x80189494,0x80189496,16-bit fixed-width read,"0x8027f17a ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801894B2,0x801894B3,1,CSL-specific-candidate,direct-read-only,0x801894B2,0x801894B4,16-bit fixed-width read,"0x8027ec02 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x801894E0,0x801894E1,1,CSL-specific-candidate,direct-read-only,0x801894E0,0x801894E2,16-bit fixed-width read,"0x80232788 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801899A6,0x801899A8,2,competition-shared-candidate,direct-read-only,0x801899A6,0x801899A8,16-bit fixed-width read,"0x802ece3e ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801899AC,0x801899AE,2,competition-shared-candidate,direct-read-only,0x801899AC,0x801899AE,16-bit fixed-width read,"0x802ece1c ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801899AE,0x801899B0,2,competition-shared-candidate,direct-read-only,0x801899AE,0x801899B0,16-bit fixed-width read,"0x802ece2a ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A70C,0x8018A70E,2,CSL-specific-candidate,direct-read-only,0x8018A70C,0x8018A70E,16-bit fixed-width read,"0x802f2594 ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A70E,0x8018A710,2,CSL-specific-candidate,direct-read-only,0x8018A70E,0x8018A710,16-bit fixed-width read,"0x802f2594 ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A717,0x8018A718,1,CSL-specific-candidate,direct-read-only,0x8018A716,0x8018A718,16-bit fixed-width read,"0x802f275e ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018A718,0x8018A71A,2,CSL-specific-candidate,direct-read-only,0x8018A718,0x8018A71A,16-bit fixed-width read,"0x802f2b30 ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A71A,0x8018A71C,2,CSL-specific-candidate,direct-read-only,0x8018A71A,0x8018A71C,16-bit fixed-width read,"0x802f2494 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A71C,0x8018A71E,2,CSL-specific-candidate,direct-read-only,0x8018A71C,0x8018A71E,16-bit fixed-width read,"0x802f24c4 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A71E,0x8018A720,2,CSL-specific-candidate,direct-read-only,0x8018A71E,0x8018A720,16-bit fixed-width read,"0x802f2578 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A720,0x8018A722,2,CSL-specific-candidate,direct-read-only,0x8018A720,0x8018A722,16-bit fixed-width read,"0x802f254a ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A722,0x8018A724,2,CSL-specific-candidate,direct-read-only,0x8018A722,0x8018A724,16-bit fixed-width read,"0x802f2ac0 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A724,0x8018A726,2,CSL-specific-candidate,direct-read-only,0x8018A724,0x8018A726,16-bit fixed-width read,"0x802f2a6e ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A726,0x8018A728,2,CSL-specific-candidate,direct-read-only,0x8018A726,0x8018A728,16-bit fixed-width read,"0x802f2a54 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A728,0x8018A72A,2,CSL-specific-candidate,direct-read-only,0x8018A728,0x8018A72A,16-bit fixed-width read,"0x802f2a98 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A72A,0x8018A72C,2,CSL-specific-candidate,direct-read-only,0x8018A72A,0x8018A72C,16-bit fixed-width read,"0x802f2a88 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A72C,0x8018A72E,2,CSL-specific-candidate,direct-read-only,0x8018A72C,0x8018A72E,16-bit fixed-width read,"0x802f2a3e ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A72E,0x8018A730,2,CSL-specific-candidate,direct-read-only,0x8018A72E,0x8018A730,16-bit fixed-width read,"0x802f2a24 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A730,0x8018A731,1,CSL-specific-candidate,direct-read-only,0x8018A730,0x8018A732,16-bit fixed-width read,"0x802f2614 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018A732,0x8018A733,1,CSL-specific-candidate,direct-read-only,0x8018A732,0x8018A734,16-bit fixed-width read,"0x802f2464 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018A734,0x8018A736,2,CSL-specific-candidate,direct-read-only,0x8018A734,0x8018A736,16-bit fixed-width read,"0x802f292a ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A736,0x8018A738,2,CSL-specific-candidate,direct-read-only,0x8018A736,0x8018A738,16-bit fixed-width read,"0x802f2956 ld.h d15,[a4]#0x0",retain-260a; not an approved transfer
+0x8018A738,0x8018A73A,2,CSL-specific-candidate,direct-read-only,0x8018A738,0x8018A73A,16-bit fixed-width read,"0x802f2940 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A73A,0x8018A73C,2,CSL-specific-candidate,direct-read-only,0x8018A73A,0x8018A73C,16-bit fixed-width read,"0x802f29e2 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A73C,0x8018A73E,2,CSL-specific-candidate,direct-read-only,0x8018A73C,0x8018A73E,16-bit fixed-width read,"0x802f29d2 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A73E,0x8018A740,2,CSL-specific-candidate,direct-read-only,0x8018A73E,0x8018A740,16-bit fixed-width read,"0x802f3092 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018A742,0x8018A744,2,CSL-specific-candidate,direct-read-only,0x8018A742,0x8018A744,16-bit fixed-width read,"0x802f30f6 ld.hu d1,[a15]0x0",retain-260a; not an approved transfer
+0x8018A746,0x8018A74A,4,CSL-specific-candidate,code-bounded,0x8018A744,0x8018A74A,three external 16-bit cells,802F30CC/802F30D8 -> 802895AE,retain-260a; not an approved transfer
+0x8018A74A,0x8018A74B,1,CSL-specific-candidate,code-bounded,0x8018A74A,0x8018A750,three external 16-bit knots,802F30B8/802F30C8 -> 802895AE,retain-260a; not an approved transfer
+0x8018A74C,0x8018A750,4,CSL-specific-candidate,code-bounded,0x8018A74A,0x8018A750,three external 16-bit knots,802F30B8/802F30C8 -> 802895AE,retain-260a; not an approved transfer
+0x8018A752,0x8018A763,17,CSL-specific-candidate,code-bounded,0x8018A752,0x8018A77A,20 external 16-bit cells,802F31A8/802F31C0 -> 802895AE,retain-260a; not an approved transfer
+0x8018A764,0x8018A765,1,CSL-specific-candidate,code-bounded,0x8018A752,0x8018A77A,20 external 16-bit cells,802F31A8/802F31C0 -> 802895AE,retain-260a; not an approved transfer
+0x8018A766,0x8018A767,1,CSL-specific-candidate,code-bounded,0x8018A752,0x8018A77A,20 external 16-bit cells,802F31A8/802F31C0 -> 802895AE,retain-260a; not an approved transfer
+0x8018A768,0x8018A769,1,CSL-specific-candidate,code-bounded,0x8018A752,0x8018A77A,20 external 16-bit cells,802F31A8/802F31C0 -> 802895AE,retain-260a; not an approved transfer
+0x8018A76C,0x8018A77A,14,CSL-specific-candidate,code-bounded,0x8018A752,0x8018A77A,20 external 16-bit cells,802F31A8/802F31C0 -> 802895AE,retain-260a; not an approved transfer
+0x8018A77A,0x8018A77B,1,CSL-specific-candidate,code-bounded,0x8018A77A,0x8018A7A2,20 external 16-bit knots,802F3194/802F31A4 -> 802895AE,retain-260a; not an approved transfer
+0x8018A77C,0x8018A77D,1,CSL-specific-candidate,code-bounded,0x8018A77A,0x8018A7A2,20 external 16-bit knots,802F3194/802F31A4 -> 802895AE,retain-260a; not an approved transfer
+0x8018A77E,0x8018A7A2,36,CSL-specific-candidate,code-bounded,0x8018A77A,0x8018A7A2,20 external 16-bit knots,802F3194/802F31A4 -> 802895AE,retain-260a; not an approved transfer
+0x8018A7A2,0x8018A7A4,2,CSL-specific-candidate,direct-read-only,0x8018A7A2,0x8018A7A4,16-bit fixed-width read,"0x802f351a ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A7A4,0x8018A7A6,2,CSL-specific-candidate,direct-read-only,0x8018A7A4,0x8018A7A6,16-bit fixed-width read,"0x802f32fe ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A7A6,0x8018A7A7,1,CSL-specific-candidate,direct-read-only,0x8018A7A6,0x8018A7A8,16-bit fixed-width read,"0x802f3446 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018A7A8,0x8018A7AA,2,CSL-specific-candidate,direct-read-only,0x8018A7A8,0x8018A7AA,16-bit fixed-width read,"0x802f370a ld.hu d1,[a15]0x0",retain-260a; not an approved transfer
+0x8018A7AA,0x8018A7AC,2,CSL-specific-candidate,direct-read-only,0x8018A7AA,0x8018A7AC,16-bit fixed-width read,"0x802f3902 ld.hu d1,[a15]0x0",retain-260a; not an approved transfer
+0x8018A7AC,0x8018A7AE,2,CSL-specific-candidate,direct-read-only,0x8018A7AC,0x8018A7AE,16-bit fixed-width read,"0x802f38b8 ld.hu d1,[a15]0x0",retain-260a; not an approved transfer
+0x8018A7B0,0x8018A7B2,2,CSL-specific-candidate,direct-read-only,0x8018A7B0,0x8018A7B2,16-bit fixed-width read,"0x802f36d2 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A7B2,0x8018A7B4,2,CSL-specific-candidate,direct-read-only,0x8018A7B2,0x8018A7B4,16-bit fixed-width read,"0x802f37b2 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A7B4,0x8018A7B6,2,CSL-specific-candidate,direct-read-only,0x8018A7B4,0x8018A7B6,16-bit fixed-width read,"0x802f37a2 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018A7B7,0x8018A7B8,1,CSL-specific-candidate,code-bounded,0x8018A7B6,0x8018A7C6,eight external 16-bit cells,802F3C40/802F3C44 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7B9,0x8018A7BA,1,CSL-specific-candidate,code-bounded,0x8018A7B6,0x8018A7C6,eight external 16-bit cells,802F3C40/802F3C44 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7BB,0x8018A7BC,1,CSL-specific-candidate,code-bounded,0x8018A7B6,0x8018A7C6,eight external 16-bit cells,802F3C40/802F3C44 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7BD,0x8018A7BE,1,CSL-specific-candidate,code-bounded,0x8018A7B6,0x8018A7C6,eight external 16-bit cells,802F3C40/802F3C44 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7BF,0x8018A7C0,1,CSL-specific-candidate,code-bounded,0x8018A7B6,0x8018A7C6,eight external 16-bit cells,802F3C40/802F3C44 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7C1,0x8018A7C2,1,CSL-specific-candidate,code-bounded,0x8018A7B6,0x8018A7C6,eight external 16-bit cells,802F3C40/802F3C44 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7C3,0x8018A7C4,1,CSL-specific-candidate,code-bounded,0x8018A7B6,0x8018A7C6,eight external 16-bit cells,802F3C40/802F3C44 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7C5,0x8018A7C6,1,CSL-specific-candidate,code-bounded,0x8018A7B6,0x8018A7C6,eight external 16-bit cells,802F3C40/802F3C44 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7C7,0x8018A7C8,1,CSL-specific-candidate,code-bounded,0x8018A7C6,0x8018A7D6,eight external 16-bit cells,802F3C20/802F3C24 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7C9,0x8018A7CA,1,CSL-specific-candidate,code-bounded,0x8018A7C6,0x8018A7D6,eight external 16-bit cells,802F3C20/802F3C24 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7CB,0x8018A7CC,1,CSL-specific-candidate,code-bounded,0x8018A7C6,0x8018A7D6,eight external 16-bit cells,802F3C20/802F3C24 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7CD,0x8018A7CE,1,CSL-specific-candidate,code-bounded,0x8018A7C6,0x8018A7D6,eight external 16-bit cells,802F3C20/802F3C24 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7CF,0x8018A7D0,1,CSL-specific-candidate,code-bounded,0x8018A7C6,0x8018A7D6,eight external 16-bit cells,802F3C20/802F3C24 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7D1,0x8018A7D2,1,CSL-specific-candidate,code-bounded,0x8018A7C6,0x8018A7D6,eight external 16-bit cells,802F3C20/802F3C24 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7D3,0x8018A7D4,1,CSL-specific-candidate,code-bounded,0x8018A7C6,0x8018A7D6,eight external 16-bit cells,802F3C20/802F3C24 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7D5,0x8018A7D6,1,CSL-specific-candidate,code-bounded,0x8018A7C6,0x8018A7D6,eight external 16-bit cells,802F3C20/802F3C24 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7D7,0x8018A7D8,1,CSL-specific-candidate,code-bounded,0x8018A7D6,0x8018A7E6,eight external 16-bit cells,802F3BFE/802F3C06 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7D9,0x8018A7DA,1,CSL-specific-candidate,code-bounded,0x8018A7D6,0x8018A7E6,eight external 16-bit cells,802F3BFE/802F3C06 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7DB,0x8018A7DC,1,CSL-specific-candidate,code-bounded,0x8018A7D6,0x8018A7E6,eight external 16-bit cells,802F3BFE/802F3C06 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7DD,0x8018A7DE,1,CSL-specific-candidate,code-bounded,0x8018A7D6,0x8018A7E6,eight external 16-bit cells,802F3BFE/802F3C06 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7DF,0x8018A7E0,1,CSL-specific-candidate,code-bounded,0x8018A7D6,0x8018A7E6,eight external 16-bit cells,802F3BFE/802F3C06 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7E1,0x8018A7E2,1,CSL-specific-candidate,code-bounded,0x8018A7D6,0x8018A7E6,eight external 16-bit cells,802F3BFE/802F3C06 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7E3,0x8018A7E4,1,CSL-specific-candidate,code-bounded,0x8018A7D6,0x8018A7E6,eight external 16-bit cells,802F3BFE/802F3C06 -> 802891E2,retain-260a; not an approved transfer
+0x8018A7E5,0x8018A7E6,1,CSL-specific-candidate,code-bounded,0x8018A7D6,0x8018A7E6,eight external 16-bit cells,802F3BFE/802F3C06 -> 802891E2,retain-260a; not an approved transfer
+0x8018ABA6,0x8018ABB2,12,CSL-specific-candidate,code-bounded,0x8018ABA6,0x8018ABB2,six external 16-bit cells,802F36B6/802F36BA -> 802895AE,retain-260a; not an approved transfer
+0x8018ABB2,0x8018ABC2,16,CSL-specific-candidate,code-bounded,0x8018ABB2,0x8018ABC2,eight external 16-bit cells,802F3A00/802F3A0C -> 802895AE,retain-260a; not an approved transfer
+0x8018ABC2,0x8018ABD2,16,CSL-specific-candidate,code-bounded,0x8018ABC2,0x8018ABD2,eight external 16-bit cells,802F39EA/802F3A0C -> 802895AE,retain-260a; not an approved transfer
+0x8018ABD2,0x8018ABE2,16,CSL-specific-candidate,code-bounded,0x8018ABD2,0x8018ABE2,eight external 16-bit cells,802F39D4/802F3A0C -> 802895AE,retain-260a; not an approved transfer
+0x8018ABE8,0x8018ABEC,4,CSL-specific-candidate,code-bounded,0x8018ABE2,0x8018ABF6,ten external 16-bit knots,802F3AF2/802F3B00 -> 802897AA,retain-260a; not an approved transfer
+0x8018ABF6,0x8018AC0A,20,CSL-specific-candidate,code-bounded,0x8018ABF6,0x8018AC0A,ten external 16-bit knots,802F3A68/802F3A76 -> 802897AA,retain-260a; not an approved transfer
+0x8018AC0A,0x8018AC16,12,CSL-specific-candidate,code-bounded,0x8018AC0A,0x8018AC16,six external 16-bit knots,802F36A8/802F36B2/802F36BA -> 802895AE,retain-260a; not an approved transfer
+0x8018AC16,0x8018AC26,16,CSL-specific-candidate,code-bounded,0x8018AC16,0x8018AC26,eight external 16-bit knots,802F3BFA/802F3C06 -> 802891E2,retain-260a; not an approved transfer
+0x8018AC26,0x8018AC2A,4,CSL-specific-candidate,code-bounded,0x8018AC26,0x8018AC36,eight external 16-bit knots,802F3AD4/802F3AD8 -> 802897AA,retain-260a; not an approved transfer
+0x8018AC36,0x8018AC46,16,CSL-specific-candidate,code-bounded,0x8018AC36,0x8018AC46,eight external 16-bit knots,802F3A4A/802F3A4E -> 802897AA,retain-260a; not an approved transfer
+0x8018AC46,0x8018AC56,16,CSL-specific-candidate,code-bounded,0x8018AC46,0x8018AC56,eight external 16-bit knots,802F39D0/802F3A0C -> 802895AE,retain-260a; not an approved transfer
+0x8018AC5A,0x8018AC5C,2,CSL-specific-candidate,direct-read-only,0x8018AC5A,0x8018AC5C,16-bit fixed-width read,"0x802f3d1c ld.h d0,[a2]",retain-260a; not an approved transfer
+0x8018AC5C,0x8018AC5D,1,CSL-specific-candidate,direct-read-only,0x8018AC5C,0x8018AC5E,16-bit fixed-width read,"0x802f3e0a ld.h d1,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AC5E,0x8018AC60,2,CSL-specific-candidate,direct-read-only,0x8018AC5E,0x8018AC60,16-bit fixed-width read,"0x802f3db6 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018AC60,0x8018AC61,1,CSL-specific-candidate,direct-read-only,0x8018AC60,0x8018AC62,16-bit fixed-width read,"0x802f3da0 ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AC62,0x8018ACAA,72,CSL-specific-candidate,code-bounded,0x8018AC62,0x8018ACAA,6x6 external signed16 cells,802F3F1E/802F3F32 -> 80288FB6,retain-260a; not an approved transfer
+0x8018ACAA,0x8018ACB2,8,CSL-specific-candidate,code-bounded,0x8018ACAA,0x8018ACB6,six external unsigned16 knots,802F3EF8/802F3F08 -> 8028985E,retain-260a; not an approved transfer
+0x8018ACB3,0x8018ACB6,3,CSL-specific-candidate,code-bounded,0x8018ACAA,0x8018ACB6,six external unsigned16 knots,802F3EF8/802F3F08 -> 8028985E,retain-260a; not an approved transfer
+0x8018ACB8,0x8018ACC2,10,CSL-specific-candidate,code-bounded,0x8018ACB6,0x8018ACC2,six external unsigned16 knots,802F3ED6/802F3EDE -> 8028985E,retain-260a; not an approved transfer
+0x8018ACC2,0x8018ACC4,2,CSL-specific-candidate,direct-read-only,0x8018ACC2,0x8018ACC4,16-bit fixed-width read,"0x8025adba ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACC4,0x8018ACC6,2,CSL-specific-candidate,direct-read-only,0x8018ACC4,0x8018ACC6,16-bit fixed-width read,"0x8025a942 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACCC,0x8018ACCD,1,CSL-specific-candidate,direct-read-only,0x8018ACCC,0x8018ACCE,16-bit fixed-width read,"0x80259468 ld.hu d1,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACCE,0x8018ACCF,1,CSL-specific-candidate,direct-read-only,0x8018ACCE,0x8018ACD0,16-bit fixed-width read,"0x80258df6 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACD0,0x8018ACD2,2,CSL-specific-candidate,direct-read-only,0x8018ACD0,0x8018ACD2,16-bit fixed-width read,"0x80259bc4 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACD2,0x8018ACD4,2,CSL-specific-candidate,direct-read-only,0x8018ACD2,0x8018ACD4,16-bit fixed-width read,"0x80259c1a ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACD4,0x8018ACD6,2,CSL-specific-candidate,direct-read-only,0x8018ACD4,0x8018ACD6,16-bit fixed-width read,"0x8025913e ld.hu d1,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACD6,0x8018ACD8,2,CSL-specific-candidate,direct-read-only,0x8018ACD6,0x8018ACD8,16-bit fixed-width read,"0x80259afa ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACD8,0x8018ACDA,2,CSL-specific-candidate,direct-read-only,0x8018ACD8,0x8018ACDA,16-bit fixed-width read,"0x802596c0 ld.hu d3,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACDA,0x8018ACDC,2,CSL-specific-candidate,direct-read-only,0x8018ACDA,0x8018ACDC,16-bit fixed-width read,"0x802596e2 ld.hu d3,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACDC,0x8018ACDE,2,CSL-specific-candidate,direct-read-only,0x8018ACDC,0x8018ACDE,16-bit fixed-width read,"0x802596b4 ld.hu d1,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACE0,0x8018ACE2,2,CSL-specific-candidate,direct-read-only,0x8018ACE0,0x8018ACE2,16-bit fixed-width read,"0x8025a32a ld.hu d0,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACE2,0x8018ACE3,1,CSL-specific-candidate,direct-read-only,0x8018ACE2,0x8018ACE4,16-bit fixed-width read,"0x8025a28e ld.hu d0,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACE4,0x8018ACE6,2,CSL-specific-candidate,direct-read-only,0x8018ACE4,0x8018ACE6,16-bit fixed-width read,"0x8025a134 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACE8,0x8018ACEA,2,CSL-specific-candidate,direct-read-only,0x8018ACE8,0x8018ACEA,16-bit fixed-width read,"0x80258b9e ld.hu d1,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACEA,0x8018ACEC,2,CSL-specific-candidate,direct-read-only,0x8018ACEA,0x8018ACEC,16-bit fixed-width read,"0x802589a4 ld.hu d1,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACEC,0x8018ACEE,2,CSL-specific-candidate,direct-read-only,0x8018ACEC,0x8018ACEE,16-bit fixed-width read,"0x80259dd8 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACEE,0x8018ACF0,2,CSL-specific-candidate,direct-read-only,0x8018ACEE,0x8018ACF0,16-bit fixed-width read,"0x80259d24 ld.hu d0,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACF0,0x8018ACF2,2,CSL-specific-candidate,direct-read-only,0x8018ACF0,0x8018ACF2,16-bit fixed-width read,"0x80259e1c ld.hu d0,[a15]0x0",retain-260a; not an approved transfer
+0x8018ACF2,0x8018ACF4,2,CSL-specific-candidate,direct-read-only,0x8018ACF2,0x8018ACF4,16-bit fixed-width read,"0x8025a576 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018ACF4,0x8018ACF5,1,CSL-specific-candidate,direct-read-only,0x8018ACF4,0x8018ACF6,16-bit fixed-width read,"0x80258c28 ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018ACF6,0x8018ACF7,1,CSL-specific-candidate,direct-read-only,0x8018ACF6,0x8018ACF8,16-bit fixed-width read,"0x80258bba ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018ACF8,0x8018ACF9,1,CSL-specific-candidate,direct-read-only,0x8018ACF8,0x8018ACFA,16-bit fixed-width read,"0x80258a3a ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018ACFA,0x8018ACFB,1,CSL-specific-candidate,direct-read-only,0x8018ACFA,0x8018ACFC,16-bit fixed-width read,"0x802589bc ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018ACFC,0x8018ACFD,1,CSL-specific-candidate,direct-read-only,0x8018ACFC,0x8018ACFE,16-bit fixed-width read,"0x80258962 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018ACFE,0x8018ACFF,1,CSL-specific-candidate,direct-read-only,0x8018ACFE,0x8018AD00,16-bit fixed-width read,"0x8025894a ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD00,0x8018AD01,1,CSL-specific-candidate,direct-read-only,0x8018AD00,0x8018AD02,16-bit fixed-width read,"0x8025a0d6 ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD02,0x8018AD04,2,CSL-specific-candidate,direct-read-only,0x8018AD02,0x8018AD04,16-bit fixed-width read,"0x80258e10 ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD04,0x8018AD06,2,CSL-specific-candidate,direct-read-only,0x8018AD04,0x8018AD06,16-bit fixed-width read,"0x8025a154 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD06,0x8018AD08,2,CSL-specific-candidate,direct-read-only,0x8018AD06,0x8018AD08,16-bit fixed-width read,"0x80259a9e ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD0A,0x8018AD0C,2,CSL-specific-candidate,direct-read-only,0x8018AD0A,0x8018AD0C,16-bit fixed-width read,"0x8025a0e8 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD0C,0x8018AD0E,2,CSL-specific-candidate,direct-read-only,0x8018AD0C,0x8018AD0E,16-bit fixed-width read,"0x8025a0f6 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD0E,0x8018AD10,2,CSL-specific-candidate,direct-read-only,0x8018AD0E,0x8018AD10,16-bit fixed-width read,"0x80258f04 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018AD12,0x8018AD13,1,CSL-specific-candidate,direct-read-only,0x8018AD12,0x8018AD14,16-bit fixed-width read,"0x80259f54 ld.hu d0,[a15]0x0",retain-260a; not an approved transfer
+0x8018AD16,0x8018AD18,2,CSL-specific-candidate,direct-read-only,0x8018AD16,0x8018AD18,16-bit fixed-width read,"0x80259226 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD18,0x8018AD1A,2,CSL-specific-candidate,direct-read-only,0x8018AD18,0x8018AD1A,16-bit fixed-width read,"0x80259488 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD1A,0x8018AD1C,2,CSL-specific-candidate,direct-read-only,0x8018AD1A,0x8018AD1C,16-bit fixed-width read,"0x80258e5a ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD1C,0x8018AD1E,2,CSL-specific-candidate,direct-read-only,0x8018AD1C,0x8018AD1E,16-bit fixed-width read,"0x80259b94 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD1E,0x8018AD1F,1,CSL-specific-candidate,direct-read-only,0x8018AD1E,0x8018AD20,16-bit fixed-width read,"0x80259156 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD20,0x8018AD22,2,CSL-specific-candidate,direct-read-only,0x8018AD20,0x8018AD22,16-bit fixed-width read,"0x80259726 ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD22,0x8018AD24,2,CSL-specific-candidate,direct-read-only,0x8018AD22,0x8018AD24,16-bit fixed-width read,"0x802596ee ld.h d7,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD24,0x8018AD26,2,CSL-specific-candidate,direct-read-only,0x8018AD24,0x8018AD26,16-bit fixed-width read,"0x802596ee ld.h d7,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD26,0x8018AD28,2,CSL-specific-candidate,direct-read-only,0x8018AD26,0x8018AD28,16-bit fixed-width read,"0x8025a316 ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD2A,0x8018AD2C,2,CSL-specific-candidate,direct-read-only,0x8018AD2A,0x8018AD2C,16-bit fixed-width read,"0x80259d9e ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD2C,0x8018AD2E,2,CSL-specific-candidate,direct-read-only,0x8018AD2C,0x8018AD2E,16-bit fixed-width read,"0x80259a8c ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD2E,0x8018AD30,2,CSL-specific-candidate,direct-read-only,0x8018AD2E,0x8018AD30,16-bit fixed-width read,"0x8025a09e ld.h d15,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD32,0x8018AD34,2,CSL-specific-candidate,direct-read-only,0x8018AD32,0x8018AD34,16-bit fixed-width read,"0x802f43c6 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018AD34,0x8018AD36,2,CSL-specific-candidate,direct-read-only,0x8018AD34,0x8018AD36,16-bit fixed-width read,"0x802f4328 ld.hu d0,[a14]0x0",retain-260a; not an approved transfer
+0x8018AD36,0x8018AD38,2,CSL-specific-candidate,direct-read-only,0x8018AD36,0x8018AD38,16-bit fixed-width read,"0x802f411e ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018AD40,0x8018AD42,2,CSL-specific-candidate,direct-read-only,0x8018AD40,0x8018AD42,16-bit fixed-width read,"0x802f41ac ld.h d0,[a15]#0x0",retain-260a; not an approved transfer
+0x8018AD5C,0x8018AD72,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AD74,0x8018AD8A,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AD8C,0x8018ADA2,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018ADA4,0x8018ADB0,12,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018ADB1,0x8018ADBA,9,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018ADBC,0x8018ADD2,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018ADD4,0x8018ADEA,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018ADEC,0x8018AE02,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AE04,0x8018AE1A,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AE1C,0x8018AE32,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AE34,0x8018AE4A,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AE4C,0x8018AE62,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AE64,0x8018AE7A,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AE7C,0x8018AE92,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AE94,0x8018AEAA,22,CSL-specific-candidate,code-bounded,0x8018AD42,0x8018AEAA,12x15 external unsigned16 cells,802F43AE/802F43C2 -> 802890C4,retain-260a; not an approved transfer
+0x8018AEB8,0x8018AECE,22,CSL-specific-candidate,code-bounded,0x8018AEB6,0x8018AECE,12 external unsigned16 knots,802F4330/802F436C -> 8028985E,retain-260a; not an approved transfer
+0x8018AEDC,0x8018AEDD,1,CSL-specific-candidate,code-bounded,0x8018AEDA,0x8018AEE2,four external 16-bit knots,802F4228/802F4238/802F4244 -> 8028968A,retain-260a; not an approved transfer
+0x8018AEDE,0x8018AEE2,4,CSL-specific-candidate,code-bounded,0x8018AEDA,0x8018AEE2,four external 16-bit knots,802F4228/802F4238/802F4244 -> 8028968A,retain-260a; not an approved transfer
+0x8018AEE4,0x8018AEE5,1,CSL-specific-candidate,code-bounded,0x8018AEE2,0x8018AF00,15 external unsigned16 knots,802F4388/802F4398 -> 8028985E,retain-260a; not an approved transfer
+0x8018AEE6,0x8018AEE7,1,CSL-specific-candidate,code-bounded,0x8018AEE2,0x8018AF00,15 external unsigned16 knots,802F4388/802F4398 -> 8028985E,retain-260a; not an approved transfer
+0x8018AEE8,0x8018AF00,24,CSL-specific-candidate,code-bounded,0x8018AEE2,0x8018AF00,15 external unsigned16 knots,802F4388/802F4398 -> 8028985E,retain-260a; not an approved transfer
+0x8018AF04,0x8018AF05,1,CSL-specific-candidate,direct-read-only,0x8018AF04,0x8018AF06,16-bit fixed-width read,"0x802f46da ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018AF08,0x8018AF09,1,CSL-specific-candidate,code-bounded,0x8018AF06,0x8018AF12,six external 16-bit knots,802F47F6/802F4828/802F4832 -> 802894A8,retain-260a; not an approved transfer
+0x8018AF0A,0x8018AF0B,1,CSL-specific-candidate,code-bounded,0x8018AF06,0x8018AF12,six external 16-bit knots,802F47F6/802F4828/802F4832 -> 802894A8,retain-260a; not an approved transfer
+0x8018AF0C,0x8018AF12,6,CSL-specific-candidate,code-bounded,0x8018AF06,0x8018AF12,six external 16-bit knots,802F47F6/802F4828/802F4832 -> 802894A8,retain-260a; not an approved transfer
+0x8018AF14,0x8018AF15,1,CSL-specific-candidate,code-bounded,0x8018AF12,0x8018AF1E,six external 16-bit values,802F474A/802F475A -> 80289434,retain-260a; not an approved transfer
+0x8018AF16,0x8018AF17,1,CSL-specific-candidate,code-bounded,0x8018AF12,0x8018AF1E,six external 16-bit values,802F474A/802F475A -> 80289434,retain-260a; not an approved transfer
+0x8018AF18,0x8018AF1E,6,CSL-specific-candidate,code-bounded,0x8018AF12,0x8018AF1E,six external 16-bit values,802F474A/802F475A -> 80289434,retain-260a; not an approved transfer
+0x8018AF1E,0x8018AF1F,1,CSL-specific-candidate,direct-read-only,0x8018AF1E,0x8018AF20,16-bit fixed-width read,"0x802f4ad4 ld.hu d0,[a15]0x0",retain-260a; not an approved transfer
+0x8018AF20,0x8018AF22,2,CSL-specific-candidate,direct-read-only,0x8018AF20,0x8018AF22,16-bit fixed-width read,"0x802f4b1e ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018AF22,0x8018AF23,1,CSL-specific-candidate,direct-read-only,0x8018AF22,0x8018AF24,16-bit fixed-width read,"0x802f4a88 ld.hu d15,[a15]0x0",retain-260a; not an approved transfer
+0x8018B348,0x8018B349,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B34A,0x8018B34B,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B34C,0x8018B34D,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B34E,0x8018B34F,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B350,0x8018B351,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B352,0x8018B353,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B354,0x8018B355,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B356,0x8018B357,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B358,0x8018B359,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B35A,0x8018B35B,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B35C,0x8018B35D,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B35E,0x8018B35F,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B360,0x8018B361,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B362,0x8018B363,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B364,0x8018B365,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B366,0x8018B367,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B368,0x8018B369,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B36A,0x8018B36B,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B36C,0x8018B36D,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B36E,0x8018B36F,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B370,0x8018B371,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B372,0x8018B373,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B374,0x8018B375,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B376,0x8018B377,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B378,0x8018B379,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B37A,0x8018B37B,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B37C,0x8018B37D,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B37E,0x8018B37F,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B380,0x8018B381,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B382,0x8018B383,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B384,0x8018B385,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018B386,0x8018B387,1,CSL-specific-candidate,code-bounded,0x8018B348,0x8018B388,4x8 unsigned16 indexed cells,80224E2C/80224E44 dimensions; 80224E5E/80224E8C/80224E94 indexed read,retain-260a; not an approved transfer
+0x8018FB0C,0x8018FB10,4,competition-shared-candidate,code-bounded,0x8018FAFC,0x8018FB16,6 knots and cells; 16-bit,802434E6/EA -> 802884B4 count -> 802884DC last cell,retain-260a; not an approved transfer
+0x8018FC04,0x8018FC1C,24,CSL-specific-candidate,code-bounded,0x8018FC02,0x8018FC1C,6 knots and cells; 16-bit,802447D6/802447DE -> 802883B6,retain-260a; not an approved transfer
+0x8018FC1E,0x8018FC36,24,CSL-specific-candidate,code-bounded,0x8018FC1C,0x8018FC36,6 knots and cells; 16-bit,802447CC/802447DE -> 802883B6,retain-260a; not an approved transfer
+0x8018FC38,0x8018FC44,12,CSL-specific-candidate,code-bounded,0x8018FC36,0x8018FCD8,8x8; two 16-bit axes; 16-bit cells,80244828/8024482C -> 80286D32,retain-260a; not an approved transfer
+0x8018FC46,0x8018FC7C,54,CSL-specific-candidate,code-bounded,0x8018FC36,0x8018FCD8,8x8; two 16-bit axes; 16-bit cells,80244828/8024482C -> 80286D32,retain-260a; not an approved transfer
+0x8018FC7D,0x8018FC7E,1,CSL-specific-candidate,code-bounded,0x8018FC36,0x8018FCD8,8x8; two 16-bit axes; 16-bit cells,80244828/8024482C -> 80286D32,retain-260a; not an approved transfer
+0x8018FC7F,0x8018FCAA,43,CSL-specific-candidate,code-bounded,0x8018FC36,0x8018FCD8,8x8; two 16-bit axes; 16-bit cells,80244828/8024482C -> 80286D32,retain-260a; not an approved transfer
+0x8018FCAB,0x8018FCD8,45,CSL-specific-candidate,code-bounded,0x8018FC36,0x8018FCD8,8x8; two 16-bit axes; 16-bit cells,80244828/8024482C -> 80286D32,retain-260a; not an approved transfer
+0x8018FCDA,0x8018FCDB,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FCDC,0x8018FCF3,23,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FCF6,0x8018FCF9,3,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD0C,0x8018FD0D,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD0E,0x8018FD0F,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD10,0x8018FD11,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD12,0x8018FD13,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD14,0x8018FD15,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD16,0x8018FD17,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD18,0x8018FD19,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD1C,0x8018FD1D,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD1E,0x8018FD1F,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD20,0x8018FD21,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD22,0x8018FD23,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD24,0x8018FD25,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD26,0x8018FD27,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD28,0x8018FD29,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD2C,0x8018FD2D,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD2E,0x8018FD2F,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD30,0x8018FD31,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD32,0x8018FD33,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD34,0x8018FD35,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD36,0x8018FD37,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD38,0x8018FD39,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD3C,0x8018FD3D,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD3E,0x8018FD3F,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD40,0x8018FD41,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD42,0x8018FD43,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD44,0x8018FD45,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD46,0x8018FD47,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD48,0x8018FD49,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD4C,0x8018FD4D,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD4E,0x8018FD4F,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD50,0x8018FD51,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD52,0x8018FD53,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD54,0x8018FD55,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD56,0x8018FD57,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD58,0x8018FD59,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD5C,0x8018FD5D,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD5E,0x8018FD5F,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD60,0x8018FD61,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD62,0x8018FD6A,8,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD6C,0x8018FD6D,1,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8018FD6E,0x8018FD7A,12,CSL-specific-candidate,code-bounded,0x8018FCD8,0x8018FD7A,8x8; two 16-bit axes; 16-bit cells,8024480E/80244812 -> 80286D92,retain-260a; not an approved transfer
+0x8019A188,0x8019A194,12,competition-shared-candidate,code-bounded,0x8019A17A,0x8019A194,6 knots and cells; 16-bit,802B75C8 -> 802884B4 count; 802884C0 first knot,retain-260a; not an approved transfer
+0x8019AAA4,0x8019AAA8,4,CSL-specific-candidate,code-bounded,0x8019AA9A,0x8019AAFC,6x6; two 16-bit axes; 16-bit cells,8024DDB4/DDCC -> 802873F6/FA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x8019B295,0x8019B296,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B297,0x8019B298,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B299,0x8019B29A,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B29B,0x8019B29C,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B29D,0x8019B29E,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B29F,0x8019B2A0,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2A1,0x8019B2A2,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2A3,0x8019B2A4,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2A5,0x8019B2A6,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2A7,0x8019B2A8,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2A9,0x8019B2AA,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2AB,0x8019B2AC,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2AD,0x8019B2AE,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2AF,0x8019B2B0,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2B1,0x8019B2B2,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B2B3,0x8019B2B4,1,CSL-specific-candidate,code-bounded,0x8019B276,0x8019B2BC,6x4; two 16-bit axes; 16-bit cells,8024E660 -> 80286DF6/FA counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x8019B38C,0x8019B38D,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x8019B3E6,0x8019B3E7,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x8019B3E8,0x8019B3E9,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x8019B3EA,0x8019B3EB,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x8019B3FC,0x8019B3FD,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x8019B3FE,0x8019B3FF,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x8019B400,0x8019B401,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x8019B402,0x8019B403,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x8019B404,0x8019B405,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801A2C64,0x801A2C68,4,competition-shared-candidate,code-bounded,0x801A2C42,0x801A2CA4,6x6; two 16-bit axes; 16-bit cells,802C7E0E -> 802873F6/FA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801A2C70,0x801A2C74,4,competition-shared-candidate,code-bounded,0x801A2C42,0x801A2CA4,6x6; two 16-bit axes; 16-bit cells,802C7E0E -> 802873F6/FA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801A2C7C,0x801A2C7D,1,competition-shared-candidate,code-bounded,0x801A2C42,0x801A2CA4,6x6; two 16-bit axes; 16-bit cells,802C7E0E -> 802873F6/FA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801A2C7E,0x801A2C7F,1,competition-shared-candidate,code-bounded,0x801A2C42,0x801A2CA4,6x6; two 16-bit axes; 16-bit cells,802C7E0E -> 802873F6/FA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801A2D0D,0x801A2D0E,1,CSL-specific-candidate,direct-read-only,0x801A2D0D,0x801A2D0E,8-bit fixed-width read,"0x802c8158 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801A47DE,0x801A47E1,3,CSL-specific-candidate,code-bounded,0x801A47D8,0x801A47E2,four unsigned8 knots and cells,802C9414/802C941A -> 80288B04,retain-260a; not an approved transfer
+0x801A482A,0x801A482B,1,CSL-specific-candidate,direct-read-only,0x801A482A,0x801A482B,8-bit fixed-width read,"0x802c9398 ld.bu d15,[a13]#0x0",retain-260a; not an approved transfer
+0x801A7F64,0x801A7F65,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801A7F66,0x801A7F67,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801ABDE4,0x801ABDE6,2,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801AC026,0x801AC028,2,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC073,0x801AC074,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC075,0x801AC076,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC079,0x801AC07A,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC07B,0x801AC07C,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC07D,0x801AC07E,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC07F,0x801AC080,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC085,0x801AC086,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC087,0x801AC088,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC08B,0x801AC08C,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC08D,0x801AC08E,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC091,0x801AC092,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC093,0x801AC094,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC095,0x801AC096,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC097,0x801AC098,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC09C,0x801AC0A0,4,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0A3,0x801AC0A4,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0A5,0x801AC0A6,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0A9,0x801AC0AA,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0AB,0x801AC0AC,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0AD,0x801AC0AE,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0AF,0x801AC0B0,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0B5,0x801AC0B6,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0B7,0x801AC0B8,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0BB,0x801AC0BC,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0BD,0x801AC0BE,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0C1,0x801AC0C2,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0C3,0x801AC0C4,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0C5,0x801AC0C6,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0C7,0x801AC0C8,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0CE,0x801AC0D0,2,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0D4,0x801AC0DE,10,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC0DF,0x801AC0E0,1,CSL-specific-candidate,code-bounded,0x801ABFF4,0x801AC112,10x12; two 16-bit axes; 16-bit cells,802D6B70/802D6B7E -> 80287572,retain-260a; not an approved transfer
+0x801AC255,0x801AC256,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC257,0x801AC258,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC259,0x801AC25A,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC25B,0x801AC25C,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC261,0x801AC262,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC263,0x801AC264,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC265,0x801AC266,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC267,0x801AC268,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC26D,0x801AC26E,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC26F,0x801AC270,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC271,0x801AC272,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC273,0x801AC274,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC279,0x801AC27A,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC27B,0x801AC27C,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC27D,0x801AC27E,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC27F,0x801AC280,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC285,0x801AC286,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC287,0x801AC288,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC289,0x801AC28A,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC28B,0x801AC28C,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC291,0x801AC292,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC293,0x801AC294,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC295,0x801AC296,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC297,0x801AC298,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC29D,0x801AC29E,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC29F,0x801AC2A0,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2A1,0x801AC2A2,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2A3,0x801AC2A4,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2A9,0x801AC2AA,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2AB,0x801AC2AC,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2AD,0x801AC2AE,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2AF,0x801AC2B0,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2B5,0x801AC2B6,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2B7,0x801AC2B8,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2B9,0x801AC2BA,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2BB,0x801AC2BC,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2C1,0x801AC2C2,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2C3,0x801AC2C4,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2C5,0x801AC2C6,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AC2C7,0x801AC2C8,1,CSL-specific-candidate,code-bounded,0x801AC230,0x801AC2CA,10x6; two 16-bit axes; 16-bit cells,802D78E0/802D790A -> 80287572,retain-260a; not an approved transfer
+0x801AD1D0,0x801AD1D3,3,CSL-specific-candidate,code-bounded,0x801AD1CC,0x801AD234,3x12; two 16-bit axes; 16-bit cells,8027E7BA/8027E7C0 -> 80286D92,retain-260a; not an approved transfer
+0x801AD314,0x801AD318,4,CSL-specific-candidate,code-bounded,0x801AD304,0x801AD33C,6x3; two 16-bit axes; 16-bit cells,8027E2E4/8027E2EE -> 802874B2,retain-260a; not an approved transfer
+0x801AD31A,0x801AD31B,1,CSL-specific-candidate,code-bounded,0x801AD304,0x801AD33C,6x3; two 16-bit axes; 16-bit cells,8027E2E4/8027E2EE -> 802874B2,retain-260a; not an approved transfer
+0x801AD31C,0x801AD31D,1,CSL-specific-candidate,code-bounded,0x801AD304,0x801AD33C,6x3; two 16-bit axes; 16-bit cells,8027E2E4/8027E2EE -> 802874B2,retain-260a; not an approved transfer
+0x801AD320,0x801AD321,1,CSL-specific-candidate,code-bounded,0x801AD304,0x801AD33C,6x3; two 16-bit axes; 16-bit cells,8027E2E4/8027E2EE -> 802874B2,retain-260a; not an approved transfer
+0x801AD322,0x801AD323,1,CSL-specific-candidate,code-bounded,0x801AD304,0x801AD33C,6x3; two 16-bit axes; 16-bit cells,8027E2E4/8027E2EE -> 802874B2,retain-260a; not an approved transfer
+0x801AD3B0,0x801AD3B3,3,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3BE,0x801AD3BF,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3C0,0x801AD3C1,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3C2,0x801AD3C3,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3C4,0x801AD3C5,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3C6,0x801AD3C7,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3E0,0x801AD3F2,18,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3F6,0x801AD3F7,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3F8,0x801AD3F9,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3FA,0x801AD3FB,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3FC,0x801AD3FD,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD3FE,0x801AD3FF,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD400,0x801AD401,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD402,0x801AD403,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD404,0x801AD405,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD406,0x801AD407,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD408,0x801AD409,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD40A,0x801AD40B,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD40C,0x801AD41E,18,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD422,0x801AD423,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD424,0x801AD425,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD426,0x801AD427,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD428,0x801AD429,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD42A,0x801AD42B,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD42C,0x801AD42D,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD42E,0x801AD42F,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD430,0x801AD431,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD432,0x801AD433,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD434,0x801AD435,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD436,0x801AD437,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD438,0x801AD44A,18,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD44E,0x801AD44F,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD450,0x801AD451,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD452,0x801AD453,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD454,0x801AD455,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD456,0x801AD457,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD458,0x801AD459,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD45A,0x801AD45B,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD45C,0x801AD45D,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD45E,0x801AD45F,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD460,0x801AD461,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD462,0x801AD463,1,CSL-specific-candidate,code-bounded,0x801AD3AC,0x801AD464,3x22; two 16-bit axes; 16-bit cells,8027E632/8027E638 -> 80286D92,retain-260a; not an approved transfer
+0x801AD5D8,0x801AD5DB,3,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD618,0x801AD619,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD61A,0x801AD61C,2,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD61E,0x801AD61F,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD620,0x801AD621,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD622,0x801AD623,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD624,0x801AD625,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD626,0x801AD627,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD628,0x801AD629,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD62A,0x801AD62B,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD62C,0x801AD62D,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD62E,0x801AD62F,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD630,0x801AD631,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD632,0x801AD633,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD644,0x801AD645,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD646,0x801AD648,2,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD64A,0x801AD64B,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD64C,0x801AD64D,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD64E,0x801AD64F,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD650,0x801AD651,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD652,0x801AD653,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD654,0x801AD655,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD656,0x801AD657,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD658,0x801AD659,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD65A,0x801AD65B,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD65C,0x801AD65D,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD65E,0x801AD65F,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD670,0x801AD671,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD672,0x801AD674,2,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD676,0x801AD677,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD678,0x801AD679,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD67A,0x801AD67B,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD67C,0x801AD67D,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD67E,0x801AD67F,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD680,0x801AD681,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD682,0x801AD683,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD684,0x801AD685,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD686,0x801AD687,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD688,0x801AD689,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD68A,0x801AD68B,1,CSL-specific-candidate,code-bounded,0x801AD5D4,0x801AD68C,3x22; two 16-bit axes; 16-bit cells,8027E528/8027E532 -> 80286D92,retain-260a; not an approved transfer
+0x801AD964,0x801AD967,3,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801AD980,0x801AD981,1,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801AD982,0x801AD983,1,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801AD984,0x801AD985,1,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801AD998,0x801AD999,1,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801AD99A,0x801AD99B,1,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801AD99C,0x801AD99D,1,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801AD99E,0x801AD99F,1,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801AD9A0,0x801AD9A1,1,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801AD9A2,0x801AD9A3,1,CSL-specific-candidate,code-bounded,0x801AD962,0x801AD9B0,2x12; two 16-bit axes; 16-bit cells,8027F210/8027F238 -> 80286D92,retain-260a; not an approved transfer
+0x801ADA4E,0x801ADA51,3,CSL-specific-candidate,code-bounded,0x801ADA4C,0x801ADA9A,2x12; two 16-bit axes; 16-bit cells,8027F37E/8027F382 -> 80286D92,retain-260a; not an approved transfer
+0x801ADB44,0x801ADB47,3,CSL-specific-candidate,code-bounded,0x801ADB36,0x801ADB60,6x2; two 16-bit axes; 16-bit cells,8027F3FC -> 802874B6/BA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801ADB48,0x801ADB49,1,CSL-specific-candidate,code-bounded,0x801ADB36,0x801ADB60,6x2; two 16-bit axes; 16-bit cells,8027F3FC -> 802874B6/BA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801ADB4A,0x801ADB4B,1,CSL-specific-candidate,code-bounded,0x801ADB36,0x801ADB60,6x2; two 16-bit axes; 16-bit cells,8027F3FC -> 802874B6/BA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801ADB4C,0x801ADB53,7,CSL-specific-candidate,code-bounded,0x801ADB36,0x801ADB60,6x2; two 16-bit axes; 16-bit cells,8027F3FC -> 802874B6/BA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801ADB54,0x801ADB55,1,CSL-specific-candidate,code-bounded,0x801ADB36,0x801ADB60,6x2; two 16-bit axes; 16-bit cells,8027F3FC -> 802874B6/BA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801ADB58,0x801ADB59,1,CSL-specific-candidate,code-bounded,0x801ADB36,0x801ADB60,6x2; two 16-bit axes; 16-bit cells,8027F3FC -> 802874B6/BA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801ADB5A,0x801ADB5B,1,CSL-specific-candidate,code-bounded,0x801ADB36,0x801ADB60,6x2; two 16-bit axes; 16-bit cells,8027F3FC -> 802874B6/BA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801ADB5C,0x801ADB5D,1,CSL-specific-candidate,code-bounded,0x801ADB36,0x801ADB60,6x2; two 16-bit axes; 16-bit cells,8027F3FC -> 802874B6/BA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801ADB5E,0x801ADB5F,1,CSL-specific-candidate,code-bounded,0x801ADB36,0x801ADB60,6x2; two 16-bit axes; 16-bit cells,8027F3FC -> 802874B6/BA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801ADBB6,0x801ADBB9,3,CSL-specific-candidate,code-bounded,0x801ADBB4,0x801ADC02,2x12; two 16-bit axes; 16-bit cells,8027F514/8027F53C -> 80286F72,retain-260a; not an approved transfer
+0x801AE10E,0x801AE111,3,CSL-specific-candidate,code-bounded,0x801AE10C,0x801AE286,2x62; two 16-bit axes; 16-bit cells,8027F664/8027F684 -> 80286D92,retain-260a; not an approved transfer
+0x801AF085,0x801AF08A,5,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801AF79A,0x801AF7A0,6,competition-shared-candidate,code-bounded,0x801AF762,0x801AF7C4,6x6; two 16-bit axes; 16-bit cells,802EC15E -> 802873F6/FA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801AF7A6,0x801AF7AC,6,competition-shared-candidate,code-bounded,0x801AF762,0x801AF7C4,6x6; two 16-bit axes; 16-bit cells,802EC15E -> 802873F6/FA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801AF7B2,0x801AF7B8,6,competition-shared-candidate,code-bounded,0x801AF762,0x801AF7C4,6x6; two 16-bit axes; 16-bit cells,802EC15E -> 802873F6/FA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801AF7BE,0x801AF7C4,6,competition-shared-candidate,code-bounded,0x801AF762,0x801AF7C4,6x6; two 16-bit axes; 16-bit cells,802EC15E -> 802873F6/FA counts -> 80287B52 cell,retain-260a; not an approved transfer
+0x801AF87B,0x801AF87C,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF87D,0x801AF87E,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF87F,0x801AF880,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF886,0x801AF888,2,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF889,0x801AF88A,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF88B,0x801AF88C,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF893,0x801AF894,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF895,0x801AF896,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF897,0x801AF898,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF89F,0x801AF8A0,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF8A1,0x801AF8A2,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801AF8A3,0x801AF8A4,1,competition-shared-candidate,code-bounded,0x801AF842,0x801AF8A4,6x6; two 16-bit axes; 16-bit cells,802EC0C8/802EC0E6 -> 80286D36/3A counts -> 80287C60 cell,retain-260a; not an approved transfer
+0x801B2F6D,0x801B2F6E,1,CSL-specific-candidate,direct-read-only,0x801B2F6D,0x801B2F6E,8-bit fixed-width read,"0x802f24ea ld.bu d0,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F72,0x801B2F73,1,CSL-specific-candidate,direct-read-only,0x801B2F72,0x801B2F73,8-bit fixed-width read,"0x802f2d24 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F73,0x801B2F74,1,CSL-specific-candidate,direct-read-only,0x801B2F73,0x801B2F74,8-bit fixed-width read,"0x802f2d8c ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F75,0x801B2F76,1,CSL-specific-candidate,direct-read-only,0x801B2F75,0x801B2F76,8-bit fixed-width read,"0x802f2cb6 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F76,0x801B2F77,1,CSL-specific-candidate,direct-read-only,0x801B2F76,0x801B2F77,8-bit fixed-width read,"0x802f2ed8 ld.bu d0,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F77,0x801B2F78,1,CSL-specific-candidate,direct-read-only,0x801B2F77,0x801B2F78,8-bit fixed-width read,"0x802f32b2 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F78,0x801B2F79,1,CSL-specific-candidate,direct-read-only,0x801B2F78,0x801B2F79,8-bit fixed-width read,"0x802f32a0 ld.bu d15,[a12]#0x0",retain-260a; not an approved transfer
+0x801B2F79,0x801B2F7A,1,CSL-specific-candidate,direct-read-only,0x801B2F79,0x801B2F7A,8-bit fixed-width read,"0x802f32ee ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F7B,0x801B2F7C,1,CSL-specific-candidate,direct-read-only,0x801B2F7B,0x801B2F7C,8-bit fixed-width read,"0x802f373a ld.bu d0,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F7E,0x801B2F7F,1,CSL-specific-candidate,direct-read-only,0x801B2F7E,0x801B2F7F,8-bit fixed-width read,"0x802f3d5e ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F7F,0x801B2F80,1,CSL-specific-candidate,direct-read-only,0x801B2F7F,0x801B2F80,8-bit fixed-width read,"0x802f3f44 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F81,0x801B2F82,1,CSL-specific-candidate,direct-read-only,0x801B2F81,0x801B2F82,8-bit fixed-width read,"0x80259028 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F82,0x801B2F83,1,CSL-specific-candidate,direct-read-only,0x801B2F82,0x801B2F83,8-bit fixed-width read,"0x802599de ld.bu d0,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F85,0x801B2F86,1,CSL-specific-candidate,direct-read-only,0x801B2F85,0x801B2F86,8-bit fixed-width read,"0x8025a1ba ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F86,0x801B2F87,1,CSL-specific-candidate,direct-read-only,0x801B2F86,0x801B2F87,8-bit fixed-width read,"0x8025aba2 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F89,0x801B2F8A,1,CSL-specific-candidate,direct-read-only,0x801B2F89,0x801B2F8A,8-bit fixed-width read,"0x8025892a ld.bu d0,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F8A,0x801B2F8B,1,CSL-specific-candidate,direct-read-only,0x801B2F8A,0x801B2F8B,8-bit fixed-width read,"0x80259f9a ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F8B,0x801B2F8C,1,CSL-specific-candidate,direct-read-only,0x801B2F8B,0x801B2F8C,8-bit fixed-width read,"0x80259ea6 ld.bu d0,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F8C,0x801B2F8D,1,CSL-specific-candidate,direct-read-only,0x801B2F8C,0x801B2F8D,8-bit fixed-width read,"0x80259ed6 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F8D,0x801B2F8E,1,CSL-specific-candidate,direct-read-only,0x801B2F8D,0x801B2F8E,8-bit fixed-width read,"0x80259cce ld.bu d0,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F8F,0x801B2F90,1,CSL-specific-candidate,direct-read-only,0x801B2F8F,0x801B2F90,8-bit fixed-width read,"0x802f4530 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F90,0x801B2F91,1,CSL-specific-candidate,direct-read-only,0x801B2F90,0x801B2F91,8-bit fixed-width read,"0x802f40ea ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F97,0x801B2F98,1,CSL-specific-candidate,direct-read-only,0x801B2F97,0x801B2F98,8-bit fixed-width read,"0x802f488a ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2F98,0x801B2F9D,5,CSL-specific-candidate,code-bounded,0x801B2F98,0x801B2F9E,six external unsigned8 cells,802F47F6/802F482E/802F4832 -> 802894A8,retain-260a; not an approved transfer
+0x801B2F9F,0x801B2FA4,5,CSL-specific-candidate,code-bounded,0x801B2F9E,0x801B2FA4,six external unsigned8 knots,802F473A/802F4746/802F475A -> 80289434,retain-260a; not an approved transfer
+0x801B2FA4,0x801B2FA5,1,CSL-specific-candidate,direct-read-only,0x801B2FA4,0x801B2FA5,8-bit fixed-width read,"0x802f49c6 ld.bu d0,[a15]#0x0",retain-260a; not an approved transfer
+0x801B2FA5,0x801B2FA6,1,CSL-specific-candidate,direct-read-only,0x801B2FA5,0x801B2FA6,8-bit fixed-width read,"0x802f4ac6 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B37B2,0x801B37D6,36,CSL-specific-candidate,code-bounded,0x801B37B0,0x801B3812,6x6; two 16-bit axes; 16-bit cells,80282B14/80282B1A -> 802873F2,retain-260a; not an approved transfer
+0x801B37D9,0x801B3812,57,CSL-specific-candidate,code-bounded,0x801B37B0,0x801B3812,6x6; two 16-bit axes; 16-bit cells,80282B14/80282B1A -> 802873F2,retain-260a; not an approved transfer
+0x801B3814,0x801B385C,72,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B385D,0x801B386C,15,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B386D,0x801B387C,15,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B387D,0x801B388C,15,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B388D,0x801B389C,15,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B389D,0x801B38AC,15,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B38AE,0x801B38BC,14,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B38BE,0x801B38CC,14,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B38CE,0x801B38DC,14,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B38DE,0x801B38EC,14,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B38EE,0x801B38FC,14,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B38FE,0x801B390C,14,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B390E,0x801B391C,14,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B391F,0x801B392C,13,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B392F,0x801B393C,13,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B393F,0x801B394C,13,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B394F,0x801B395C,13,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B395F,0x801B396C,13,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B396F,0x801B397C,13,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B397F,0x801B398C,13,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B398F,0x801B399C,13,CSL-specific-candidate,code-bounded,0x801B3812,0x801B399C,20x16; two 16-bit axes; 8-bit cells,802F57A8/802F57B2 -> 80287692,retain-260a; not an approved transfer
+0x801B399E,0x801B39B3,21,CSL-specific-candidate,code-bounded,0x801B399C,0x801B39FE,6x6; two 16-bit axes; 16-bit cells,80282A90/80282A96 -> 802873F2,retain-260a; not an approved transfer
+0x801B39B4,0x801B39C2,14,CSL-specific-candidate,code-bounded,0x801B399C,0x801B39FE,6x6; two 16-bit axes; 16-bit cells,80282A90/80282A96 -> 802873F2,retain-260a; not an approved transfer
+0x801B39C4,0x801B39FE,58,CSL-specific-candidate,code-bounded,0x801B399C,0x801B39FE,6x6; two 16-bit axes; 16-bit cells,80282A90/80282A96 -> 802873F2,retain-260a; not an approved transfer
+0x801B3A00,0x801B3A48,72,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3A49,0x801B3A58,15,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3A59,0x801B3A68,15,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3A69,0x801B3A78,15,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3A79,0x801B3A88,15,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3A89,0x801B3A98,15,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3A9A,0x801B3AA8,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3AAA,0x801B3AB8,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3ABA,0x801B3AC8,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3ACA,0x801B3AD8,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3ADA,0x801B3AE8,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3AEA,0x801B3AF8,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3AFA,0x801B3B08,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3B0A,0x801B3B18,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3B1A,0x801B3B28,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3B2A,0x801B3B38,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3B3A,0x801B3B48,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3B4A,0x801B3B58,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3B5A,0x801B3B68,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3B6A,0x801B3B78,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3B7A,0x801B3B88,14,CSL-specific-candidate,code-bounded,0x801B39FE,0x801B3B88,20x16; two 16-bit axes; 8-bit cells,802F566C/802F5676 -> 80287692,retain-260a; not an approved transfer
+0x801B3B8C,0x801B3B8F,3,CSL-specific-candidate,code-bounded,0x801B3B88,0x801B3BAC,6x6 signed8 cells; axes at 801B3BF4/801B3C02,802F695E/802F6964 -> 80287CC6; brackets at 802F6900/6926,retain-260a; not an approved transfer
+0x801B3B92,0x801B3B95,3,CSL-specific-candidate,code-bounded,0x801B3B88,0x801B3BAC,6x6 signed8 cells; axes at 801B3BF4/801B3C02,802F695E/802F6964 -> 80287CC6; brackets at 802F6900/6926,retain-260a; not an approved transfer
+0x801B3B97,0x801B3B9B,4,CSL-specific-candidate,code-bounded,0x801B3B88,0x801B3BAC,6x6 signed8 cells; axes at 801B3BF4/801B3C02,802F695E/802F6964 -> 80287CC6; brackets at 802F6900/6926,retain-260a; not an approved transfer
+0x801B3B9D,0x801B3BA0,3,CSL-specific-candidate,code-bounded,0x801B3B88,0x801B3BAC,6x6 signed8 cells; axes at 801B3BF4/801B3C02,802F695E/802F6964 -> 80287CC6; brackets at 802F6900/6926,retain-260a; not an approved transfer
+0x801B3BAC,0x801B3BF3,71,CSL-specific-candidate,code-bounded,0x801B3BAC,0x801B3BF4,6x6 unsigned16 cells; axes at 801B3BF4/801B3C02,802F693A/802F694C -> 80287C3E; brackets at 802F6900/6926,retain-260a; not an approved transfer
+0x801B3BF6,0x801B3C02,12,CSL-specific-candidate,code-bounded,0x801B3BF4,0x801B3C02,count and six 16-bit knots,802F6916/802F6926 -> 80288E92,retain-260a; not an approved transfer
+0x801B3C04,0x801B3C10,12,CSL-specific-candidate,code-bounded,0x801B3C02,0x801B3C10,count and six 16-bit knots,802F68F8/802F6900 -> 80288E92,retain-260a; not an approved transfer
+0x801B7A51,0x801B7A52,1,competition-shared-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801B91CA,0x801B91EE,36,CSL-specific-candidate,code-bounded,0x801B91C8,0x801B923E,10x8; two 16-bit axes; 8-bit cells,8029C856 -> 80287692,retain-260a; not an approved transfer
+0x801B9240,0x801B9264,36,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B926E,0x801B9274,6,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B9276,0x801B927C,6,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B927E,0x801B9284,6,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B9286,0x801B928C,6,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B928E,0x801B9294,6,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B9296,0x801B929C,6,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B929E,0x801B92A4,6,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B92A6,0x801B92AC,6,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B92AE,0x801B92B4,6,CSL-specific-candidate,code-bounded,0x801B923E,0x801B92B4,10x8; two 16-bit axes; 8-bit cells,8029C810 -> 80287692,retain-260a; not an approved transfer
+0x801B92B6,0x801B92DA,36,CSL-specific-candidate,code-bounded,0x801B92B4,0x801B932A,10x8; two 16-bit axes; 8-bit cells,8029C7CA -> 80287692,retain-260a; not an approved transfer
+0x801B932C,0x801B9350,36,CSL-specific-candidate,code-bounded,0x801B932A,0x801B93A0,10x8; two 16-bit axes; 8-bit cells,8029C784 -> 80287692,retain-260a; not an approved transfer
+0x801B93A2,0x801B93C6,36,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B93D0,0x801B93D6,6,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B93D8,0x801B93DE,6,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B93E0,0x801B93E6,6,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B93E8,0x801B93EE,6,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B93F0,0x801B93F6,6,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B93F8,0x801B93FE,6,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B9400,0x801B9406,6,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B9408,0x801B940E,6,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B9410,0x801B9416,6,CSL-specific-candidate,code-bounded,0x801B93A0,0x801B9416,10x8; two 16-bit axes; 8-bit cells,8029C73E -> 80287692,retain-260a; not an approved transfer
+0x801B9418,0x801B943C,36,CSL-specific-candidate,code-bounded,0x801B9416,0x801B948C,10x8; two 16-bit axes; 8-bit cells,8029C6FA -> 80287692,retain-260a; not an approved transfer
+0x801B9711,0x801B9712,1,competition-shared-candidate,direct-read-only,0x801B9711,0x801B9712,8-bit fixed-width read,"0x802266ac ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B9712,0x801B9713,1,CSL-specific-candidate,direct-read-only,0x801B9712,0x801B9713,8-bit fixed-width read,"0x80226680 ld.bu d15,[a15]#0x0",retain-260a; not an approved transfer
+0x801B9D39,0x801B9D3A,1,CSL-specific-candidate,code-bounded,0x801B9D1E,0x801B9D5E,8x8; external U8 column and U16 row knots; U8 cells,80068B46 -> 8006C88E; brackets via 8006A6A0/80068AE4,retain-260a; not an approved transfer
+0x801BB6A7,0x801BB6A8,1,CSL-specific-candidate,integrity,0x801BB6A4,0x801BB6A8,stock subrange additive complement,15 stock matches; field-specific reader open,retain-260a; not an approved transfer
+0x801BD4B0,0x801BD4B1,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4B4,0x801BD4B5,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4B8,0x801BD4B9,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4BC,0x801BD4BD,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4C0,0x801BD4C1,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4C4,0x801BD4C5,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4D8,0x801BD4D9,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4DC,0x801BD4DD,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4E0,0x801BD4E1,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4E4,0x801BD4E5,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4E8,0x801BD4E9,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4EC,0x801BD4ED,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4F0,0x801BD4F1,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4F4,0x801BD4F5,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BD4F8,0x801BD4F9,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BDB4A,0x801BDB4D,3,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF480,0x801BF481,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF488,0x801BF489,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF490,0x801BF491,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF498,0x801BF499,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF49A,0x801BF49B,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF49E,0x801BF49F,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF4A0,0x801BF4A1,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF4A4,0x801BF4A5,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF4A6,0x801BF4A7,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF4F8,0x801BF4F9,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF4FE,0x801BF4FF,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF504,0x801BF505,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF50A,0x801BF50B,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF510,0x801BF511,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF516,0x801BF517,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF51C,0x801BF51D,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF522,0x801BF523,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801BF528,0x801BF529,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801C0414,0x801C0415,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801C0416,0x801C0417,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801C043A,0x801C043D,3,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801C0D48,0x801C0D49,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801C0D4E,0x801C0D4F,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801C2A8C,0x801C2A8D,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801C2AA4,0x801C2AA5,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801C2B60,0x801C2B61,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801CD524,0x801CD525,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801CD564,0x801CD566,2,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801CD884,0x801CD885,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801CDC56,0x801CDC57,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC58,0x801CDC59,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC5A,0x801CDC5B,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC5C,0x801CDC5D,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC5E,0x801CDC5F,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC60,0x801CDC61,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC62,0x801CDC63,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC64,0x801CDC65,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC66,0x801CDC67,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC68,0x801CDC69,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC6A,0x801CDC6B,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC6C,0x801CDC6D,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC6E,0x801CDC6F,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC70,0x801CDC71,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC72,0x801CDC73,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC74,0x801CDC75,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC76,0x801CDC77,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC78,0x801CDC79,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC7A,0x801CDC7B,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CDC7C,0x801CDC7D,1,CSL-specific-candidate,code-bounded,0x801CDC40,0x801CDC7E,"5x4; 16-bit counts, axes and cells",a9+288; 8036BCAC/8036BCBC counts -> 800C3A9C first axis; 800C3406 cell,retain-260a; not an approved transfer
+0x801CEF9E,0x801CEF9F,1,CSL-specific-candidate,direct-read-only,0x801CEF9E,0x801CEF9F,directory-backed unsigned8 field,a9+30C; 800D36A6/800D36AA,retain-260a; not an approved transfer
+0x801CEFA0,0x801CEFA2,2,CSL-specific-candidate,direct-read-only,0x801CEFA0,0x801CEFA2,directory-backed signed16 field,a9+30C; 801440A2 nonzero gate -> 801440AA load -> 801440BA store D000003E,retain-260a; not an approved transfer
+0x801D1B0A,0x801D1B0B,1,CSL-specific-candidate,direct-read-only,0x801D1B0A,0x801D1B0C,directory-backed unsigned16 field,a9+43C/+1C; 80129338/80129340,retain-260a; not an approved transfer
+0x801D7A2C,0x801D7A2D,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D7A2E,0x801D7A2F,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D7A30,0x801D7A31,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D7A32,0x801D7A33,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D7A34,0x801D7A35,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D7A36,0x801D7A37,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D7A38,0x801D7A39,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D7A3A,0x801D7A3B,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D9138,0x801D9140,8,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D9144,0x801D9149,5,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D9164,0x801D916D,9,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D91B2,0x801D91B3,1,CSL-specific-candidate,code-bounded,0x801D91B1,0x801D91BB,ten indexed unsigned8 cells in default a9+7AC record,800BAB74/7C/82; signed byte index 0..9,retain-260a; not an approved transfer
+0x801D95E8,0x801D95E9,1,competition-shared-candidate,direct-read-only,0x801D95E8,0x801D95E9,directory-backed unsigned8 field,a9+7E8; 8037A92A/8037A93C,retain-260a; not an approved transfer
+0x801D95EA,0x801D95EB,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D95EB,0x801D95EC,1,competition-shared-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D95EE,0x801D95EF,1,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801D95EF,0x801D95F0,1,competition-shared-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801DAA28,0x801DAA30,8,competition-shared-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801DAA30,0x801DAA32,2,CSL-specific-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801DAA76,0x801DAA7A,4,competition-shared-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801DAA7C,0x801DAA7E,2,competition-shared-candidate,unresolved,,,,,retain-260a; not an approved transfer
+0x801DBB5C,0x801DBB5E,2,CSL-specific-candidate,direct-read-only,0x801DBB5C,0x801DBB60,directory-backed word formatted as hex,a9+978; 80367FC4/80368398 -> C00028BC -> 800CDCBC nibble formatter,retain-260a; not an approved transfer

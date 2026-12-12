@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the two stock S55 tail fields without writing calibration bytes."""
+"""Validate stock S55 integrity fields without writing calibration bytes."""
 
 import argparse
 import csv
@@ -10,6 +10,7 @@ from pathlib import Path
 
 from audit_s55_manual_csl import IDS, package_record
 from compare_s55_swfl import VERSION
+from replay_s55_priority_tables import read_mapped
 
 
 MAIN_SIZE = 0x7FC00
@@ -18,6 +19,7 @@ FINAL = 0x7FBFC
 CRC_RESIDUE = 0xBC504CA5
 EXTENDED_CRC_RESIDUE = 0x00E929A9
 SUM_RESIDUE = 0xD01FE500
+SUBRANGE_DESCRIPTOR = 0x80180058
 
 
 def crc_suffix(prefix_crc):
@@ -78,6 +80,27 @@ def validate_main(main):
     }
 
 
+def validate_subrange(binary, layout):
+    start, inclusive_end = struct.unpack(
+        "<II", read_mapped(binary, layout, SUBRANGE_DESCRIPTOR, 8))
+    end = inclusive_end + 1
+    _, _, main_start, main_end = layout[0]
+    if start % 2 or end % 2 or not main_start <= start < end - 4 < main_end or end > main_end:
+        raise ValueError(f"Invalid stock subrange [{start:#x}, {end:#x})")
+    field = end - 4
+    prefix_sum = sum16(read_mapped(binary, layout, start, field - start))
+    stored = read_mapped(binary, layout, field, 4)
+    derived = ((SUM_RESIDUE - prefix_sum) & 0xFFFFFFFF).to_bytes(4, "little")
+    return {
+        "subrange_start": f"0x{start:08X}",
+        "subrange_end_exclusive": f"0x{end:08X}",
+        "subrange_field": f"0x{field:08X}",
+        "subrange_stored_bytes": stored.hex(),
+        "subrange_calculated_bytes": derived.hex(),
+        "subrange_match": stored == derived,
+    }
+
+
 def validation_rows(directory):
     for identifier in IDS:
         binary, layout, record = package_record(
@@ -93,6 +116,7 @@ def validation_rows(directory):
             "binary_sha256": record["binary_sha256"],
             "xml_sha256": record["xml_sha256"],
             **validate_main(binary[start:end]),
+            **validate_subrange(binary, layout),
         }
 
 
@@ -108,11 +132,12 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
     failed = [row["identifier"] for row in rows
-              if not (row["first_match"] and row["final_match"] and row["extended_crc_match"])]
+              if not (row["first_match"] and row["final_match"] and row["extended_crc_match"]
+                      and row["subrange_match"])]
     if failed:
         print("Tail-field validation failed: " + ", ".join(failed), file=sys.stderr)
         return 1
-    print(f"Matched both independently calculated tail fields in all {len(rows)} stock packages.")
+    print(f"Matched both main tail fields and the subrange field in all {len(rows)} stock packages.")
     return 0
 
 

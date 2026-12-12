@@ -1,0 +1,654 @@
+{
+  "baseline": "0000260a-029.040.254/HG/EU6",
+  "blockers": [
+    "live RAM, overlays and scheduling are not captured",
+    "physical signal definitions and hardware margins are not established",
+    "EU6 compliance and measured behavior cannot be certified statically",
+    "descriptor/signature acceptance and authorized programming are not established",
+    "CSL-associated transfers lack complete object semantics and manual-preservation dependency proof",
+    "independent state3 arithmetic slices pass, but complete state3 composition is unverified",
+    "priority scheduling and physical-endpoint composition remains incomplete"
+  ],
+  "byte_patterns": {
+    "all-different": 72,
+    "csl-matches-base-dkg": 4800,
+    "csl-matches-base-hg": 41,
+    "csl-only": 8141,
+    "same": 510210
+  },
+  "coverage": {
+    "all-different:no-xdf": 5,
+    "all-different:xdf": 67,
+    "csl-matches-base-dkg:no-xdf": 4164,
+    "csl-matches-base-dkg:xdf": 636,
+    "csl-matches-base-hg:no-xdf": 3,
+    "csl-matches-base-hg:xdf": 38,
+    "csl-only:no-xdf": 3153,
+    "csl-only:xdf": 4988,
+    "same:no-xdf": 431805,
+    "same:xdf": 78405
+  },
+  "excluded_ranges": [
+    {
+      "end_exclusive": "0x801FFD00",
+      "reason": "XML hole",
+      "start": "0x801FFC00"
+    },
+    {
+      "end_exclusive": "0x80200000",
+      "reason": "signed descriptor",
+      "start": "0x801FFD00"
+    }
+  ],
+  "excluded_xdf_items": 1797,
+  "five_way_mapping": {
+    "candidate_meaning": "calibration comparison workset, not approved transfers or object boundaries",
+    "controls": [
+      "260a",
+      "38a8",
+      "260b",
+      "38aa",
+      "4911"
+    ],
+    "gearbox_mask": "union of Base HG/DKG and Competition HG/DKG byte differences",
+    "manual_donor_decisions": [
+      {
+        "disputed_end_exclusive": "0x801AAF39",
+        "disputed_start": "0x801AAF34",
+        "end_exclusive": "0x801AAF3A",
+        "reason": "Preserve the Base Manual ramp axes and cells as a unit.",
+        "role": "comfort ramp map",
+        "selected_disputed_hex": "ffffffff94",
+        "source": "260a",
+        "start": "0x801AAF08",
+        "stock_object_hex": {
+          "260a": "040430f80000d007401f0cfe9cff00002900890189018901890189018901890189018f02c500c5008f029a19ffffffff9402",
+          "260b": "040430f80000d007401f0cfe9cff00002900890189018901890189018901890189018f02c500c5008f023333333333330c02",
+          "38a8": "040430f80000d007401f0cfe9cff6400f401890189018901890189018901890189018f02c500c5008f029a199a199a199a19",
+          "38aa": "040430f80000d007401f0cfe9cff6400f401890189018901890189018901890189018f02c500c5008f029a199a199a199a19",
+          "4911": "040430f80000d007401f0cfe9cff00002900890189018901890189018901890189018f02c500c5008f023333333333330c02"
+        },
+        "upper_endpoint_raw": {
+          "260a": 660,
+          "260b": 524,
+          "38a8": 6554,
+          "38aa": 6554,
+          "4911": 524
+        }
+      },
+      {
+        "disputed_end_exclusive": "0x801BB6A6",
+        "disputed_start": "0x801BB6A4",
+        "end_exclusive": "0x801BB6A8",
+        "reason": "Preserve the counter bytes and all four stock additive-complement bytes; the field-specific runtime reader is unverified.",
+        "role": "counter bytes and stock subrange integrity word",
+        "selected_disputed_hex": "1e3a",
+        "source": "260a",
+        "start": "0x801BB6A0",
+        "stock_object_hex": {
+          "260a": "00010d001e3affc9",
+          "260b": "00010d0093b8fcc9",
+          "38a8": "00010d00134bffc9",
+          "38aa": "00010d0088c9fcc9",
+          "4911": "00010d003d3b06ca"
+        }
+      }
+    ],
+    "manual_vs_csl_differences_by_action": {
+      "CSL-specific-candidate": 5254,
+      "competition-shared-candidate": 2884,
+      "exclude-known-metadata": 18,
+      "preserve-260a-transmission": 4857
+    },
+    "metadata_exclusions": "two known four-byte integrity fields and 30-byte developer label",
+    "mixed_registered_storage_spans": 6,
+    "outside_registered_storage_differences_by_action": {
+      "CSL-specific-candidate": 3049,
+      "competition-shared-candidate": 104,
+      "preserve-260a-transmission": 4169
+    },
+    "payload_bytes_by_action": {
+      "CSL-specific-candidate": 5254,
+      "already-matches-CSL": 510190,
+      "competition-shared-candidate": 2884,
+      "exclude-known-metadata": 38,
+      "preserve-260a-transmission": 4898
+    },
+    "transmission_evidence_bytes": {
+      "base-only-gearbox-contrast": 7,
+      "both-pairs-variant-dependent": 2,
+      "no-gearbox-contrast": 518328,
+      "repeated-gearbox-values": 4889
+    }
+  },
+  "historical_audit_xdf_sha256": "b613f6ab706d25887e0a39b8deb047b1a8343a0c0e9cd96f672cdf716eac3560",
+  "historical_xdf_available_in_tracked_revisions": false,
+  "known_manual_byte_holdout": {
+    "abstained-changed": 265,
+    "abstained-unchanged": 8,
+    "correct-transfer": 4640,
+    "missed-change": 1,
+    "same": 518350
+  },
+  "manual_preservation_policy": "retain 260a manual/DKG differences; interpretation is separate",
+  "manual_vs_csl_different": 13013,
+  "mapped_full_images_sha256": {
+    "510_S55_BG2_EU6_DKG_254.bin": "c545c36c91bd5e6159c026fd6734daf841ce474c5b5c95846d8b2f646f2ffae2",
+    "510_S55_CSL_EU6_DKG_254.bin": "18c4fea5992e46c8582c316d564383753c8761237ee5f0179467820fdff82f89",
+    "510_S55_Comp_EU6_DKG_254.bin": "d09f22bde16eb4040ca1bd76f35db327b510e656f1e465102df4a1a617bb7528",
+    "510_S55_GTS_EU6_DKG_254.bin": "e4a6602efc1a0df9c1fc36438ae0e942ca0a7b502658b1946a91ed9503268dad"
+  },
+  "outside_registered_storage_by_pattern": {
+    "all-different": 5,
+    "csl-matches-base-dkg": 4164,
+    "csl-only": 3153
+  },
+  "outside_registered_storage_bytes": 7322,
+  "packages": {
+    "1a84": {
+      "binary_file": "swfl_00001a84.bin.029_040_001",
+      "binary_sha256": "f077f4002d2f592042f7bd0c4107dd72ccbbf612d489b1df04fbaef40580ed73",
+      "dependency": "btld-00001a83-010.059.002",
+      "developer_comment": "6MC9ED0B",
+      "gearbox": null,
+      "identifier": "00001a84",
+      "market": null,
+      "segments": [
+        {
+          "role": "program",
+          "source_end_exclusive": 1440768,
+          "source_start": 0,
+          "target_end_exclusive": 2149055488,
+          "target_start": 2147614720
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 1441536,
+          "source_start": 1440768,
+          "target_end_exclusive": 2149056512,
+          "target_start": 2149055744
+        },
+        {
+          "role": "program",
+          "source_end_exclusive": 3406592,
+          "source_start": 1441536,
+          "target_end_exclusive": 2151676928,
+          "target_start": 2149711872
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 3407360,
+          "source_start": 3406592,
+          "target_end_exclusive": 2151677952,
+          "target_start": 2151677184
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": null,
+      "version": "029.040.001",
+      "xml_file": "swfl_00001a84.xml.029_040_001",
+      "xml_sha256": "829a73a20a59727a453e2445330cc52f9523b61685a7ef5f2eb2e66127604fc1"
+    },
+    "260a": {
+      "binary_file": "swfl_0000260a.bin.029_040_254",
+      "binary_sha256": "73bf0287b34265a63017c5c56812a54dc56e35c7bfbd6ca35b9936265d185e96",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_BG2_EU6_254",
+      "gearbox": "HG",
+      "identifier": "0000260a",
+      "market": "EU6",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-BG2-B30-F080-HG-EU6",
+      "version": "029.040.254",
+      "xml_file": "swfl_0000260a.xml.029_040_254",
+      "xml_sha256": "26c6cdfac0df05e015329f70c112c7a73ff76e25511bcfc9d300ae29d173b223"
+    },
+    "260b": {
+      "binary_file": "swfl_0000260b.bin.029_040_254",
+      "binary_sha256": "da9bff31e85f54ff310f50c9c87c717e434f7615060d6ab019bedfa5381ea64c",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_BG2_EU6_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "0000260b",
+      "market": "EU6",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-BG2-B30-F080-DKG-EU6",
+      "version": "029.040.254",
+      "xml_file": "swfl_0000260b.xml.029_040_254",
+      "xml_sha256": "77ab4ff4ac86b32e515af8311e01e575d5ee71fd1ffdb93860c627535c7dec94"
+    },
+    "260c": {
+      "binary_file": "swfl_0000260c.bin.029_040_254",
+      "binary_sha256": "f45d86543ea5b8b16673490ad4e192557e4b575ac0ed070e92982da01a608f92",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_BG2_US_254",
+      "gearbox": "HG",
+      "identifier": "0000260c",
+      "market": "US",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-BG2-B30-F080-HG-US",
+      "version": "029.040.254",
+      "xml_file": "swfl_0000260c.xml.029_040_254",
+      "xml_sha256": "26496a86543ed71cd267dee54c9cd70798fef5185f1d7962a54de5962d21eedf"
+    },
+    "260d": {
+      "binary_file": "swfl_0000260d.bin.029_040_254",
+      "binary_sha256": "f7aa2af4da984452789cf3db2d48fe27ff8cb014d2618d6d19973de8e815fefd",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_BG2_US_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "0000260d",
+      "market": "US",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-BG2-B30-F080-DKG-US",
+      "version": "029.040.254",
+      "xml_file": "swfl_0000260d.xml.029_040_254",
+      "xml_sha256": "9f9d6dcef5bca877eeb6798e271971142d7e2c189cf8fdf43a6cf953da761c70"
+    },
+    "38a8": {
+      "binary_file": "swfl_000038a8.bin.029_040_254",
+      "binary_sha256": "258ef7ebc9d76c75b95f9ab44eaac6a2525a8ade4f0394253ee209fa730241df",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_Comp_EU6_254",
+      "gearbox": "HG",
+      "identifier": "000038a8",
+      "market": "EU6",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-BG2-B30-F080-HG-EU6",
+      "version": "029.040.254",
+      "xml_file": "swfl_000038a8.xml.029_040_254",
+      "xml_sha256": "886eedeea7dd4d6b7bc5fa31d7f21c5678423e52629761a7a58fed3257ee4021"
+    },
+    "38aa": {
+      "binary_file": "swfl_000038aa.bin.029_040_254",
+      "binary_sha256": "e2546aa7d9cdf56c013f34ca839bea4bbd40ea3ed38ac3f932578c47d28a6f60",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_Comp_EU6_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "000038aa",
+      "market": "EU6",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-BG2-B30-F080-DKG-EU6",
+      "version": "029.040.254",
+      "xml_file": "swfl_000038aa.xml.029_040_254",
+      "xml_sha256": "8ac30c5fa2a91db65390b922e4916616415a52b225743b9b1e99b489f28f5721"
+    },
+    "38ac": {
+      "binary_file": "swfl_000038ac.bin.029_040_254",
+      "binary_sha256": "511c774bdcde6600f48d2c5a34b33a257b1b8521d543bc436ea2be9d7600ad4a",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_Comp_US_254",
+      "gearbox": "HG",
+      "identifier": "000038ac",
+      "market": "US",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-BG2-B30-F080-HG-US",
+      "version": "029.040.254",
+      "xml_file": "swfl_000038ac.xml.029_040_254",
+      "xml_sha256": "a2b0559ce94062f6f00f26a9aefcda7d1b209a17c9eac520ece310beb9f64803"
+    },
+    "38ae": {
+      "binary_file": "swfl_000038ae.bin.029_040_254",
+      "binary_sha256": "718194a674e562e4bb2f4b206e09811009392da7856b3aeebefa7b1ca25cd32d",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_Comp_US_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "000038ae",
+      "market": "US",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-BG2-B30-F080-DKG-US",
+      "version": "029.040.254",
+      "xml_file": "swfl_000038ae.xml.029_040_254",
+      "xml_sha256": "dcab14b45dde8a41cde655808d05117ac5687d3345764f1661bed3533d582b0c"
+    },
+    "38b0": {
+      "binary_file": "swfl_000038b0.bin.029_040_254",
+      "binary_sha256": "feb68705a5c4ea6aaf9c60f742b20de19afb6659db36afc7aa12e8dc24440bd6",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_GTS_EU6_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "000038b0",
+      "market": "EU6",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-GTS-B30-F080-DKG-EU6",
+      "version": "029.040.254",
+      "xml_file": "swfl_000038b0.xml.029_040_254",
+      "xml_sha256": "23a33383a9e5023dedf7cab644e2b492c718fd962dcebf88f0857df420d31aea"
+    },
+    "38b2": {
+      "binary_file": "swfl_000038b2.bin.029_040_254",
+      "binary_sha256": "e9d79687259b55c96f9a39dd123c68b820f88ff0f30b503e7ba1ad2ceb3c2f3f",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_GTS_US_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "000038b2",
+      "market": "US",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-GTS-B30-F080-DKG-US",
+      "version": "029.040.254",
+      "xml_file": "swfl_000038b2.xml.029_040_254",
+      "xml_sha256": "1250b5a6ced063d303aafa989f5109008a2db34e4b8b54ea7d887f36fc7c974a"
+    },
+    "4911": {
+      "binary_file": "swfl_00004911.bin.029_040_254",
+      "binary_sha256": "90a00986d2aacab30499e23eda8ef626fb2cefb0e4cb9d0951c4cfc9e2485aa7",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_CSL_EU6_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "00004911",
+      "market": "EU6",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-CSL-B30-F080-DKG-EU6",
+      "version": "029.040.254",
+      "xml_file": "swfl_00004911.xml.029_040_254",
+      "xml_sha256": "c168f551be7cc5a73aedb3fc297c976ec1e668aa125fa9160219a1aa61be9ea2"
+    },
+    "4913": {
+      "binary_file": "swfl_00004913.bin.029_040_254",
+      "binary_sha256": "665c85f4564579040e3442725935eaaa2b120ff2c900537c5f588d0ac6900c4e",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_CSL_US_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "00004913",
+      "market": "US",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-CSL-B30-F080-DKG-US",
+      "version": "029.040.254",
+      "xml_file": "swfl_00004913.xml.029_040_254",
+      "xml_sha256": "70ab890a92b056e1fd46ccc1b4a6fd95c4e857ac8b4d05080845c99ca28da0a9"
+    },
+    "4a33": {
+      "binary_file": "swfl_00004a33.bin.029_040_254",
+      "binary_sha256": "edbeb2239fa4b1026d766b089a027b0677451d21b756ac00d482d0adaceefe78",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_CSL_CN5_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "00004a33",
+      "market": "CN5",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-CSL-B30T0-F082-DKG-CN5",
+      "version": "029.040.254",
+      "xml_file": "swfl_00004a33.xml.029_040_254",
+      "xml_sha256": "1319b4d1c3281394396b8becb51af2c2efd5b4053b0e9e55f39366ff3d20c301"
+    },
+    "4a37": {
+      "binary_file": "swfl_00004a37.bin.029_040_254",
+      "binary_sha256": "399001dfc700d915162cdb7f84170e6ae837960c4d686781b12a9eb21e5d38d8",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_BG2_CN6_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "00004a37",
+      "market": "CN6",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-BG2-B30-F080-DKG-CN6",
+      "version": "029.040.254",
+      "xml_file": "swfl_00004a37.xml.029_040_254",
+      "xml_sha256": "ed4126314c5fcaa75ee4b08b3da2fde5d5cba56f487a34a131f10d64cc24bd51"
+    },
+    "4a3b": {
+      "binary_file": "swfl_00004a3b.bin.029_040_254",
+      "binary_sha256": "dd589b63b267c1e5411730b2a609becc6e02a3139af44961ab34cc9147744145",
+      "dependency": "swfl-00001a84-029.040.001",
+      "developer_comment": "6MC9ED0B#510_S55_Comp_CN6_DKG_254",
+      "gearbox": "DKG",
+      "identifier": "00004a3b",
+      "market": "CN6",
+      "segments": [
+        {
+          "role": "calibration",
+          "source_end_exclusive": 523264,
+          "source_start": 0,
+          "target_end_exclusive": 2149579776,
+          "target_start": 2149056512
+        },
+        {
+          "role": "descriptor",
+          "source_end_exclusive": 524032,
+          "source_start": 523264,
+          "target_end_exclusive": 2149580800,
+          "target_start": 2149580032
+        }
+      ],
+      "signature_status": "SIGNED",
+      "variant": "MEVD17.2.G-S55-Comp-B30-F080-DKG-CN6",
+      "version": "029.040.254",
+      "xml_file": "swfl_00004a3b.xml.029_040_254",
+      "xml_sha256": "a718552edebd968d26f320a7db0eb6acb2129677174e34c1f036903276b956c8"
+    }
+  },
+  "parsed_xdf_storage_candidates": 2029,
+  "payload_bytes": 523264,
+  "program": "00001a84-029.040.001",
+  "proposed_changed_bytes": 0,
+  "proposed_transfers": [],
+  "ranges_without_registered_storage": 4652,
+  "reference": "00004911-029.040.254/DKG/EU6",
+  "research_xdf_sha256": "5397de61953873191fae8d04292a38018593fd1c0dbf794d7b6122846b48be7d",
+  "shared_xdf_extent_groups": 651,
+  "static_transfer_ready": false,
+  "vehicle_ready": false
+}

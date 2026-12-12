@@ -144,6 +144,19 @@ def scaled_step(cell, companion, scale):
     return sat16(divide(sat16(divide(cell * companion, 64)) * scale, 16))
 
 
+def dynamic_step_factor(enabled, mask, state, mode, numerator, mode3_byte, other_byte):
+    """Replay the supplied-input factor branches, including the 16-bit extraction."""
+    if state not in (1, 2, 3):
+        raise ValueError("Expected state 1, 2 or 3")
+    if any(not 0 <= value <= 255 for value in (mask, mode, mode3_byte, other_byte)):
+        raise ValueError("Expected byte factor inputs")
+    if not 0 <= numerator <= 255:
+        raise ValueError("Expected the earlier unsigned-byte lookup result")
+    if not enabled or not mask & (1 << (state - 1)):
+        return 16
+    return min(255, ((numerator * (mode3_byte if mode == 3 else other_byte)) >> 7) & 65535)
+
+
 def update_control(previous, previous_state, thresholds, step, lower, upper,
                    floor, *, enabled=True, reset=None, additive=0):
     """Replay the integration and publication landmarks, not their upstream gates."""

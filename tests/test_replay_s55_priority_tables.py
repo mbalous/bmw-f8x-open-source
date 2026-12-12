@@ -10,12 +10,24 @@ from replay_s55_priority_tables import (
     CLASSIFIER, TABLES, classifier_windows, classify_ratio, compare_objects, evidence_rows,
     load_tables, lookup, normalize_index, object_rows, path_rows, read_mapped, scaled_step,
     select_state, selector_bit, signed_source_to_code, update_control, update_enable_latch,
-    write_evidence,
+    write_evidence, dynamic_step_factor,
 )
 from compare_s55_swfl import package_layout
 
 
 class PriorityTableReplayTest(unittest.TestCase):
+    def test_dynamic_factor_guards_mode_and_clamp(self):
+        for state in (1, 2, 3):
+            mask = 1 << (state - 1)
+            self.assertEqual(dynamic_step_factor(False, mask, state, 3, 255, 255, 1), 16)
+            self.assertEqual(dynamic_step_factor(True, 0, state, 3, 255, 255, 1), 16)
+            self.assertEqual(dynamic_step_factor(True, mask, state, 3, 128, 32, 64), 32)
+            self.assertEqual(dynamic_step_factor(True, mask, state, 2, 128, 32, 64), 64)
+            self.assertEqual(dynamic_step_factor(True, mask, state, 3, 255, 255, 1), 255)
+            self.assertEqual(dynamic_step_factor(True, mask, state, 3, 0, 255, 1), 0)
+        with self.assertRaises(ValueError):
+            dynamic_step_factor(True, 7, 0, 3, 1, 1, 1)
+
     def test_selector_stock_domain_and_lower_brackets(self):
         directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
         rows = list(path_rows(directory))

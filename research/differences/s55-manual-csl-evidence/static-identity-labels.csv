@@ -1,0 +1,16 @@
+package,label_start,label,byte_801d2ca1,interpretation
+260a,0x801D2C8A,510_S55_BG2_EU6_254,0x00,byte belongs to the XML-matching developer-label string/padding
+260b,0x801D2C8A,510_S55_BG2_EU6_DKG_254,0x00,byte belongs to the XML-matching developer-label string/padding
+260c,0x801D2C8A,510_S55_BG2_US_254,0x00,byte belongs to the XML-matching developer-label string/padding
+260d,0x801D2C8A,510_S55_BG2_US_DKG_254,0x00,byte belongs to the XML-matching developer-label string/padding
+38a8,0x801D2C8A,510_S55_Comp_EU6_254,0x00,byte belongs to the XML-matching developer-label string/padding
+38aa,0x801D2C8A,510_S55_Comp_EU6_DKG_254,0x34,byte belongs to the XML-matching developer-label string/padding
+38ac,0x801D2C8A,510_S55_Comp_US_254,0x00,byte belongs to the XML-matching developer-label string/padding
+38ae,0x801D2C8A,510_S55_Comp_US_DKG_254,0x00,byte belongs to the XML-matching developer-label string/padding
+38b0,0x801D2C8A,510_S55_GTS_EU6_DKG_254,0x00,byte belongs to the XML-matching developer-label string/padding
+38b2,0x801D2C8A,510_S55_GTS_US_DKG_254,0x00,byte belongs to the XML-matching developer-label string/padding
+4911,0x801D2C8A,510_S55_CSL_EU6_DKG_254,0x00,byte belongs to the XML-matching developer-label string/padding
+4913,0x801D2C8A,510_S55_CSL_US_DKG_254,0x00,byte belongs to the XML-matching developer-label string/padding
+4a33,0x801D2C8A,510_S55_CSL_CN5_DKG_254,0x00,byte belongs to the XML-matching developer-label string/padding
+4a37,0x801D2C8A,510_S55_BG2_CN6_DKG_254,0x00,byte belongs to the XML-matching developer-label string/padding
+4a3b,0x801D2C8A,510_S55_Comp_CN6_DKG_254,0x34,byte belongs to the XML-matching developer-label string/padding

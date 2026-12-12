@@ -12,7 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from audit_s55_manual_csl import IDS, package_record
 from compare_s55_swfl import VERSION
 from validate_s55_tail_fields import (
-    CRC_RESIDUE, FINAL, FIRST, calculate_fields, crc_suffix, validate_main, validation_rows,
+    CRC_RESIDUE, FINAL, FIRST, calculate_fields, crc_suffix, validate_main, validate_subrange,
+    validation_rows,
 )
 
 
@@ -73,6 +74,10 @@ class TailFieldValidationTests(unittest.TestCase):
                 self.assertTrue(row["first_match"])
                 self.assertTrue(row["final_match"])
                 self.assertTrue(row["extended_crc_match"])
+                self.assertTrue(row["subrange_match"])
+                self.assertEqual((row["subrange_start"], row["subrange_end_exclusive"],
+                                  row["subrange_field"]),
+                                 ("0x801B9880", "0x801BB6A8", "0x801BB6A4"))
                 self.assertEqual(row["crc_through_first"], "0xBC504CA5")
                 self.assertEqual(row["crc_before_final"], "0x00E929A9")
                 self.assertEqual(row["sum_plus_final"], "0xD01FE500")
@@ -80,6 +85,17 @@ class TailFieldValidationTests(unittest.TestCase):
         with report.open(newline="") as stream:
             saved = list(csv.DictReader(stream))
         self.assertEqual(saved, [{key: str(value) for key, value in row.items()} for row in rows])
+
+    def test_subrange_checks_prefix_and_field_but_not_next_object(self):
+        binary, layout, _ = package_record(DIRECTORY, "260a", VERSION, ("main", "descriptor"))
+        start, _, target, _ = layout[0]
+        for address, expected_match in ((0x801B9880, False), (0x801BB6A6, False),
+                                        (0x801BB6A8, True), (target + FIRST, True),
+                                        (target + FINAL, True)):
+            with self.subTest(address=hex(address)):
+                changed = bytearray(binary)
+                changed[start + address - target] ^= 1
+                self.assertEqual(validate_subrange(changed, layout)["subrange_match"], expected_match)
 
     def test_cli_fails_explicitly_without_repairing_corrupt_input(self):
         with tempfile.TemporaryDirectory() as temporary:
