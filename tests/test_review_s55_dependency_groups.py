@@ -48,6 +48,12 @@ class DependencyGroupReviewTests(unittest.TestCase):
         self.assertEqual(reader["code4_control"]["filtered_errors"], [30, 30])
         self.assertEqual(reader["code4_control"]["targets"], [8000, 8000])
         self.assertEqual(cooling["other_target_writers"]["adjacent_call_substitutes_stock_halfword"], 11000)
+        sched = cooling["other_target_writers"]["scheduler_partition"]
+        self.assertEqual(sched["mode_gate"], "D0000ACC.bit0 == 1 && D0000A25.bit0 == 0")
+        self.assertIn("0x8036C582", sched["normal_task"])
+        self.assertIn("0x8036C562", sched["alternate_task"])
+        self.assertIn("0x8036C104", sched["startup_seeder_task"])
+        self.assertEqual(sched["normal_c59b_consumers"], ["0x8022C402", "0x802429D6"])
         delayed = {row["phase"]: row for row in cooling["bounded_delayed_reads"]["phases"]}
         self.assertEqual(delayed["first_code3_read"]["filtered_errors"], [-7, 7])
         self.assertEqual(delayed["fixed_overwrite"]["errors"], [-1000, -1000])

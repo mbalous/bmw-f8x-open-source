@@ -12,6 +12,8 @@ reproducible CSV/JSON evidence.
     traced lookup paths, runtime qualifications, and raw table layouts.
   - [Base_vs_CS.radiff.txt](differences/Base_vs_CS.radiff.txt): raw diff.
 - **Manual EU6 (`260a`) vs CSL (`4911`):**
+  - [S55_manual_CS_roadmap.md](differences/S55_manual_CS_roadmap.md):
+    gate-by-gate goal checklist and progress tracker (Gates A–F).
   - [S55_manual_CS_gap_analysis.md](differences/S55_manual_CS_gap_analysis.md):
     five-way calibration map, static transfer specification, residual conflicts,
     and build gates (source of truth for transfer readiness).

@@ -260,11 +260,12 @@ the constant is `100` in both. Ghidra also identifies a call to this
 routine at `0x8029EB64`, but this does not establish when it runs.
 
 At `0x802AEA7C–0x802AEA94`, the selected value is used as the upper
-operand of a signed minimum. A candidate producer for the CS fallback
-is at `0x802FCAFA–0x802FCB1A`: it stores the minimum of `d10`, the
-signed halfword at `0xC000072C`, and a lookup of the unchanged
-12-by-16 structure at `0x1A802A` into `[a0-0x17CC]`. This is a
-shared-address connection, not proof of scheduling or freshness.
+operand of a signed minimum. The sole writer of `[a0-0x17CC]` in `1a84`
+is at `0x802FCAFA–0x802FCB1A` (the other seven references are readers):
+it stores the minimum of `d10`, the signed halfword at `0xC000072C`, and
+a lookup of the unchanged 12-by-16 structure at `0x1A802A` into
+`[a0-0x17CC]`. Live scheduling/freshness and torque/shift consequences
+remain open.
 
 ### Wastegate integral-factor candidate and its state
 

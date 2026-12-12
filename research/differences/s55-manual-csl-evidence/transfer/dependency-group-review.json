@@ -127,7 +127,25 @@
     "0x8024E45C": "6d016bc4",
     "0x8024D2FC": "d9ff487b8cf0d90fc2cda80f",
     "0x8012C346": "d5deb4903c03d5d6b490",
-    "0x8012B822": "05dfb4946f6f0383"
+    "0x8012B822": "05dfb4946f6f0383",
+    "0x800640F0": "82c53680",
+    "0x80061B4C": "62c53680",
+    "0x80062FD4": "04c13680",
+    "0x8036C582": "05df8cb46f0f080005dfa5846f0f0480",
+    "0x8036C562": "05df8cb46f0f080005dfa5846f0f0480",
+    "0x8036C104": "912000fd6df90b94",
+    "0x8022C402": "d9ff5b6c0cf0911000fdd9ff",
+    "0x802429D6": "d9ff5b6c0cf09110",
+    "0x802C41EA": "d90f18ae50ffa800",
+    "0x802EB280": "d90f18ae800d1b0d5fd009f9c008",
+    "0x802EC844": "d90f18ae09f0c008d90fd08e8fd02000",
+    "0x802EC2EE": "d9441c7f09ffc008",
+    "0x802EC326": "d94412af",
+    "0x802ECE8E": "d944a42fd90f41806dfc4ecf",
+    "0x802FCB1A": "ace0d9ff6dc80cf06e2d",
+    "0x8028FA34": "d9ff725c6f5f16000cf005c00ce8d90fb40e",
+    "0x802FD2D8": "b4c2d90faa0e",
+    "0x802F5F16": "6dfcbe8bd9fffcd234c20cf06e0a"
   },
   "transfer_allowlist": [],
   "default_disposition": "retain-260a; no transfer outside the explicit allowlist",
@@ -1696,7 +1714,17 @@
         "other_target_writers": {
           "adjacent_call_substitutes_stock_halfword": 11000,
           "sensor_path_copies": "signed halfword C00002D6",
-          "reset_selector": 11
+          "reset_selector": 11,
+          "scheduler_partition": {
+            "mode_gate": "D0000ACC.bit0 == 1 && D0000A25.bit0 == 0",
+            "normal_task": "0x800640F0 -> 0x8036C582 -> 0x8036C1C2 -> 0x8025D13C",
+            "alternate_task": "0x80061B4C -> 0x8036C562 -> 0x80283318 -> 0x80283362 (skipped in normal mode)",
+            "startup_seeder_task": "0x80062FD4 -> 0x8036C104 -> 0x8029E91E -> 0x80234532",
+            "normal_c59b_consumers": [
+              "0x8022C402",
+              "0x802429D6"
+            ]
+          }
         },
         "limitations": [
           "Bounded stock branch witnesses, not a proof of actual selector or interrupt timing.",

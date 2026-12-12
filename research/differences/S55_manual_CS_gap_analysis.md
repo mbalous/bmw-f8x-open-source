@@ -139,23 +139,55 @@ not permission to transfer:
 
 | Evidence | CSL-specific | Competition-shared | Total |
 |---|---:|---:|---:|
-| Code-bounded object or array | 2,720 | 63 | 2,783 |
-| Fixed-width read only; enclosing object unproven | 216 | 24 | 240 |
+| Code-bounded object or array | 2,826 | 78 | 2,904 |
+| Fixed-width read only; enclosing object unproven | 222 | 26 | 248 |
 | Stock integrity field; runtime reader open | 1 | 0 | 1 |
-| Unresolved | 112 | 17 | 129 |
+| Unresolved | 0 | 0 | 0 |
 | Total | 3,049 | 104 | 3,153 |
 
 The [Gate A reader ledger](s55-manual-csl-evidence/transfer/gate-a-reader-trace.csv)
-reconciles all 313 starting ranges (492 bytes). Lookup and index traces
-bound 121 formerly unresolved bytes. The latest nine are two signed
-cells in the six-knot curve at `0x8018FAFC` (`0x802434EA`), two signed
-knots in the 6x6 matrix at `0x8019AA9A` (`0x8024DDCC`, conditional
-companion `0x8019AAFC`), and the indexed byte `0x801D91B2` in the
-[type-gated bank](../driver-modes/S55_shift_selector_research.md#type-gated-calibration-bank).
-Four additional bytes have fixed-width reads but no enclosing object.
-The remaining 129 need computed-index, cross-call or overlay tracing;
-for example, `0x80368D74` reads `a9+0x7AC` record offset `+0xBD`,
-not the candidate at `+0x3A`. All grades still retain `260a`.
+reconciles all 313 starting ranges (492 bytes) with **0 unresolved bytes
+remaining**. Lookup, pointer-cache, ROM-descriptor, and indexed-array traces
+bound **242** formerly unresolved bytes into complete objects and classify
+**14** directory/descriptor-backed scalar bytes as fixed-width reads (with
+`0x801BB6A7` classified as `integrity`). The final 129-byte closure covers:
+
+- **Eight non-directory curves and matrices (29 bytes):** `0x80184BAA` (14x10
+  16-bit matrix, `0x8024EA3A -> 0x802873F2`), `0x8019B374` (6-knot curve,
+  `0x8024DC50 -> 0x80288840`), `0x8019B3DC`/`0x8019B3EE` (4- and 6-knot curves,
+  `0x8024E0C8`/`0x8024D688 -> 0x802883B6`), `0x801A7F5A` (6-knot s16/u8 curve,
+  `0x802FCE28 -> 0x80288608`), `0x801ABD7C` (8x8 matrix,
+  `0x802D6FBC -> 0x80286DF2`), `0x801AF07C` (6-knot u8/u8 curve,
+  `0x802EBE08 -> 0x80288520`), and `0x801B7A40` (6-knot s16/s8 curve,
+  `0x802F6A4A -> 0x80288442`).
+- **Seven directory-backed tables and arrays (92 bytes):** `a9+0x1E4`
+  `0x801BD43A..0x801BDD56` (583x4-byte `(u16,u16)` records cached at
+  `[a0]-29380` by `0x800E2244` and indexed via ROM `u16` table `0x800598EA`
+  max 582 at `0x8008D27C`/`0x8008D3CA`/`0x800E140A`), `a9+0x1F0`
+  `0x801BEB36..0x801C4444` (11,399x2-byte `u16` inhibition array cached at
+  `[a0]-32192` by `0x8008FB24` and indexed via ROM `u16` offset table
+  `0x80058668` max 11,399 at `0x8008FC44`/`0x800E9010`/`0x800E980A`),
+  `a9+0x704/+192` `0x801D79E0..0x801D7A3C` (8x4 16-bit map,
+  `0x8013421C -> 0x800C1BA6 -> 0x800C2EC0`), `a9+0x7AC/+46` and `+90`
+  `0x801D912C..0x801D9158` and `0x801D9158..0x801D9184` (two 4x11 unsigned8
+  maps using external axes at `+190`/`+202`, `0x800BAF16 -> 0x800C22A6`),
+  `a9+0x86C/+8` `0x801DAA22..0x801DAA32` (8x`u16` external-axis cells,
+  `0x80368C46 -> 0x800C1C9C`), and `a9+0x86C/+90` `0x801DAA74..0x801DAA9A`
+  (19x16-bit indexed cells clamped `< 19`, `0x80368A8E`/`0x80368B82`).
+- **Five directory/descriptor-backed scalar fields (8 bytes, `direct-read-only`):**
+  ROM descriptor `0x8004878C`/`0x80048790` (base `0x80048504`, stride 20,
+  `0x803718E6`/`0x80371918`/`0x80371978`) targeting `0x801CD524` (1B) and
+  `0x801CD564` (2B); `a9+0x258/+276` `0x801CD884` (1B upper clamp,
+  `0x80118492`/`0x801184FE`); and `a9+0x7E8/+2` and `+6`
+  `0x801D95EA`/`0x801D95EE` (2B each, `0x8037B4EE`/`0x8037B504..10`).
+- **Audit of all 248 `direct-read-only` bytes:** All 149 constant-address
+  direct-read sites (233 bytes) and all 10 directory/descriptor-backed scalar
+  fields (15 bytes) were audited; none use indexed addressing (`addsc.a`) into
+  an uncatalogued array or table (the three multi-target sites `0x802596EE`,
+  `0x80280822`, and `0x802F2594` are branch-selected standalone scalar pairs).
+
+All grades still retain `260a`; Gate A object-inventory closure is a storage
+prerequisite, not approval to transfer.
 Reproduce with `python3 scripts/transfer/classify_s55_object_bounds.py --output-dir <scratch>`;
 the [full-export procedure](../../ghidra_scripts/README.md#bounded-calibration-reference-export)
 independently checks the retained Ghidra read evidence.
@@ -303,27 +335,28 @@ reset, integration, or delayed feedback.
 
 ## Remaining closure sequence
 
-Start with **A**, and run **B** and **C** in parallel where useful. You do
-not need to finish state 3 or acquire vehicle data to establish storage bounds.
-Gates apply to the dependency group being reviewed: an unresolved branch blocks
-that group if it cannot be shown irrelevant, not unrelated static mapping.
+**Gate A is closed** and **Gate D's offline review is complete** across all
+five dependency groups (`transfer_allowlist: []`). Remaining offline work is
+**B** and **C** (in parallel), then **E** before any build; **F** is the
+pre-release validation gate. Gates apply to the dependency group being
+reviewed: an unresolved branch blocks that group if it cannot be shown
+irrelevant, not unrelated static mapping.
 
-| Gate | Work | Close when |
+| Gate | Status / work | Close when |
 |---|---|---|
-| **A. Build the object inventory** | The 492-byte sweep bounded 113 bytes, found fixed reads for four, identified one integrity byte and left 138 without a proven reader. Another 236 retain their earlier fixed-read-only grade. Next: follow computed/overlay paths and establish enclosing records for fixed reads. | Record bounds, readers, consumers and evidence grade or retain explicitly. No byte-mask hybrids. |
+| **A. Build the object inventory** | **Closed (`0` unresolved of `3,153` uncatalogued candidate bytes):** `2,904` `code-bounded` bytes, `248` standalone `direct-read-only` scalar/directory bytes (including all delayed-base sites), and `1` integrity byte (`0x801B7C54`), pinned in `scripts/transfer/classify_s55_object_bounds.py` and `uncatalogued-object-classification.csv`. | Record bounds, readers, consumers and evidence grade or retain explicitly. No byte-mask hybrids. |
 | **B. Recover the active manual path and prove the bounded model** | The [selector trace](../driver-modes/S55_shift_selector_research.md#conditional-path-in-the-common-program) establishes a conditional block-8 `FE01` fallback before the type seed and gated packer, two copies into `[a0-3233]`, and startup zeroing of `D0007394`. Still resolve special coding, the `D0003BAA` producer, the nonzero pointer setup and cross-task freshness; compose the state-3 slices. | Replay covers guards, gains, fallback, reset, delayed feedback and masked/exposed differences. Authoritative signals or supported captures must establish physical inputs and actual activation separately. |
 | **C. Separate stock integrity from packaging** | Trace verifier roles and distinguish the two stock tail fields, bulk-check record, signed descriptor and other layers. Resolve the authorized packaging and recovery route separately; do not transplant descriptors. | Acceptance requirements and authorized process are documented; stock CRC/additive reproduction alone does not satisfy this gate. |
-| **D. Review behavior by dependency group (after relevant A/B work)** | Compare stock HG and CSL on common inputs, including shifted axes, inverse lookups, saturation and mode transitions. Follow torque/load and request limits, boost/turbo/compressor, ignition/knock/fallback, and cooling/start-up/fuel/catalyst/diagnostics. Decode the six-channel monitor only to the extent required to establish changed behavior and preserved safeguards. | Each group has linked offline evidence for `retain-260a`, `reviewed CSL candidate`, or `blocked`; document what retained objects prevent matching CSL. Check dependencies of unchanged storage too. |
+| **D. Review behavior by dependency group (after relevant A/B work)** | **Offline review complete (`transfer_allowlist: []`):** all five groups have byte-pinned code traces and matched-input witnesses in [`dependency-group-review.json`](s55-manual-csl-evidence/transfer/dependency-group-review.json). Cooling (`[0x8018AFAE,0x8018AFC0)`) is the sole offline candidate with its OS scheduler partition closed; Boost is `blocked`; Torque (including all 6 mixed objects), Ignition, and Start Fueling/Catalyst/OBD are `retain-260a`. | Each group has linked offline evidence for `retain-260a`, `reviewed CSL candidate`, or `blocked`; document what retained objects prevent matching CSL. Check dependencies of unchanged storage too. |
 | **E. Review a candidate specification before building** | Pin baseline/donor hashes and XML target spans. Require independent review of complete, compatible objects and an explicit allowlist; compare the proposed output diff against it. | No unknown or partially replaced objects, unaccounted diffs, or implicit changes to manual/protection dependencies. Report which CSL behaviors are out of scope or still blocked; do not call an incomplete subset CSL equivalent. |
 | **F. Validate the candidate before release** | Confirm hardware, fuel and aftertreatment are appropriate for the comparison. Use qualified bench/HIL and controlled measurements to compare stock `260a`, intended CSL behavior and the candidate across steady state, shifts, cold start, faults and fallback. Use the authorized route from C and assess applicable emissions/OBD requirements independently. | Agreed manual behavior, protection margins and EU6/OBD criteria pass with measured evidence; recovery is verified. This is a release gate, not a prerequisite for offline research. |
 
-For D, start with [request/selector and inverse paths](../driver-modes/S55_sport_torque_map_research.md),
+Supporting traces live in [request/selector and inverse paths](../driver-modes/S55_sport_torque_map_research.md),
 [manual shift/timer](../driver-modes/S55_shift_selector_research.md),
 [boost dependencies](../driver-modes/S55_boost_offset_research.md),
-[ignition protection before the alternate gate](S55_CS_comparison_research.md#ignition-related-tables-and-the-gate)
-and [thermal/start-up evidence](S55_CS_comparison_research.md#coolant-target-curves).
-For A, carry forward the [residual object report](s55-manual-csl-evidence/transfer/static-residual-storage.csv)
-and [bounded reference results](s55-manual-csl-evidence/transfer/static-residual-references.csv).
+[ignition protection before the alternate gate](S55_CS_comparison_research.md#ignition-related-tables-and-the-gate),
+[thermal/start-up evidence](S55_CS_comparison_research.md#coolant-target-curves),
+and the Gate A/D ledgers under [`s55-manual-csl-evidence/transfer/`](s55-manual-csl-evidence/README.md).
 Record evidence-backed names in the saved Ghidra project and keep replay
 annotations aligned; preserve uncertain interpretations as candidates.
 
@@ -338,11 +371,11 @@ units, live activation, or new calibration values.
 
 | Group | Decision | Matched-input result and blocker |
 |---|---|---|
-| Torque request, load and limiting | **Retain `260a`**, including all six mixed objects and their dependencies | Both 12x10 lookups return `5500 → 6500` before filtering and the subsequent signed minimum (`0x802FD264/2E8`). The load selector `1 → 0` changes the cap source from flash to `[a0-0x17CC]`. For a supplied max input `20000` and fallback `18000` the cap path gives `19500 → 18000` (`0x802AEA74–94`); `0x802FCB1A` can write the fallback, but freshness and torque/shift consequences are open. |
-| Boost offset, compressor and regulation | **Blocked** | All 36 offset knots agree, but the `0x801A2310` switch changes the ratio intermediate `1000 → 2000` for denominator `32768` at `0x802C41B4–DC`. The compressor table differs at 20 of 300 common knots, and P/I/D are not equivalent. The result can be rescaled or saturated; controller reset, accumulated state and the actuator envelope remain open. |
-| Ignition, knock and component protection | **Retain `260a`** | At raw `(500,17000)`, the protection lookup stores `120 → 16`. At `0x802F5EC6–D2`, the store precedes the gate; zero skips only a later offset. Main and fallback values can also differ. Final spark, the physical protection trigger and margins are open. |
-| Cooling target and selection | **First offline allowlist-review candidate; retain `260a`** | Stock entry and non-reset exit work with either whole curve. Bounded arbitration can carry the difference into `D000C59B` after exit or mask it. See [offline cooling decision](#offline-cooling-decision). |
-| Start fueling, catalyst and OBD | **Retain `260a`** | Selected start lookup and unchanged multiplier give `2535 → 7605` at raw `(900,9000,4800)` before actuation. The catalyst-labeled signed bound at `0x801849D4` changes `200 → 75`; with incoming step `150` and prior state `1000`, the clamp stores `1150 → 1075` in `D000B5B6` (`0x8024E2AC–C4`). The three nearby fuel-map objects match in storage, but select/multiply paths write `D000B5C8` and `0x8024D300` copies it onward. No decoded link from these witnesses to an emissions outcome or DTC is established. Separately, `D0000A74.bit6` conditionally skips the six-channel counter/reporting body; preserve its dependencies, not just known diagnostic tables. |
+| Torque request, load and limiting | **Retain `260a`**, including all six mixed objects and their dependencies | Both 12x10 lookups return `5500 → 6500` before slew-rate filtering (`0x80289E60`) into `[a0-6108]` (`0x802FD2D8`) and the primary torque ceiling `[a0-6110]` / `[a0-6106]` (`0x802FD264/2E8`), directly raising manual clutch/drivetrain torque without OEM manual-CSL protection. The load selector `0x8019C572` (`1 → 0` at `0x8028FA34–46`) switches the cap source from `0xC000038C` to `[a0-0x17CC]`, which has a single writer in `1a84` (`0x802FCB1A`, torque-arbitration output) and 7 readers (`0x802AEA74` etc.); for supplied max `20000` and fallback `18000` the cap path gives `19500 → 18000`. |
+| Boost offset, compressor and regulation | **Blocked** | All 36 offset knots agree, but the `0x801A2310` switch (`0 → 1`) changes the ratio intermediate `1000 → 2000` for denominator `32768` at `0x802C41B4–DC` and stores it to `[a0-7528]` (`0x802C41EA`), which feeds both the boost mode/compressor lookup (`0x802EB280`) and the PID regulator's `(d0<<13)/[a0-4592]` ratio (`0x802EC844–7C`, gated by `0x801B0923`). The compressor table `0x801AFA84` differs at 20 of 300 common knots (`0x802EC248`, `0x801B0927=0` in both), and P (`0x801AF1DC` at `0x802EC2EE`), D (`0x801AF292` at `0x802EC326`), and I (`0x801AF8A4` at `0x802ECE8E`) + limit curves `0x801B08FE`/`0x801B0910` (`0x801B092B=0`) form a tightly coupled closed-loop system; wastegate actuator envelope and Gate F bench/dyno validation remain open. |
+| Ignition, knock and component protection | **Retain `260a`** | At raw `(500,17000)`, the protection lookup `0x801B3E76` stores `120 → 16` unconditionally at `0x802F5EC6–CE` before the cleared `0x801B2F7C` gate (`0` in both stocks); `0x801B3D70` repeats the same pattern at `0x802F5F16–22`. Main and fallback spark tables also differ and are calibrated for CSL's charge-air/water-injection thermal margin; final spark and Gate F knock/thermal margins remain open. |
+| Cooling target and selection | **First offline allowlist-review candidate (scheduler partition closed offline); retain `260a`** | Stock entry, non-reset exit, and OS task-mode partitioning are traced offline: normal cooling (`0x800640F0 → 0x8036C582 → 0x8025D13C`) and alternate fixed-`11000` writer (`0x80061B4C → 0x8036C562 → 0x80283318 → 0x80283362`) are mutually exclusive on `(D0000ACC.bit0 == 1 && D0000A25.bit0 == 0)`, and `0x80234532` (`C00002D6 → D000ABBC`) is a startup/init seeder (`0x80062FD4 → 0x8036C104 → 0x8029E91E`). Bounded arbitration can carry the difference into `D000C59B` after exit or mask it; retain `260a` pending Gate F thermal/EU6 validation. See [offline cooling decision](#offline-cooling-decision). |
+| Start fueling, catalyst and OBD | **Retain `260a`** | Sole reader `0x802C372A–46` multiplies `0x801A1A80` (`2535 → 7605` at raw `(900,9000,4800)`) by the `0x802883B6` lookup (`>> 15`, `sat.hu`) into `[a0-7596]`. The catalyst-labeled signed upper bound `0x801849D4` (`200 → 75`) clamps `[a6]+4` at `0x8024E2A8–C4` before saturating accumulation into `D000B5B6` (`1150 → 1075`, with `D000B5C8 → [a0-8446]` at `0x8024D302`) and is also read at `0x803275BA/6A6/70A` and `0x80328A8E`. Separately, `D0000A74.bit6` is read at 23 sites across `1a84` (including the six monitor channels `0x80304168..0x80306258`); preserve all dependencies pending EU6/OBD validation. |
 
 Reproduce with `python3 scripts/transfer/review_s55_dependency_groups.py --output <scratch.json>`.
 The report pins stock code anchors and suppresses exact-knot counts for axes
@@ -401,18 +434,18 @@ both selectors must be below `5` for a new selection. The result at
 The probe supplies the common minuend `10000`, initial Q16 state and
 competing terms. It runs the transition, prior-target read, protection
 and new publication in wrapper order on every exit tick with filter and
-accumulator carryover. The full scheduler, mixed protection selectors,
-other writes and physical margins are not verified.
-`0x80283362` publishes fixed `11000` before the adjacent alternate
-controller; `0x8023453E` can copy `C00002D6` into the target.
-`0x802833F2` copies `D000C59B` downstream, but other writers also
-publish it. Equal exit targets do **not** guarantee equal protection
-state. The allowlist remains empty; retain `260a` for any build or release.
-
-The first milestone is a **read-only, object-level decision ledger** for the
-six mixed spans: a whole `260a` retention boundary, the observed difference
-from `4911` on matched inputs, and the next unresolved reader or dependency
-for each. No firmware output is needed to reach it.
+accumulator carryover. The OS task-mode partition for competing target
+writers is now closed offline: `0x800640F0 → 0x8036C582 → 0x8036C1C2 →
+0x8025D13C` (normal cooling) and `0x80061B4C → 0x8036C562 → 0x80283318 →
+0x80283362` (fixed `11000` + alternate controller + `0x802833EA`) test the
+identical mode gate `(D0000ACC.bit0 == 1 && D0000A25.bit0 == 0)` with opposite
+dispatch branches, while `0x80062FD4 → 0x8036C104 → 0x8029E91E → 0x80234532`
+(`C00002D6 → D000ABBC`) is a startup/init seeder. In normal mode, `D000C59B`
+written by `0x80261482` is consumed into `D000C22C`/`D000C22D` (`0x8022C402`)
+and arbitration (`0x802429D6`). Equal exit targets still do **not** guarantee
+equal protection state, and physical thermal/EU6 margins require Gate F
+validation; the allowlist remains empty and `260a` is retained for any build
+or release.
 
 ### Names used in this report
 
@@ -447,10 +480,10 @@ the cited code traces establish only conditional paths, not live activation.
 |---|---|---:|---:|---|
 | Load ceiling candidate | `0x1887B6`, 198 bytes | 0 | 160 | Same Base structure in the manual calibration; CS values change. Existing trace finds a conditional lookup and minimum, not a proven physical boost or power command. |
 | Modeled torque-limit pair | `0x1A7BEE` and `0x1A7D02`, 276 bytes each | 0 | 240 each | Manual cells are raw 5,500, CS 6,500; XDF labels them `0.1 Nm`. Stateful filtering and minimum logic are traced, but operating limits and drivetrain capacity are not established. |
-| Wastegate P / D / I candidates | `0x1AF1DC`, 182; `0x1AF292`, 450; `0x1AF8A4`, 338 | 0 each | 99 / 92 / 189 | Changed axes and cells in some structures; lookup gates, runtime inputs, actuator effects and control stability remain unresolved. |
+| Wastegate P / D / I candidates | `0x1AF1DC`, 182; `0x1AF292`, 450; `0x1AF8A4`, 338 | 0 each | 99 / 92 / 189 | Traced inside the `0x802EC220–0x802ECF30` regulator (`0x801B0924`/`0x801B092B=0`, coupled to `[a0-7528]` via `0x801B0923`); wastegate actuator envelope and Gate F bench/dyno validation remain open. |
 | Compressor characteristic | `0x1AFA84`, 714 | 0 | 626 | Axis shifts matter: at the 300 common stored knots, 280 cells are equal. Same-index differences alone overstate changed operating points. |
-| Main / protection ignition candidates | `0x1B541C`, 482; `0x1B3E76`, 262 | 0 each | 108 / 158 | Conditional ignition paths are traced; the protection candidate is looked up before a separate gate. Neither resulting spark nor safe knock/thermal margin is established. |
-| High coolant-target candidate | `0x18AFAE`, 18 | 0 | 10 | Both axis and cells change; its runtime selector, units and hardware dependencies are not established. |
+| Main / protection ignition candidates | `0x1B541C`, 482; `0x1B3E76`, 262 | 0 each | 108 / 158 | Both `0x801B3E76` (`0x802F5EC6`) and `0x801B3D70` (`0x802F5F16`) store unconditionally before the cleared `0x801B2F7C` gate (`0` in both stocks). Final spark and Gate F knock/thermal margins remain open. |
+| High coolant-target candidate | `0x18AFAE`, 18 | 0 | 10 | Entry/exit selector transitions and OS task-mode partitioning are closed offline (see [offline cooling decision](#offline-cooling-decision)); physical thermal and EU6 margins remain for Gate F. |
 | Start valve-lift candidate | `0x1A1A80`, 162 | 0 | 16 | Eight cell values change at one shared XDF-labeled temperature knot. The lookup is conditional; sensor identity and start-up/emissions effects remain unverified. |
 | Boost offset; eight pedal structures | `0x1A2312`, 98; `0x1A9108`, 2,704 | 0 | 0 | Stored maps match all three; `0x1A2310` changes `0 → 1` from Base to CS, so matching offset cells do not imply matching downstream behavior. |
 | Manual torque-request candidates | `0x1AC63A` and `0x1ABF5A`, 154 each | 0 each | 0 each | Same stored structures, but manual selection, live mode inputs, blend state and downstream behavior remain unverified. |

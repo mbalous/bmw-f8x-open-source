@@ -50,8 +50,8 @@ class ObjectBoundsTests(unittest.TestCase):
             for row in rows:
                 self.assertEqual(row["decision"], "retain-260a; not an approved transfer")
                 counts[row["classification"]] += int(row["bytes"])
-            self.assertEqual(counts, {"code-bounded": 2783, "direct-read-only": 240,
-                                      "integrity": 1, "unresolved": 129})
+            self.assertEqual(counts, {"code-bounded": 2904, "direct-read-only": 248,
+                                      "integrity": 1})
             trace = read_csv(output / "gate-a-reader-trace.csv")
             addresses = [addr for row in trace
                          for addr in range(int(row["start"], 16), int(row["end_exclusive"], 16))]
@@ -69,10 +69,28 @@ class ObjectBoundsTests(unittest.TestCase):
                 ("0x8018FB0C", "0x8018FAFC", "0x8018FB16"),
                 ("0x8019AAA4", "0x8019AA9A", "0x8019AAFC"),
                 ("0x801D91B2", "0x801D91B1", "0x801D91BB"),
+                ("0x80184CA0", "0x80184BAA", "0x80184CF4"),
+                ("0x801BD4B0", "0x801BD43A", "0x801BDD56"),
+                ("0x801BF480", "0x801BEB36", "0x801C4444"),
+                ("0x801D7A2C", "0x801D79E0", "0x801D7A3C"),
+                ("0x801D9138", "0x801D912C", "0x801D9158"),
+                ("0x801D9164", "0x801D9158", "0x801D9184"),
+                ("0x801DAA28", "0x801DAA22", "0x801DAA32"),
+                ("0x801DAA76", "0x801DAA74", "0x801DAA9A"),
             ):
                 row = outcomes[candidate]
                 self.assertEqual((row["classification"], row["object_start"],
                                   row["object_end_exclusive"]), ("code-bounded", start, end))
+            for candidate, start, end in (
+                ("0x801CD524", "0x801CD524", "0x801CD525"),
+                ("0x801CD564", "0x801CD564", "0x801CD566"),
+                ("0x801CD884", "0x801CD884", "0x801CD885"),
+                ("0x801D95EA", "0x801D95EA", "0x801D95EC"),
+                ("0x801D95EE", "0x801D95EE", "0x801D95F0"),
+            ):
+                row = outcomes[candidate]
+                self.assertEqual((row["classification"], row["object_start"],
+                                  row["object_end_exclusive"]), ("direct-read-only", start, end))
 
     def test_read_requires_width_and_nonoverlapping_program_evidence(self):
         start = 0x80180010
