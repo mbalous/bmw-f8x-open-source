@@ -1,8 +1,8 @@
 # S55 research scripts
 
-Read-only Python tools for comparing SWFL packages, rendering charts, replaying
-priority-path logic, and auditing CSL-to-manual EU6 calibration transfers. None
-of these scripts emit flashable firmware.
+Read-only Python tools for comparing SWFL packages, replaying priority-path
+logic, and auditing CSL-to-manual EU6 calibration transfers. None of these
+scripts emit flashable firmware.
 
 Run any script directly from the repository root (for example,
 `python3 scripts/transfer/review_s55_transfer.py`) or as a module
@@ -16,13 +16,6 @@ Run any script directly from the repository root (for example,
   full-image references, and radiff reports.
 - `validate_s55_tail_fields.py`: independently validate stock integrity tail
   fields across all 15 calibration packages.
-
-### `charts/` — SVG chart generation
-
-- `render_comparison_charts.py`: render the three Base vs CS comparison SVGs in
-  `research/figures/`.
-- `render_manual_cs_charts.py`: render the three manual/DKG/CSL comparison SVGs
-  in `research/figures/`.
 
 ### `priority/` — Priority control path replay and probes
 

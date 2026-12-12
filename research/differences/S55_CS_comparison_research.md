@@ -20,8 +20,8 @@ supersede that decision.
 
 ## At a glance
 
-This is the DKG engine-path reference; see the [comparison charts](S55_base_cs_visual_comparison.md)
-and [request/selector trace](../driver-modes/S55_sport_torque_map_research.md).
+This is the DKG engine-path reference; see the
+[request/selector trace](../driver-modes/S55_sport_torque_map_research.md).
 
 The table below uses names and scales from the third-party XDF. They are
 **interpretations of calibration values**, not measured vehicle behavior.

@@ -52,12 +52,6 @@ rounding, map blending, other corrections and live operating conditions
 can change the result. The vertical axis is **map output**, not verified
 delivered torque.
 
-![Interpolated Comfort, Sport and non-AT Eco map curves at 400–1500 RPM](../figures/S55_pedal_lines_low.svg)
-
-![Interpolated Comfort, Sport and non-AT Eco map curves at 2000–3500 RPM](../figures/S55_pedal_lines_mid.svg)
-
-![Interpolated Comfort, Sport and non-AT Eco map curves at 4000–6500 RPM](../figures/S55_pedal_lines_high.svg)
-
 For example, at 3,000 RPM and common pedal inputs:
 
 | Pedal input % | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
