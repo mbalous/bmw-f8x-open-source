@@ -1,6 +1,9 @@
 /ghidra/S55_Ghidra.lock
 /ghidra/S55_Ghidra.lock~
 /ghidra/S55_Ghidra.rep/**/~journal*
+/ghidra/S55_Ghidra.rep/projectState
+/ghidra/S55_Ghidra.rep/user/~index.bak
 
 # python cache
+__pycache__/
 *.pyc

@@ -4,7 +4,7 @@
 
 - Identify each image or package by its exact software and calibration IDs,
   versions, gearbox and market before comparing it. The local full images
-  are DKG; the owner's reported manual EU6 calibration is `260a`.
+  are DKG; the stock Base Manual EU6 comparison baseline is `260a`.
 - Map SWFL binary segments using their XML source and target addresses;
   account for gaps and descriptor/signature segments. XML manifests use a
   default namespace. Full-image offsets correspond to target addresses minus
@@ -12,12 +12,12 @@
   `scripts/compare_s55_swfl.py` where applicable.
 - Distinguish program bytes from calibration bytes and bytes not covered by
   the packages. Matching identifiers or mapped bytes do not establish the
-  full image's origin or the bytes currently installed in the car.
+  full image's origin or the bytes installed on any particular DME.
 
 ## Research evidence and documentation
 
 - Distinguish observed bytes and traced code from third-party XDF labels,
-  inferred units, owner reports, live selector behavior and physical effects.
+  inferred units, live selector behavior and physical effects.
   Record assumptions, evidence and unresolved gaps; matching stored values
   do not prove which runtime paths execute or that a transfer is safe.
 - Document research findings as the work progresses. Update and improve

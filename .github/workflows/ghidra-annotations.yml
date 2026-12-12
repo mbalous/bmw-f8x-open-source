@@ -37,6 +37,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/classes" "$RUNNER_TEMP/project"
           javac -proc:none -cp "$classpath" -d "$RUNNER_TEMP/classes" \
             ghidra_scripts/S55ResearchAnnotations.java \
+            ghidra_scripts/S55PriorityInterpolationProbe.java \
+            ghidra_scripts/S55CalibrationReferences.java \
+            ghidra_scripts/S55CoolingReferences.java \
             .github/ghidra-tests/S55AnnotationsValidation.java \
             .github/ghidra-tests/S55AnnotationsReplayValidation.java
           printf '\0\0\0\0' > "$RUNNER_TEMP/synthetic.bin"
@@ -74,6 +77,26 @@ jobs:
             fi
             grep -Fq 'S55 annotation replay validation passed' "$log"
           done
+      - name: Check bounded priority probes and calibration references
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/priority-probes.log"
+          "$RUNNER_TEMP/ghidra_12.2_PUBLIC/support/analyzeHeadless" \
+            "$RUNNER_TEMP/project" S55_Ghidra -process CS.bin -noanalysis -readOnly \
+            -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts" \
+            -postScript S55PriorityInterpolationProbe.java \
+            -postScript S55CalibrationReferences.java \
+            "$GITHUB_WORKSPACE/bmw/510_S55_CSL_EU6_DKG_254.bin" \
+            "$RUNNER_TEMP/references.csv" \
+            801a73c8:801a73e2,801ac364:801ac482,801aca8c:801acac0,801b9dfc:801ba120,801baa70:801baab0,801bb6a4:801bb6a8,801d2c8a:801d2ca8 \
+            2>&1 | tee "$log"
+          if grep -Fq 'SCRIPT ERROR:' "$log"; then exit 1; fi
+          grep -Fq 'PASS: bounded helper probes' "$log"
+          grep -Fq 'PASS: verified stock memory' "$log"
+          cmp "$RUNNER_TEMP/references.csv" \
+            research/differences/s55-manual-csl-evidence/static-residual-references.csv
+          # A bounded PASS does not clear the separately reported state3 limitation.
 
   research:
     runs-on: ubuntu-latest

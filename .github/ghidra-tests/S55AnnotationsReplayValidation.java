@@ -53,7 +53,10 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
                     0x80357f20L, 0x80368df2L, 0x8013a9feL, 0x8034aa3aL, 0x8032c9a8L,
                     0x8012c042L, 0x8012c07aL, 0x8012c10eL, 0x8012c346L, 0x8012b826L,
                     0x8012ba10L, 0x803105c4L, 0x80310798L, 0x80148998L,
-                    0x802ccf22L, 0x800eb8c4L, 0x8033e076L, 0x80355384L}) {
+                    0x802ccf22L, 0x800eb8c4L, 0x8033e076L, 0x80355384L,
+                    0x801bb6a4L, 0x801440aaL, 0x80367fc4L, 0x8036bcacL,
+                    0x802b75c8L, 0x8024e660L, 0x802c7e0eL, 0x8027f3fcL,
+                    0x802ec15eL, 0x802ec0c8L, 0x80068b46L}) {
                 if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
                         BookmarkType.NOTE, "S55 priority dataflow") == null) {
                     throw new AssertionError("Missing priority bookmark at " + Long.toHexString(address));
@@ -64,6 +67,79 @@ public class S55AnnotationsReplayValidation extends GhidraScript {
     }
 
     private void verifyAnnotations() {
+        expectFunction(0x802884b4L, "LookupSigned16CurveSigned16Axis");
+        expectFunction(0x80288840L, "LookupSigned16CurveUnsigned16Axis");
+        expectLabel(0x801a73c8L, "signed_control_reference_curve");
+        expectLabel(0x801ac364L, "conditional_request_companion_10x12");
+        expectLabel(0x801b9e1eL, "request_matrix_slot01_u8_16x16");
+        expectLabel(0x801b9f1eL, "request_matrix_slot02_u8_16x16");
+        expectLabel(0x801ba01eL, "request_matrix_slot03_u8_16x16");
+        expectLabel(0x801baa45L, "request_matrix_column_knots_u8");
+        expectLabel(0x801baa78L, "request_matrix_row_knots_u8");
+        expectLabel(0x801baa88L, "request_record_first_u8_curve8");
+        expectLabel(0x801baa99L, "request_record_second_u8_curve8");
+        expectLabel(0x801849d4L, "conditional_accumulator_step_upper_s16");
+        expectLabel(0xd000babcL, "selected_cooling_candidate_with_other_writers");
+        expectLabel(0xd000c690L, "cooling_active_raw_selector");
+        expectLabel(0xd000c52cL, "cooling_error_filter_q16_state");
+        expectLabel(0x8018b00cL, "cooling_raw4_signed_input_threshold");
+        expectLabel(0x801aaf08L, "comfort_ramp_candidate_4x4");
+        expectLabel(0x801bb6a0L, "default_directory_counter_bytes");
+        expectLabel(0x801bb6a4L, "stock_calibration_subrange_additive_complement");
+        expectLabel(0x801cefa0L, "conditional_directory_s16_field");
+        expectLabel(0x801dbb5cL, "directory_word_copied_for_hex_formatter");
+        expectLabel(0x801cdc40L, "gate_a_u16_matrix5x4");
+        expectLabel(0x801b9d1eL, "gate_a_external_axis_u8_grid8x8");
+        for (long address : new long[] {0x802d2a1cL, 0x80072db4L}) {
+            if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
+                    BookmarkType.NOTE, "S55 research") == null) {
+                throw new IllegalStateException("Missing manual donor bookmark at " + toAddr(address));
+            }
+        }
+        expectLabel(0xd000aca2L, "scaled_input_to_cooling_request_and_target");
+        for (long address : new long[] {0x80266538L, 0x8026166cL, 0x80283362L,
+                0x80266044L, 0x80266242L, 0x8026518eL, 0x802619c2L, 0x80261bb6L,
+                0x80233db4L, 0x802610b0L}) {
+            if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
+                    BookmarkType.NOTE, "S55 research") == null) {
+                throw new IllegalStateException("Missing cooling bookmark at " + toAddr(address));
+            }
+        }
+        for (long address : new long[] {0x8025be32L, 0x8024e2acL, 0x8024e46cL, 0x802f5ec6L}) {
+            if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
+                    BookmarkType.NOTE, "S55 research") == null) {
+                throw new IllegalStateException("Missing dependency-group bookmark at " + toAddr(address));
+            }
+        }
+        expectLabel(0x801aca8cL, "signed_control_bound_curve");
+        expectLabel(0x801acaa6L, "signed_control_bound_companion_curve");
+        expectLabel(0x801d2c8aL, "embedded_variant_developer_label");
+        expectFunction(0x802305d4L, "InitializeShiftRelatedControlState");
+        expectFunction(0x802e74f4L, "UpdateConfigurationGatedEncodedState");
+        for (long address : new long[] {0x802306b8L, 0x802cfde8L, 0x802d18f0L, 0x802e7528L}) {
+            if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
+                    BookmarkType.NOTE, "S55 research") == null) {
+                throw new AssertionError("Missing shift selector bookmark at " + toAddr(address));
+            }
+        }
+        var codingClear = currentProgram.getBookmarkManager().getBookmark(toAddr(0x800bf6d8L),
+            BookmarkType.NOTE, "S55 priority dataflow");
+        if (codingClear == null || !codingClear.getComment().contains("including D0018DFC")) {
+            throw new AssertionError("Missing coding RAM clear bookmark");
+        }
+        for (long address : new long[] {0x801161f2L, 0x800ef542L, 0x80124c14L,
+                0x80138edaL, 0x80351028L, 0x80082746L, 0x80082df2L}) {
+            if (currentProgram.getBookmarkManager().getBookmark(toAddr(address),
+                    BookmarkType.NOTE, "S55 priority dataflow") == null) {
+                throw new AssertionError("Missing selector provenance bookmark at " + toAddr(address));
+            }
+        }
+        var state3 = currentProgram.getBookmarkManager().getBookmark(toAddr(0x802cd86cL),
+            BookmarkType.NOTE, "S55 priority dataflow");
+        if (state3 == null || !state3.getComment().contains("p-code truncates wide MUL") ||
+                !state3.getComment().contains("complete state-3 path not validated")) {
+            throw new AssertionError("Missing state3 tool limitation");
+        }
         expectStructure("S55TableHeader", 2, new int[] {0, 1},
             new String[] {"bAxis1_count", "bAxis2_count"}, new String[] {"byte", "byte"});
         expectStructure("S55AxisBracket", 4, new int[] {0, 1, 2},
