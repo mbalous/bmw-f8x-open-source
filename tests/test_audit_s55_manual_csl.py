@@ -16,7 +16,7 @@ class ManualCslAuditTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
-            summary = review.write_review(root / "bmw/swe/swfl", root / "bmw", review.XDF, output)
+            summary = review.write_review(root / "bmw-ecu-archive/psdzdata/swe/swfl", root / "bmw-ecu-archive/dme_bin", review.XDF, output)
             self.assertEqual(summary["payload_bytes"], 523264)
             self.assertEqual(summary["manual_vs_csl_different"], 13013)
             self.assertEqual(summary["outside_registered_storage_bytes"], 7322)

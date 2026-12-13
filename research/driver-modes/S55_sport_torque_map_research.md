@@ -380,7 +380,7 @@ python3 - <<'PY'
 from pathlib import Path
 from struct import unpack_from
 
-p = Path("bmw/swe/swfl")
+p = Path("bmw-ecu-archive/psdzdata/swe/swfl")
 ids = ("260a", "260b", "4911", "38a8", "38aa",
        "260c", "260d", "4913", "38ac", "38ae")
 d = {i: (p / f"swfl_0000{i}.bin.029_040_254").read_bytes() for i in ids}
@@ -576,8 +576,8 @@ from pathlib import Path
 import struct
 
 images = {
-    "Base": Path("bmw/510_S55_BG2_EU6_DKG_254.bin").read_bytes(),
-    "CS": Path("bmw/510_S55_CSL_EU6_DKG_254.bin").read_bytes(),
+    "Base": Path("bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin").read_bytes(),
+    "CS": Path("bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin").read_bytes(),
 }
 tables = (0x1AC63A, 0x1AC5A0, 0x1ABEC0, 0x1ABF5A,
           0x1AC6D4, 0x1AC7F2, 0x1ABFF4, 0x1AC112,
@@ -638,7 +638,7 @@ print("Base/CS selector code and state structures match; state cells verified")
 PY
 
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pD 0x36 @ 0x802D19AC; pD 0x76 @ 0x802D75AE; pD 0xB0 @ 0x802D788C; pD 0xB0 @ 0x802D7B84; pD 0x50 @ 0x802EA452' bmw/510_S55_BG2_EU6_DKG_254.bin
+  -c 'pD 0x36 @ 0x802D19AC; pD 0x76 @ 0x802D75AE; pD 0xB0 @ 0x802D788C; pD 0xB0 @ 0x802D7B84; pD 0x50 @ 0x802EA452' bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin
 ```
 
 The [manual build gates](../differences/S55_manual_CS_gap_analysis.md#remaining-closure-sequence)

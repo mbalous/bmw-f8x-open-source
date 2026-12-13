@@ -1,12 +1,12 @@
 # S55 Ghidra annotations
 
-The repository includes `ghidra/S55_Ghidra.gpr` and its sibling
-`ghidra/S55_Ghidra.rep` database. Save research changes in this project when
+The repository includes `bmw-ecu-archive/ghidra/S55_Ghidra.gpr` and its sibling
+`bmw-ecu-archive/ghidra/S55_Ghidra.rep` database. Save research changes in this project when
 possible; a `.gar` is an optional backup, not required to open it.
 
 The project contains `Base.bin` and `CS.bin`,
-corresponding to `bmw/510_S55_BG2_EU6_DKG_254.bin` and
-`bmw/510_S55_CSL_EU6_DKG_254.bin`. Ghidra stores the original import paths as
+corresponding to `bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin` and
+`bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin`. Ghidra stores the original import paths as
 metadata; those paths may not exist on another machine and are not needed to
 open the saved programs. Use Ghidra 12.2 for the saved project; Ghidra 11.4.2
 cannot open its newer-format programs.
@@ -63,7 +63,7 @@ programs. It checks their import hashes against the matching full images and
 verifies representative saved annotations, the signature and locals before
 replaying the script twice. The repository's saved project is not modified.
 
-To reapply the annotations, import either matching full image from `bmw/`
+To reapply the annotations, import either matching full image from `bmw-ecu-archive/dme_bin/`
 into Ghidra as TriCore little-endian (`tricore:LE:32:default`), with image base
 `0x80000000`, and run analysis. Open the program, add `ghidra_scripts` to the
 Ghidra Script Manager's script directories, run `S55ResearchAnnotations.java`,
@@ -93,7 +93,7 @@ of decompiler engines or correctness.
 ```sh
 timeout 90s r2 -q -a tricore -b 32 -m 0x80000000 -e scr.color=0 \
   -c 'pdgss;e r2ghidra.timeout=0;af @ 0x802cb9de;pdgo @ 0x802cb9de;q' \
-  bmw/510_S55_CSL_EU6_DKG_254.bin
+  bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin
 ```
 
 In this installation, setting the plugin timeout to `60` after loading it
@@ -130,7 +130,7 @@ For a disposable headless import with Ghidra 12.2, from the repository root:
 ```sh
 project_dir=$(mktemp -d /tmp/s55-priority-emu-XXXXXXXX)
 /home/mb/ghidra_12.2_PUBLIC/support/analyzeHeadless "$project_dir" EmuProbe \
-  -import "$PWD/bmw/510_S55_CSL_EU6_DKG_254.bin" \
+  -import "$PWD/bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin" \
   -loader BinaryLoader -loader-baseAddr 0x80000000 \
   -processor tricore:LE:32:default -noanalysis \
   -scriptPath "$PWD/ghidra_scripts" -postScript S55PriorityInterpolationProbe.java \
@@ -178,7 +178,7 @@ separate writable output directory:
 "$GHIDRA_HOME/support/analyzeHeadless" "$project_copy" S55_Ghidra \
   -process CS.bin -noanalysis -readOnly -scriptPath "$PWD/ghidra_scripts" \
   -postScript S55CalibrationReferences.java \
-  "$PWD/bmw/510_S55_CSL_EU6_DKG_254.bin" "$scratch/references.csv"
+  "$PWD/bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin" "$scratch/references.csv"
 python3 scripts/transfer/classify_s55_object_bounds.py \
   --references "$scratch/references.csv" --output-dir "$scratch"
 ```

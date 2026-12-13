@@ -3,7 +3,7 @@
 ## Comparison with local binaries
 
 The file names in the table are the original analysis aliases; the corresponding
-images are in `bmw/` under their embedded variant labels with a `.bin` suffix.
+images are in `bmw-ecu-archive/dme_bin/` under their embedded variant labels with a `.bin` suffix.
 All four 4 MiB files contain the same bootloader and software identifiers
 shown below. Their embedded calibration identifiers differ:
 
@@ -158,8 +158,8 @@ import struct
 import xml.etree.ElementTree as ET
 
 names = ("510_S55_BG2_EU6_DKG_254.bin", "510_S55_Comp_EU6_DKG_254.bin")
-images = {name: (Path("bmw") / name).read_bytes() for name in names}
-packages = Path("bmw/swe/swfl")
+images = {name: (Path("bmw-ecu-archive/dme_bin") / name).read_bytes() for name in names}
+packages = Path("bmw-ecu-archive/psdzdata/swe/swfl")
 covered = bytearray(len(images[names[0]]))
 for ident, version in (("1a84", "029_040_001"), ("260b", "029_040_254"),
                        ("38aa", "029_040_254")):
@@ -189,7 +189,7 @@ print("Bytes outside 1a84 + 260b segments:", covered.count(0))
 base = images[names[0]]
 ranges = ((0, 0x20000), (0x17FC00, 0x17FD00), (0x1FFC00, 0x1FFD00),
           (0x200000, 0x220000), (0x3FFC00, 0x3FFD00))
-for path in sorted(Path("bmw").glob("*.bin")):
+for path in sorted(Path("bmw-ecu-archive/dme_bin").glob("*.bin")):
     image = path.read_bytes()
     assert len(image) == len(base)
     print(path.name, "uncovered ranges match Base:",

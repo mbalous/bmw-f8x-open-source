@@ -16,7 +16,7 @@ engine donor on common program `1a84-029.040.001`).
 - [x] Reconcile all 3,153 uncatalogued candidate bytes (`0` unresolved: `2,904` code-bounded, `248` standalone direct-read-only, `1` integrity byte `0x801B7C54`).
 - [x] Audit all 248 `direct-read-only` bytes (149 constant-address + 10 directory/descriptor scalar sites) to rule out hidden enclosing arrays/tables.
 - [x] Pin object bounds and `1a84` program anchors in `scripts/transfer/classify_s55_object_bounds.py` and `s55-manual-csl-evidence/transfer/uncatalogued-object-classification.csv`.
-- [x] Save identified lookup/cache helpers in `ghidra/S55_Ghidra.gpr` (`/CS.bin`).
+- [x] Save identified lookup/cache helpers in `bmw-ecu-archive/ghidra/S55_Ghidra.gpr` (`/CS.bin`).
 
 ## Gate D — Offline Functional Dependency-Group Review (`Offline Complete`)
 
@@ -25,7 +25,7 @@ engine donor on common program `1a84-029.040.001`).
 - [x] **Group 3 — Torque Request / Load / Limiting (`retain-260a`):** Retain all 6 mixed objects. Proved `[a0-0x17CC]` has a single writer (`0x802FCB1A`) and `0x801A7BEE`/`0x801A7D02` (`5500 -> 6500`) feed `[a0-6108] -> [a0-6110]/[a0-6106]` primary torque ceiling.
 - [x] **Group 4 — Ignition / Knock / Protection (`retain-260a`):** Confirmed `0x801B3E76` (`120 -> 16`) and `0x801B3D70` store unconditionally before the cleared `0x801B2F7C` gate (`0` in both stocks).
 - [x] **Group 5 — Start Fueling / Catalyst / OBD (`retain-260a`):** Traced `0x801A1A80` (`2535 -> 7605`, sole reader `0x802C372A`), `0x801849D4` (`200 -> 75`, `0x8024E2A8` -> `D000B5B6` + 4 OBD/catalyst readers), and all 23 `D0000A74` references (including six monitor channels `0x80304168..0x80306258`).
-- [x] Pin all Gate D anchors and `scheduler_partition` proof in `scripts/transfer/review_s55_dependency_groups.py`, `dependency-group-review.json`, and `ghidra/S55_Ghidra.gpr`.
+- [x] Pin all Gate D anchors and `scheduler_partition` proof in `scripts/transfer/review_s55_dependency_groups.py`, `dependency-group-review.json`, and `bmw-ecu-archive/ghidra/S55_Ghidra.gpr`.
 
 ---
 

@@ -1,0 +1,29 @@
+name: Checkout the ECU archive
+description: Fetch the pinned private archive with its read-only deploy key.
+inputs:
+  ssh-key:
+    description: Private half of the archive read-only deploy key.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ARCHIVE_SSH_KEY: ${{ inputs.ssh-key }}
+      run: |
+        set -euo pipefail
+        if [[ -z "$ARCHIVE_SSH_KEY" ]]; then
+          echo "::error::BMW_ECU_ARCHIVE_SSH_KEY must be configured for this workflow."
+          exit 1
+        fi
+
+        umask 077
+        auth=$(mktemp -d "$RUNNER_TEMP/ecu-archive-auth.XXXXXXXX")
+        trap 'rm -f -- "$auth/key" "$auth/known_hosts"; rmdir -- "$auth"' EXIT
+        printf '%s\n' "$ARCHIVE_SSH_KEY" > "$auth/key"
+        unset ARCHIVE_SSH_KEY
+        printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$auth/known_hosts"
+
+        GIT_SSH_COMMAND="ssh -F /dev/null -i \"$auth/key\" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=\"$auth/known_hosts\"" \
+          git -c url.git@github.com:mbalous/bmw-ecu-archive.insteadOf=https://github.com/mbalous/bmw-ecu-archive \
+          submodule update --init -- bmw-ecu-archive

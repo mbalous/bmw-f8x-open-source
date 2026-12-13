@@ -1,9 +1,3 @@
-/ghidra/S55_Ghidra.lock
-/ghidra/S55_Ghidra.lock~
-/ghidra/S55_Ghidra.rep/**/~journal*
-/ghidra/S55_Ghidra.rep/projectState
-/ghidra/S55_Ghidra.rep/user/~index.bak
-
 # python cache
 __pycache__/
 *.pyc
@@ -14,5 +8,5 @@ __pycache__/
 /research/general/S55_DME_security_access_and_programming.md
 /research/driver-modes/telemetry/raw/
 
-# Local copies of packages already tracked under bmw/swe/swfl/
+# Local copies of packages already tracked in the archive
 /scripts/s55_psdz/

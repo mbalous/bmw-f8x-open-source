@@ -39,7 +39,7 @@ for the distinction between those names, XDF labels, and traced selector codes.
 ## `active_sound/` — Active Sound / DME DID `0x5FFD`
 
 - [S55_BM3_ASD_DID_5FFD_research.md](active_sound/S55_BM3_ASD_DID_5FFD_research.md):
-  ENET/HSFZ analysis of two local, untracked BM3 captures,
+  ENET/HSFZ analysis of two BM3 captures in the private archive,
   traced stock S55 DME DID `0x5FFD` NVRAM/RAM/`CW_SOUND` path, and replication
   instructions.
 

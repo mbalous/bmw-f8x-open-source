@@ -509,7 +509,7 @@ def gate_a_rows(baseline, reviewed):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--swfl", type=Path, default=ROOT / "bmw/swe/swfl")
+    parser.add_argument("--swfl", type=Path, default=ROOT / "bmw-ecu-archive/psdzdata/swe/swfl")
     parser.add_argument("--map", type=Path, default=EVIDENCE / "calibration-five-way-map.csv")
     parser.add_argument("--references", type=Path, default=EVIDENCE / "uncatalogued-direct-reads.csv",
                         help="full CSL Ghidra reference export or its retained fixed-read subset")

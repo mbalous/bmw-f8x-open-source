@@ -8,12 +8,20 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/checkout-archive
+        with:
+          ssh-key: ${{ secrets.BMW_ECU_ARCHIVE_SSH_KEY }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -40,6 +48,8 @@ jobs:
             ghidra_scripts/S55PriorityInterpolationProbe.java \
             ghidra_scripts/S55CalibrationReferences.java \
             ghidra_scripts/S55CoolingReferences.java \
+            ghidra_scripts/S55ShiftSelectorAnnotations.java \
+            ghidra_scripts/S55ShiftSelectorProbe.java \
             .github/ghidra-tests/S55AnnotationsValidation.java \
             .github/ghidra-tests/S55AnnotationsReplayValidation.java
           printf '\0\0\0\0' > "$RUNNER_TEMP/synthetic.bin"
@@ -60,11 +70,11 @@ jobs:
           set -euo pipefail
           ghidra="$RUNNER_TEMP/ghidra_12.2_PUBLIC"
           mkdir -p "$RUNNER_TEMP/project"
-          cp -a ghidra/S55_Ghidra.gpr ghidra/S55_Ghidra.rep "$RUNNER_TEMP/project/"
+          cp -a bmw-ecu-archive/ghidra/S55_Ghidra.gpr bmw-ecu-archive/ghidra/S55_Ghidra.rep "$RUNNER_TEMP/project/"
           for program in Base CS; do
             case "$program" in
-              Base) image="$GITHUB_WORKSPACE/bmw/510_S55_BG2_EU6_DKG_254.bin" ;;
-              CS) image="$GITHUB_WORKSPACE/bmw/510_S55_CSL_EU6_DKG_254.bin" ;;
+              Base) image="$GITHUB_WORKSPACE/bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin" ;;
+              CS) image="$GITHUB_WORKSPACE/bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin" ;;
             esac
             log="$RUNNER_TEMP/$program-replay.log"
             "$ghidra/support/analyzeHeadless" "$RUNNER_TEMP/project" S55_Ghidra \
@@ -77,6 +87,21 @@ jobs:
             fi
             grep -Fq 'S55 annotation replay validation passed' "$log"
           done
+      - name: Replay the stock shift selector
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/shift-selector.log"
+          "$RUNNER_TEMP/ghidra_12.2_PUBLIC/support/analyzeHeadless" \
+            "$RUNNER_TEMP/project" S55_Ghidra -process Stock260aMapped.hex -noanalysis -readOnly \
+            -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts" \
+            -postScript S55ShiftSelectorAnnotations.java \
+            -postScript S55ShiftSelectorProbe.java 2>&1 | tee "$log"
+          if grep -Fq 'SCRIPT ERROR:' "$log"; then
+            exit 1
+          fi
+          grep -Fq 'S55 shift selector annotations applied: stock' "$log"
+          grep -Fq 'S55 shift replay passed: 60 cases, stock' "$log"
       - name: Check bounded priority probes and calibration references
         shell: bash
         run: |
@@ -87,7 +112,7 @@ jobs:
             -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts" \
             -postScript S55PriorityInterpolationProbe.java \
             -postScript S55CalibrationReferences.java \
-            "$GITHUB_WORKSPACE/bmw/510_S55_CSL_EU6_DKG_254.bin" \
+            "$GITHUB_WORKSPACE/bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin" \
             "$RUNNER_TEMP/references.csv" \
             801a73c8:801a73e2,801ac364:801ac482,801aca8c:801acac0,801b9dfc:801ba120,801baa70:801baab0,801bb6a4:801bb6a8,801d2c8a:801d2ca8 \
             2>&1 | tee "$log"
@@ -103,6 +128,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/checkout-archive
+        with:
+          ssh-key: ${{ secrets.BMW_ECU_ARCHIVE_SSH_KEY }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -110,7 +140,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check SWFL comparison against the images
         run: |
-          python scripts/swfl/compare_s55_swfl.py bmw/swe/swfl \
+          python scripts/swfl/compare_s55_swfl.py bmw-ecu-archive/psdzdata/swe/swfl \
             --radiff research/differences/Base_vs_CS.radiff.txt \
-            --reference bmw/510_S55_BG2_EU6_DKG_254.bin \
+            --reference bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin \
             --cross-market

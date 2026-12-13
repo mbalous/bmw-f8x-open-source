@@ -15,7 +15,7 @@ from scripts.priority.replay_s55_priority_tables import TABLES, compare_objects,
 class PriorityVariantComparisonTests(unittest.TestCase):
     def test_six_way_comparison_and_saved_tables(self):
         root = Path(__file__).resolve().parents[1]
-        directory = root / "bmw/swe/swfl"
+        directory = root / "bmw-ecu-archive/psdzdata/swe/swfl"
         saved = root / "research/differences/s55-manual-csl-evidence"
         packages, objects, rows = compare_variants(directory)
         self.assertEqual((packages["38b0"]["gearbox"], packages["38b0"]["market"]),
@@ -41,7 +41,7 @@ class PriorityVariantComparisonTests(unittest.TestCase):
                 self.assertEqual((output / name).read_bytes(), (saved / "priority" / name).read_bytes())
 
     def test_candidate_cells_include_extra_high_bytes_and_hybrids(self):
-        directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
+        directory = Path(__file__).resolve().parents[1] / "bmw-ecu-archive/psdzdata/swe/swfl"
         _, _, conflicts = compare_variants(directory)
         rows = list(candidate_rows(directory, conflicts))
         self.assertEqual(len(rows), 41)
@@ -65,7 +65,7 @@ class PriorityVariantComparisonTests(unittest.TestCase):
         self.assertTrue(all(row["candidate"].endswith("provisional only") for row in rows))
 
     def test_all_combinations_match_existing_replay_for_shared_scenarios(self):
-        directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
+        directory = Path(__file__).resolve().parents[1] / "bmw-ecu-archive/psdzdata/swe/swfl"
         rows = list(combination_rows(directory))
         self.assertEqual(len(rows), 5 * 16)
         csl, manual = (load_tables(directory, key) for key in ("4911", "260a"))

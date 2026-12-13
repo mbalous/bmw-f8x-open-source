@@ -29,7 +29,7 @@ class PriorityTableReplayTest(unittest.TestCase):
             dynamic_step_factor(True, 7, 0, 3, 1, 1, 1)
 
     def test_selector_stock_domain_and_lower_brackets(self):
-        directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
+        directory = Path(__file__).resolve().parents[1] / "bmw-ecu-archive/psdzdata/swe/swfl"
         rows = list(path_rows(directory))
         self.assertEqual([row["enable_mask"] for row in rows],
                          ["0x1843"] * 2 + ["0x1B53"] * 4)
@@ -88,7 +88,7 @@ class PriorityTableReplayTest(unittest.TestCase):
                 normalize_index(value, 0, 8)
 
     def test_manual_classifier_zero_shared_endpoints_and_fallback(self):
-        directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
+        directory = Path(__file__).resolve().parents[1] / "bmw-ecu-archive/psdzdata/swe/swfl"
         binary, _, spans = package_layout(directory, "260a")
         record = read_mapped(binary, spans, CLASSIFIER, 0x66)
         windows = classifier_windows(record)
@@ -117,7 +117,7 @@ class PriorityTableReplayTest(unittest.TestCase):
                 self.assertEqual(classifier_windows(actual), dkg_windows)
 
     def test_reports_cover_complete_source_domain_and_all_objects(self):
-        directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
+        directory = Path(__file__).resolve().parents[1] / "bmw-ecu-archive/psdzdata/swe/swfl"
         rows = list(evidence_rows(directory))
         for package in ("260a", "260b", "38a8", "38aa", "260c", "260d",
                         "38ac", "38ae", "4911", "4913"):
@@ -148,7 +148,7 @@ class PriorityTableReplayTest(unittest.TestCase):
                 self.assertEqual((output / name).read_bytes(), (saved / name).read_bytes())
 
     def test_exact_knots_and_signed_interpolation_on_stock(self):
-        directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
+        directory = Path(__file__).resolve().parents[1] / "bmw-ecu-archive/psdzdata/swe/swfl"
         expected = {
             "260a": (167, 346, 150, 130, 156),
             "260b": (17, 346, 140, 70, 11),
@@ -165,7 +165,7 @@ class PriorityTableReplayTest(unittest.TestCase):
                 )
 
     def test_state1_low_byte_conflicts_are_not_complete_cells(self):
-        directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
+        directory = Path(__file__).resolve().parents[1] / "bmw-ecu-archive/psdzdata/swe/swfl"
         manual, dkg, csl = (load_tables(directory, package)[0x801A6658]
                             for package in ("260a", "260b", "4911"))
         offsets = [offset for offset in range(24, 144, 2)
@@ -197,7 +197,7 @@ class PriorityTableReplayTest(unittest.TestCase):
         self.assertEqual(results, [(2, 170, 120, 120), (2, 190, 120, 120)])
 
     def test_comparison_isolates_whole_objects_and_preserves_unselected_branch(self):
-        directory = Path(__file__).resolve().parents[1] / "bmw/swe/swfl"
+        directory = Path(__file__).resolve().parents[1] / "bmw-ecu-archive/psdzdata/swe/swfl"
         csl, manual = (load_tables(directory, identifier) for identifier in ("4911", "260a"))
 
         def cases(bit, prior, **kwargs):

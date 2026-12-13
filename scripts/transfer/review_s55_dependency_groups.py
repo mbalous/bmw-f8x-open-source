@@ -533,7 +533,7 @@ def review(packages):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--swfl", type=Path, default=ROOT / "bmw/swe/swfl")
+    parser.add_argument("--swfl", type=Path, default=ROOT / "bmw-ecu-archive/psdzdata/swe/swfl")
     parser.add_argument("--output", type=Path, default=EVIDENCE / "dependency-group-review.json")
     args = parser.parse_args()
     args.output.write_text(json.dumps(review(args.swfl), indent=2) + "\n", encoding="utf-8")

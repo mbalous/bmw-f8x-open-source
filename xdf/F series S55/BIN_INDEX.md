@@ -3,6 +3,9 @@
 Every file ID in this folder has three files:
 
 - `<ID>.xdf` - the TunerPro definition.
+The paired images are under `bmw-ecu-archive/dme_bin/xdf-companions/` in
+the initialized archive submodule; only the XDF definitions live here.
+
 - `<ID>_original.bin` - 4 MiB full-flash image (Bosch MEVD17.2.G DME).
 - `<ID>_MapSwitchBase.bin` - the same image with one contiguous ~44 KB block of
   the calibration area rewritten (see [MapSwitchBase](#mapswitchbase)).

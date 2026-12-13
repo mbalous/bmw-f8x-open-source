@@ -128,7 +128,7 @@ def validation_rows(directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--swfl", type=Path, default=Path("bmw/swe/swfl"))
+    parser.add_argument("--swfl", type=Path, default=Path("bmw-ecu-archive/psdzdata/swe/swfl"))
     parser.add_argument("--csv", type=Path, help="Write validation evidence only, not a calibration")
     args = parser.parse_args()
     rows = list(validation_rows(args.swfl))

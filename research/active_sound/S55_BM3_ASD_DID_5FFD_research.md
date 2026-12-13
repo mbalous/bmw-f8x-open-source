@@ -7,14 +7,15 @@ ENET/HSFZ.
 
 ## Provenance and Scope
 
-The raw captures are kept local because they contain a vehicle identifier.
+The raw captures contain a vehicle identifier and are held in the private
+archive rather than tracked directly in the research repository.
 
 | Artifact | Identity / Scope | SHA-256 |
 | --- | --- | --- |
-| `research/active_sound/bm3_asd_enable.pcapng` | ENET/HSFZ TCP port `6801` capture (`169.254.1.1:54558` ↔ `169.254.64.104:6801`), 34 packets | `035aedea57b7e9c93a41c045ce84b5d93b5750dddd58162f5b082f8939acfac0` |
-| `research/active_sound/bm3_asd_disable.pcapng` | ENET/HSFZ TCP port `6801` capture (`169.254.1.1:54558` ↔ `169.254.64.104:6801`), 26 packets | `1eb8c2b19b2a0e973193ef6ee61f058dfcd7bc0d7d1e2cad0670c66f19047d6c` |
-| `bmw/510_S55_CSL_EU6_DKG_254.bin` | Stock S55 CSL EU6 DKG full image (`0x80000000`–`0x803fffff`, 4 MiB) | `18c4fea5992e46c8582c316d564383753c8761237ee5f0179467820fdff82f89` |
-| `bmw/510_S55_BG2_EU6_DKG_254.bin`, `Comp`, `GTS` | Stock S55 EU6 DKG full images used to cross-check DID `0x5FFD` tables/handlers and `CW_SOUND` | See `research/general/S55_vehicle_DME_identifiers.md` |
+| `bmw-ecu-archive/bootmod3_dumps/bm3_asd_enable.pcapng` | ENET/HSFZ TCP port `6801` capture (`169.254.1.1:54558` ↔ `169.254.64.104:6801`), 34 packets | `035aedea57b7e9c93a41c045ce84b5d93b5750dddd58162f5b082f8939acfac0` |
+| `bmw-ecu-archive/bootmod3_dumps/bm3_asd_disable.pcapng` | ENET/HSFZ TCP port `6801` capture (`169.254.1.1:54558` ↔ `169.254.64.104:6801`), 26 packets | `1eb8c2b19b2a0e973193ef6ee61f058dfcd7bc0d7d1e2cad0670c66f19047d6c` |
+| `bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin` | Stock S55 CSL EU6 DKG full image (`0x80000000`–`0x803fffff`, 4 MiB) | `18c4fea5992e46c8582c316d564383753c8761237ee5f0179467820fdff82f89` |
+| `bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin`, `Comp`, `GTS` | Stock S55 EU6 DKG full images used to cross-check DID `0x5FFD` tables/handlers and `CW_SOUND` | See `research/general/S55_vehicle_DME_identifiers.md` |
 
 ---
 
@@ -109,7 +110,7 @@ Sending `22 5F FD` to DME `0x12` therefore reads back the active state (`62 5F F
 ### 2.3 Exact RAM Propagation and Sole Stock Consumer
 
 Exhaustive scans of all TriCore absolute (`ABS`), `a0`-relative (`BOL`), and literal
-pointer references in `bmw/510_S55_CSL_EU6_DKG_254.bin` trace the entire signal chain:
+pointer references in `bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin` trace the entire signal chain:
 
 ```text
 NVRAM (block 6, offset 91, ID 214)

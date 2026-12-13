@@ -194,7 +194,7 @@ def write_reports(directory, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--swfl", type=Path, default=Path("bmw/swe/swfl"))
+    parser.add_argument("--swfl", type=Path, default=Path("bmw-ecu-archive/psdzdata/swe/swfl"))
     parser.add_argument("--output-dir", type=Path,
                         default=Path("research/differences/s55-manual-csl-evidence/priority"))
     args = parser.parse_args()

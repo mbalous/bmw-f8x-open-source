@@ -18,7 +18,7 @@ from scripts.swfl.validate_s55_tail_fields import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRECTORY = ROOT / "bmw/swe/swfl"
+DIRECTORY = ROOT / "bmw-ecu-archive/psdzdata/swe/swfl"
 
 
 def stock_main(identifier):

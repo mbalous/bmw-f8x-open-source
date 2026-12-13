@@ -2,7 +2,8 @@
 
 ## Architecture
 
-- `bmw/` holds full-image references and SWFL packages. The Python tools
+- The `bmw-ecu-archive/` submodule holds full-image references in `dme_bin/`
+  and SWFL packages in `psdzdata/swe/swfl/`. The Python tools
   use the XML-backed mappings in `scripts/swfl/` to compare bytes;
   `scripts/priority/` models traced lookup and control-path behavior, and
   `scripts/transfer/` uses those mappings and models to audit the Manual
@@ -67,7 +68,7 @@ markers and reject script errors even if `analyzeHeadless` exits zero.
   ```sh
   timeout 90s r2 -q -a tricore -b 32 -m 0x80000000 -e scr.color=0 \
     -c 'pdgss;e r2ghidra.timeout=0;af @ 0x802cb9de;pdgo @ 0x802cb9de;q' \
-    bmw/510_S55_CSL_EU6_DKG_254.bin
+    bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin
   ```
 
 - Load the plugin before setting its options. A nonzero plugin timeout
@@ -82,7 +83,7 @@ markers and reject script errors even if `analyzeHeadless` exits zero.
 
 ## Ghidra annotations
 
-- Save research changes in the repository's `ghidra/S55_Ghidra.gpr`
+- Save research changes in the repository's `bmw-ecu-archive/ghidra/S55_Ghidra.gpr`
   project (including its `.rep` database) whenever it can be opened safely.
   If a lock requires a working copy, preserve it and merge the new work
   into the repository project when possible; an archive is not the primary

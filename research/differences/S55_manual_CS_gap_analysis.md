@@ -535,8 +535,8 @@ image diff and public reference:
 
 ```sh
 python3 scripts/transfer/review_s55_transfer.py
-python3 scripts/swfl/compare_s55_swfl.py bmw/swe/swfl \
-  --reference 'xdf/F series S55/00001A841D2801_original.bin' \
+python3 scripts/swfl/compare_s55_swfl.py bmw-ecu-archive/psdzdata/swe/swfl \
+  --reference 'bmw-ecu-archive/dme_bin/xdf-companions/00001A841D2801_original.bin' \
   --radiff research/differences/Base_vs_CS.radiff.txt \
   --cross-market
 ```
@@ -548,8 +548,8 @@ Only the historical audit requires the external
 (SHA-256 `b613f6ab706d25887e0a39b8deb047b1a8343a0c0e9cd96f672cdf716eac3560`):
 
 ```sh
-python3 scripts/transfer/audit_s55_manual_csl.py bmw/swe/swfl --images bmw \
+python3 scripts/transfer/audit_s55_manual_csl.py bmw-ecu-archive/psdzdata/swe/swfl --images bmw-ecu-archive/dme_bin \
   --xdf /path/to/pinned/00001A841D2801.xdf \
-  --reference 'xdf/F series S55/00001A841D2801_original.bin' \
+  --reference 'bmw-ecu-archive/dme_bin/xdf-companions/00001A841D2801_original.bin' \
   --output-dir /path/to/existing/report
 ```

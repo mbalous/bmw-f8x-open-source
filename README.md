@@ -8,10 +8,24 @@ whose bounds are traced but whose transfer dependencies are still open.
 `python3 scripts/transfer/review_s55_transfer.py` regenerates the evidence;
 `--require-ready` returns nonzero while blocked. Neither emits firmware.
 
+## Checkout
+
+Use a Git version with SHA-256 support and credentials that can read both
+private repositories:
+
+```sh
+git clone --recurse-submodules https://github.com/mbalous/s55-research.git
+```
+
+Previous SHA-1 checkouts must be recloned, not pulled. If an existing
+SHA-256 checkout lacks the archive, or the pin changes, run
+`git submodule update --init --recursive` from the repository root.
+
 ## Repository layout
 
-- [`bmw/`](bmw/): full firmware images and software packages.
-- [`ghidra/`](ghidra/): saved Ghidra project and its database.
+- [`bmw-ecu-archive/`](bmw-ecu-archive/): private submodule with full images in
+  `dme_bin/`, software packages in `psdzdata/`, and the saved Ghidra project
+  in `ghidra/`.
 - [`ghidra_scripts/`](ghidra_scripts/): annotation, probe, and reference-export
   scripts ([guide](ghidra_scripts/README.md)).
 - [`research/`](research/): research notes ([index](research/README.md)) and
@@ -23,8 +37,8 @@ whose bounds are traced but whose transfer dependencies are still open.
   [BMW-XDFs fork](https://github.com/mbalous/BMW-XDFs) at revision
   `bc6e33c1b1716a1a30e265ae8a8f25244f20016e`. The local
   [binary index](xdf/F%20series%20S55/BIN_INDEX.md)
-  identifies the tracked paired S55 binaries (all US manual, not EU6 manual
-  references; `MapSwitchBase` images are modified).
+  identifies the paired S55 binaries in the archive (all US manual, not EU6
+  manual references; `MapSwitchBase` images are modified).
 
 ## Research
 
@@ -42,7 +56,7 @@ whose bounds are traced but whose transfer dependencies are still open.
 
 ## BMW software packages
 
-The `bmw/swe/swfl/` directory contains one S55 program package,
+The `bmw-ecu-archive/psdzdata/swe/swfl/` directory contains one S55 program package,
 `00001a84-029.040.001`, and 15 calibration packages, all version
 `029.040.254`:
 
@@ -64,12 +78,14 @@ Each package has a `.bin.<version>` payload, an `.xml.<version>` manifest,
 and an empty `.bsw.<version>` companion. These packages do not establish the
 car's current software or suitability for flashing.
 
-The full-image binaries are in [`bmw/`](bmw/). Open
-[`ghidra/S55_Ghidra.gpr`](ghidra/S55_Ghidra.gpr) alongside its required
-`ghidra/S55_Ghidra.rep/` directory in Ghidra 12.2. Its `Base.bin` and `CS.bin`
-programs correspond to the BG2 and CSL full images, respectively. The
+In the archive, open `ghidra/S55_Ghidra.gpr` alongside its required
+`ghidra/S55_Ghidra.rep/` directory in Ghidra 12.2. Its `Base.bin` and
+`CS.bin` programs correspond to the BG2 and CSL full images in `dme_bin/`. The
 [Ghidra annotation script](ghidra_scripts/README.md) can replay selected
-research names on matching imports.
+research names on matching imports. Commit changes to the saved project in
+the archive first, push that commit, then update the submodule pin here.
 
 GitHub Actions checks annotation replay on copies of the saved programs,
 runs the Python tests, and validates the SWFL mappings and image comparisons.
+It reads the private archive via the `BMW_ECU_ARCHIVE_SSH_KEY` repository
+secret, which must correspond to an archive deploy key without write access.

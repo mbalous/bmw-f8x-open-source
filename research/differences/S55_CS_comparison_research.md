@@ -65,8 +65,8 @@ each line gives the Base offset and bytes, then the CS bytes and offset.
 
 Ghidra 12.2 was also used through its MCP with the
 `tricore:LE:32:default` language. The reusable local project is
-`ghidra/S55_Ghidra.gpr`, with its required sibling
-`ghidra/S55_Ghidra.rep` directory. Both images reopen at the working base below
+`bmw-ecu-archive/ghidra/S55_Ghidra.gpr`, with its required sibling
+`bmw-ecu-archive/ghidra/S55_Ghidra.rep` directory. Both images reopen at the working base below
 with 5,542 discovered functions each. Ghidra reports no analysis currently
 running, but does not mark either raw image as fully analyzed. The project
 is a reusable starting point, not a fully recovered source-level
@@ -113,11 +113,11 @@ Bytes at `0x1FFD0D–0x1FFD8B` also differ; their purpose has not been verified.
 
 ## BM3 CS revmatch dump versus stock `4911`
 
-The BM3 dumps and their source captures are local artifacts, not tracked
-files.
+The BM3 dumps and their source captures are held in the private ECU
+archive, not tracked directly in the research repository.
 
-`bm3dumps/bm3_flash_cs_revmatch.calibration.bin` and the stock
-`bmw/swe/swfl/swfl_00004911.bin.029_040_254` are each 524,032 bytes. The dump
+`bmw-ecu-archive/bootmod3_dumps/bm3_flash_cs_revmatch.calibration.bin` and the stock
+`bmw-ecu-archive/psdzdata/swe/swfl/swfl_00004911.bin.029_040_254` are each 524,032 bytes. The dump
 is not an offset-preserving copy of `4911` with a small rev-match edit.
 Its descriptor contains the following fields, decoded with the same byte
 layout as the stock descriptor:
@@ -174,7 +174,7 @@ and `90a00986d2aacab30499e23eda8ef626fb2cefb0e4cb9d0951c4cfc9e2485aa7`
 
 ## BM3 M2 CS versus BM3 CS
 
-`bm3dumps/bm3m2csflash-same-revmatch.calibration.bin` has SHA-256
+`bmw-ecu-archive/bootmod3_dumps/bm3m2csflash-same-revmatch.calibration.bin` has SHA-256
 `94a709b063c2e2da7cd5e8e92d5e8be2dd80ee35b197c5ee9a8caa96e6df9986`.
 It is the same size as the BM3 CS dump and shares its descriptor IDs,
 `500_S55_BG2_EU6_DKG_239` text, signature-field bytes and stored CVN bytes
@@ -951,7 +951,7 @@ from pathlib import Path
 from struct import unpack_from
 
 base, cs = (Path(name).read_bytes() for name in (
-    "bmw/510_S55_BG2_EU6_DKG_254.bin", "bmw/510_S55_CSL_EU6_DKG_254.bin"))
+    "bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin", "bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin"))
 assert base[0x1a1a80:0x1a1aa2] == cs[0x1a1a80:0x1a1aa2]
 assert base[0x1a1a80:0x1a1a82] == bytes((8, 8))
 axes = unpack_from("<8h", base, 0x1a1a82), unpack_from("<8h", base, 0x1a1a92)
@@ -1069,22 +1069,22 @@ layouts are maintained in the companion appendix
 From the repository root, run the byte diff and inspect the first referenced tables:
 
 ```sh
-radiff2 -n bmw/510_S55_BG2_EU6_DKG_254.bin bmw/510_S55_CSL_EU6_DKG_254.bin
-radiff2 -q bmw/510_S55_BG2_EU6_DKG_254.bin bmw/510_S55_CSL_EU6_DKG_254.bin > Base_vs_CS.new.txt
-r2 -q -c 's 0x1a7bee; px 312' bmw/510_S55_BG2_EU6_DKG_254.bin
-r2 -q -c 's 0x1a7bee; px 312' bmw/510_S55_CSL_EU6_DKG_254.bin
+radiff2 -n bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin
+radiff2 -q bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin > Base_vs_CS.new.txt
+r2 -q -c 's 0x1a7bee; px 312' bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin
+r2 -q -c 's 0x1a7bee; px 312' bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 's 0x802fd248; pd 12; s 0x802870f2; pd 35' bmw/510_S55_BG2_EU6_DKG_254.bin
+  -c 's 0x802fd248; pd 12; s 0x802870f2; pd 35' bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pd 48 @ 0x80282a6c; pd 65 @ 0x802fd244' bmw/510_S55_BG2_EU6_DKG_254.bin
+  -c 'pd 48 @ 0x80282a6c; pd 65 @ 0x802fd244' bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pd 24 @ 0x802ece68; pd 24 @ 0x802f5ea2' bmw/510_S55_BG2_EU6_DKG_254.bin
+  -c 'pd 24 @ 0x802ece68; pd 24 @ 0x802f5ea2' bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pd 125 @ 0x802ae8fa; pd 55 @ 0x802ec2de; pd 45 @ 0x802f84ba' bmw/510_S55_BG2_EU6_DKG_254.bin
+  -c 'pd 125 @ 0x802ae8fa; pd 55 @ 0x802ec2de; pd 45 @ 0x802f84ba' bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin
 python3 - <<'PY'
 import struct
-base = open("bmw/510_S55_BG2_EU6_DKG_254.bin", "rb").read()
-cs = open("bmw/510_S55_CSL_EU6_DKG_254.bin", "rb").read()
+base = open("bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin", "rb").read()
+cs = open("bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin", "rb").read()
 print("Load selectors:", base[0x197067], cs[0x197067])
 print("Load constants:",
       struct.unpack_from("<h", base, 0x183e72)[0],
@@ -1107,14 +1107,14 @@ aligns shared knots before comparing values:
 
 ```sh
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pD 0x1ac @ 0x802f5150; pD 0xe4 @ 0x802f8454' bmw/510_S55_BG2_EU6_DKG_254.bin
+  -c 'pD 0x1ac @ 0x802f5150; pD 0xe4 @ 0x802f8454' bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin
 r2 -q -a tricore.cs -b 32 -m 0x80000000 \
-  -c 'pD 0x200 @ 0x802f69b0; pD 0x126 @ 0x802d640e' bmw/510_S55_BG2_EU6_DKG_254.bin
+  -c 'pD 0x200 @ 0x802f69b0; pD 0x126 @ 0x802d640e' bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin
 python3 - <<'PY'
 import struct
 
-base = open("bmw/510_S55_BG2_EU6_DKG_254.bin", "rb").read()
-cs = open("bmw/510_S55_CSL_EU6_DKG_254.bin", "rb").read()
+base = open("bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin", "rb").read()
+cs = open("bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin", "rb").read()
 
 def table(data, offset, cell_format):
     rows, cols = data[offset:offset + 2]

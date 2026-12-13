@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-IMAGE = ROOT / "bmw/510_S55_CSL_EU6_DKG_254.bin"
+IMAGE = ROOT / "bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin"
 IMAGE_HASH = "18c4fea5992e46c8582c316d564383753c8761237ee5f0179467820fdff82f89"
 LOAD = 0x80000000
 MASK = 0xFFFFFFFF

@@ -352,7 +352,7 @@ def report_comparison(directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--swfl", type=Path, default=Path("bmw/swe/swfl"))
+    parser.add_argument("--swfl", type=Path, default=Path("bmw-ecu-archive/psdzdata/swe/swfl"))
     parser.add_argument("--compare", action="store_true", help="Report unapproved offline table choices")
     parser.add_argument("--evidence-dir", type=Path, help="Write read-only index, object and path CSV reports")
     args = parser.parse_args()

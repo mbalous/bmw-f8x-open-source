@@ -10,7 +10,7 @@ from scripts.swfl.compare_s55_swfl import load_package, verify_reference
 
 class FirmwareDataTests(unittest.TestCase):
     def test_calibration_packages_and_matching_full_images(self):
-        packages = ROOT / "bmw" / "swe" / "swfl"
+        packages = ROOT / "bmw-ecu-archive/psdzdata/swe/swfl"
         images = {
             "260b": "510_S55_BG2_EU6_DKG_254.bin",
             "38aa": "510_S55_Comp_EU6_DKG_254.bin",
@@ -26,7 +26,7 @@ class FirmwareDataTests(unittest.TestCase):
                 _, mapping = load_package(packages, identifier)
                 self.assertTrue(mapping)
                 if identifier in images:
-                    image = (ROOT / "bmw" / images[identifier]).read_bytes()
+                    image = (ROOT / "bmw-ecu-archive/dme_bin" / images[identifier]).read_bytes()
                     self.assertEqual(verify_reference(mapping, image), len(mapping))
 
 

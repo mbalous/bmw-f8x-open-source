@@ -19,7 +19,7 @@ from scripts.priority.replay_s55_priority_tables import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SWFL = ROOT / "bmw/swe/swfl"
+SWFL = ROOT / "bmw-ecu-archive/psdzdata/swe/swfl"
 
 
 class PriorityFormalLookupTests(unittest.TestCase):
