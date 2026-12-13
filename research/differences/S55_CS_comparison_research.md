@@ -5,6 +5,8 @@
 - [At a glance](#at-a-glance)
 - [Scope and confidence](#scope-and-confidence)
 - [Image comparison](#image-comparison)
+- [BM3 CS revmatch dump versus stock `4911`](#bm3-cs-revmatch-dump-versus-stock-4911)
+- [BM3 M2 CS versus BM3 CS](#bm3-m2-cs-versus-bm3-cs)
 - [Cross-check against a public XDF](#cross-check-against-a-public-xdf)
 - [Memory map](#memory-map)
 - [XDF-guided differences](#xdf-guided-differences)
@@ -108,6 +110,160 @@ Changed bytes by 64 KiB file block:
 Some differences are identifiers or opaque metadata, not map cells. For
 example, `BG2` becomes `CSL` at `0x1D2C92`, `0x1FFDC0`, and `0x1FFE12`.
 Bytes at `0x1FFD0D–0x1FFD8B` also differ; their purpose has not been verified.
+
+## BM3 CS revmatch dump versus stock `4911`
+
+The BM3 dumps and their source captures are local artifacts, not tracked
+files.
+
+`bm3dumps/bm3_flash_cs_revmatch.calibration.bin` and the stock
+`bmw/swe/swfl/swfl_00004911.bin.029_040_254` are each 524,032 bytes. The dump
+is not an offset-preserving copy of `4911` with a small rev-match edit.
+Its descriptor contains the following fields, decoded with the same byte
+layout as the stock descriptor:
+
+| Field (package offset) | Stock `4911` | BM3 dump |
+|---|---|---|
+| Calibration ID and version (`0x7FC01`) | `00004911-029.040.254` | `0000400A-030.000.001` |
+| Referenced program ID and version (`0x7FC8F`) | `00001A84-029.040.001` | `00002000-030.000.001` |
+| Developer text (`0x7FD01`) | `6MC9ED0B#510_S55_CSL_EU6_DKG_254` | `6MC9ECCB#500_S55_BG2_EU6_DKG_239` |
+| Variant field marker | `MEVD17.2.G-S55-CSL-…` | `BM3_` followed by binary data |
+
+`BG2`, `EU6` and `DKG` are embedded Base-family, market and gearbox labels,
+not proof that the BM3 dump is stock Base DKG, nor that it was written to
+a DKG car. `_239` is part of the developer text, not the descriptor version.
+Neither file contains the referenced program bytes.
+
+Both local BM3 dumps carry the same `00 00 20 00 1E 00 01` reference at
+`0x7FC8F` in a `BM3_`-marked descriptor. The local PSdZData subset has no
+matching `2000-030.000.001` manifest, and a public search did not turn up
+an OEM match. Treat it as a likely BM3-specific reference, not a confirmed
+BMW release ID. The [earlier flash capture](../driver-modes/S55_shift_selector_research.md#captured-bm3-program-and-rev-match-candidates)
+contains a transmitted program with this descriptor ID and code distinct
+from stock `1a84`. This still does not prove who assigned the numeric ID.
+
+The stock XML maps the two file ranges below. The BM3 counts compare the
+*same file offsets*; the target column is the stock mapping, not an
+independently verified BM3 address map. The stock package has no bytes
+for target `0x801FFC00–0x801FFCFF`.
+
+| Package offsets | Stock target addresses | Different bytes |
+|---|---|---:|
+| `0x000000–0x07FBFF` | `0x80180000–0x801FFBFF` | 300,546 / 523,264 |
+| `0x07FC00–0x07FEFF` | `0x801FFD00–0x801FFFFF` | 219 / 768 |
+| **Total** | | **300,765 / 524,032 (57.39%)** |
+
+The payload is not aligned table-for-table at the same offsets. For
+example, unique exact 64-byte matches occur at stock → BM3 offsets
+`0x0087C0 → 0x00879C`, `0x040280 → 0x040244`, and
+`0x054EC0 → 0x054E60`: shifts of `-0x24`, `-0x3C`, and `-0x60`. These
+are evidence of layout differences, not counts of modified tables. The
+stock `260a` Base Manual EU6 control also differs from the dump at
+299,138 same-offset payload bytes. The second local BM3 dump,
+`bm3m2csflash-same-revmatch.calibration.bin`, shares the header IDs and
+developer text and differs from the first by 2,717 payload bytes and
+64 descriptor bytes. Neither comparison isolates rev matching: no
+otherwise matched on/off pair is available.
+
+Reproduce the counts from the repository root with `cmp -l` on the two
+named files: its positions are one-based, so positions `<= 523264` are
+payload and the rest are descriptor. The SHA-256 values are
+`02112df1816fc137d37d0a707d511d14b5c9453f258be705975b599867fca6c0` (BM3)
+and `90a00986d2aacab30499e23eda8ef626fb2cefb0e4cb9d0951c4cfc9e2485aa7`
+(stock).
+
+## BM3 M2 CS versus BM3 CS
+
+`bm3dumps/bm3m2csflash-same-revmatch.calibration.bin` has SHA-256
+`94a709b063c2e2da7cd5e8e92d5e8be2dd80ee35b197c5ee9a8caa96e6df9986`.
+It is the same size as the BM3 CS dump and shares its descriptor IDs,
+`500_S55_BG2_EU6_DKG_239` text, signature-field bytes and stored CVN bytes
+(`C9 4D BF BD`). Those fields were compared, not validated. All 64
+descriptor differences are at file offsets `0x7FCB5–0x7FCF4`, immediately
+after `BM3_`. The total is 2,781 changed bytes (0.53%), including 2,717
+payload bytes in 426 contiguous runs. A direct same-offset comparison with
+stock `4911` gives 301,110 payload and 220 descriptor differences, but
+misses relocated matches.
+
+Several local alignments are supported by identical neighboring bytes.
+For the table spans below, the BM3 CS cells exactly match stock `4911`;
+the BM3 M2 CS cells exactly match **all three** local controls: Base Manual
+EU6 `260a`, Base DKG EU6 `260b`, and Competition DKG EU6 `38aa`. This is a
+match for selected cells, not attribution of the entire dump to any one
+stock package. Labels and units are from `00001A841D2801.xdf`.
+
+| XDF table candidate | BM3 file offsets (inclusive) | Stock target start | Observed BM3 CS → BM3 M2 CS |
+|---|---|---|---|
+| Modeled torque limit 2 | `0x027BD6–0x027CC5` | `0x801A7C12` | All 120 words `6500 → 5500` raw (`650 → 550 Nm` XDF scale); axes unchanged |
+| Modeled torque limit 1 | `0x027CEA–0x027DD9` | `0x801A7D26` | Same as limit 2; axes unchanged |
+| Main load ceiling | `0x0087B8–0x008857` | `0x801887DC` | All 80 words change; raw ranges `18000–22000 → 13500–19500`; axes unchanged |
+| Driver torque request monitoring 2 (AT) | `0x03A5E2–0x03A6E1` | `0x801BA61E` | 240 of 256 cell bytes differ |
+| Main ignition timing | `0x035432–0x0355C1` | `0x801B546E` | 108 of 400 cell bytes differ |
+
+Within the stock payload, subtract `0x80180000` from the stock target
+start to get the package offset. The local stock offsets are `0x24` or
+`0x3C` higher than the BM3 offsets for these examples, not global shifts.
+These matches do not establish which tables the referenced program uses,
+the flash's installed state, or whether the rev-match settings match.
+
+### Manual gearbox candidates in the two BM3 dumps
+
+The [stock shift trace](../driver-modes/S55_shift_selector_research.md)
+identifies two separate manual/DKG differences. The BM3 dumps carry a
+**mixed pattern**: the first shift table matches DKG, while the nearby
+candidate timer matches manual. Neither field changes between the two
+BM3 dumps.
+
+| Candidate | BM3 file offset(s) | Result |
+|---|---|---|
+| Shift table 1 (XDF “Rev match - 1”) | `0x0287D4` header | Both match stock DKG, including all axes and 102 ones / 78 zeros. Stock `260a` has 180 zeros. |
+| Shift tables 2/3 and gate | `0x0288A6`, `0x028978`, `0x028A6A` | Both match the shared stock manual/DKG structures and gate `1`. |
+| Associated timer (stock target `0x801888B2`) | `0x00888E` | Both store raw `0`, like the stock manuals; stock DKG stores `300`. The timer is locally aligned by the matching surrounding bytes; the shift-table offset delta does not apply here. |
+| Sport / Sport+ gradient candidates | `0x026A0C`, `0x026C54` | Both match the stock DKG structures, not `260a`; the stock manual differs by 30 and 14 bytes respectively. |
+| Driver torque request 1/2/3 (MT), cells | `0x039EE2`, `0x03A0E2`, `0x03A2E2` | BM3 CS matches stock `4911`; BM3 M2 CS changes 9, 15 and 10 of the 256 cells per map. Neither dump exactly matches `260a` for any of the three cell spans. The shared axes and the three MT monitoring cell spans are unchanged between the BM3 dumps. |
+| Max torque at clutch (MT), cells | `0x03AAC6` | All eight 16-bit cells change, axes unchanged. BM3 CS cells match `4911` (`600–619.4375 Nm` at XDF scale); BM3 M2 CS matches `260a` and `260b` (`502–557 Nm`). The BM3 CS axes already match the Base controls rather than `4911`. |
+
+These are static comparisons using local layout matches and XDF labels.
+The [timer and shift-table trace](../driver-modes/S55_shift_selector_research.md#captured-bm3-program-and-rev-match-candidates)
+covers stock `1a84` and a captured `2000` program. The mixed values do
+not prove that rev matching is enabled, disabled, or identical on a
+manual car.
+
+**Reported BM3 M2 CS configuration:** The owner supplied a Bootmod3
+configuration screenshot for this dump. It shows Rev Match **ON** in Eco,
+Sport, Sport+ and DSC OFF; Catalytic Heating (Cold Start) **OFF**; Speed
+Limiter (VMAX) **OFF (NO LIMITER)**; and Throttle Response (Sensitivity)
+**CUSTOM**. Exhaust Burble Type, GTS Startup Roar, MAX Cooling Mode and
+Sport Display Max are **ORIGINAL**. The screenshot establishes the
+displayed selections for the reported configuration, not which bytes
+encode them or whether the DME applies them. In particular, all four
+Rev Match selections are ON even though the three XDF-labeled shift
+tables and timer are identical to the earlier BM3 CS dump.
+
+**Stock `260a` comparison:** The BMW manifest identifies `260a-029.040.254`
+as Base Manual (`HG`) EU6 with program `1a84-029.040.001`, not a BM3
+configuration profile. BMW's
+[F80/F82 training manual](https://www.manualslib.com/manual/4598445/Bmw-F80.html?page=43#manual)
+describes factory manual rev matching and says it switches off in engine
+Sport Plus. That is a documented behavior contrast to the BM3 Sport+
+selection, not a decoded `260a` mode switch. A separate stock DSC-OFF
+override corresponding to the BM3 checkbox has not been verified.
+
+The eight [pedal structures](../driver-modes/S55_pedal_map_tables.md) at
+stock package offsets `0x029108–0x029B97` align with BM3 offsets
+`0x0290CC–0x029B5B`. All headers and axes agree. Each of the four
+Eco-labeled structures differs from `260a` in 120 of 144 cell words in
+both BM3 dumps. The four Comfort- and Sport-labeled structures match
+`260a` exactly. This is a stored-map comparison, not proof of how BM3
+encodes the **CUSTOM** throttle-response option or maps it to buttons.
+No equivalent stock values for the other screenshot options were
+established by this comparison.
+
+**Reported vehicle result:** The owner reports that the BM3 CS map works
+on their manual car, previously running stock `260a`. This is a report
+about the BM3 CS map, not the BM3 M2 CS map or a direct flash of stock
+`4911`. No post-flash readback, mode-specific rev-match observations, or
+active table selection were provided.
 
 ## Cross-check against a public XDF
 

@@ -143,8 +143,11 @@ Two registered call sequences bound publication vs. consumption:
    raw cell `1` rather than `0`. Interpolation and integer rounding matter
    between knots. The first axis includes duplicate endpoint `8`; do not
    infer separate physical states from that duplication.
-5. On this branch, a halfword loaded from `0x801888B2` is used in
-   conditional state/timer logic at `0x802D0192–0x802D01E0`. Its stored raw
+5. Each branch selects its own unsigned timer halfword: selectors `0`,
+   `1` and other use `0x801888B4`, `0x801888B6` and `0x801888B2`,
+   respectively. The common load is at `0x802D0192`; the first two
+   halfwords are zero in all five EU6 controls checked. For `0x801888B2`,
+   the stored raw
    value is `0` in the four manual packages and `300` in the four
    Base/Competition DKG packages and both CS packages. The code can load
    it into `[a0-5956]`; a separate set of conditions can decrement that
@@ -201,6 +204,134 @@ slice gives `130` on the priority branch, versus `110` for type `4/8`
 and `120` for type `1` when that gate is clear. This closes a Gate A
 reader, not the live dispatch or gate source. The encoded shift input,
 type and this separate byte gate are not interchangeable.
+
+## Captured BM3 program and rev-match candidates
+
+The two later map-flash captures contain only the two calibration
+downloads (`0x80180000` / `0x7FC00` bytes, `0x801FFD00` / `0x300` bytes).
+The reassembled transfer bodies exactly match the two named calibration
+dumps. The earlier `bm3unlock_flash_cs.pcapng` also contains all four
+program segments at the targets used in the stock `1a84` manifest.
+Its program descriptor at `0x803FFD00` starts with
+`08 00 00 20 00 1E 00 01` (`00002000-030.000.001`) and includes `PST`
+and `6MC9ECCB`. This establishes a captured program with that ID, not
+its OEM provenance, nor current ECU readback. The transmitted program
+differs from stock `1a84`; the later captures do not rewrite it.
+
+| Captured program target | Bytes | Same-offset differences vs `1a84` |
+|---|---:|---:|
+| `0x80020000` | `0x15FC00` | 911,741 |
+| `0x8017FD00` | `0x300` | 0 |
+| `0x80220000` | `0x1DFC00` | 1,383,363 |
+| `0x803FFD00` | `0x300` | 142 |
+
+Radare2 6.2.7 disassembly and Ghidra 12.2 decompilation confirm the
+homologous shift function at `0x802CFC1A` (call at `0x8029E79C`).
+The selector byte moved from `[a0-407]` to `[a0-423]`; on the captured
+path, hold retains it and otherwise bit 2 of `[a0-375]` selects `2`
+or bit 3 selects `0/1`. `0x802D15B0` produces those flags before the
+shift function. The shared mode lookup is relocated to `0x801A9F68`,
+and its stored mapping is the same as stock (`1/2/3 → 2/0/1`).
+Bit 2 tests for lookup result `1`; bit 3 comes from a distinct gated
+path through `[a0-373]`. With hold clear and a current internal mode
+code `3`, the mode lookup result is `1`, bit 2 wins, and selector `2`
+uses XDF table 1. This is consistent with a possible Sport+ connection
+if the expected button-to-code mapping holds, but does not assign or
+verify that BM3 checkbox.
+
+The alternate bit is bounded more precisely by the captured
+`0x802D15EA–0x802D167C` instruction slice. Let `R` be the internal
+mode lookup result, `F` bit 0 of `D000BC7B`, and `Q` the qualifier:
+`[a0-3080].bit0` when both `[a0+0x4A9]` and calibration byte
+`0x801A90C6` are zero; otherwise a signed comparison
+`[D000AC46] >= [0x801888F0]`. Then bit 3 is
+`((R == 2) || F) && !Q`. The gate and threshold store raw `0` and `7000`
+in all three captures and in the corresponding `260a` fields. The
+stock routine reads the equivalent external bit from `D000BC9D`.
+
+| Current internal mode | Mode lookup result | Shift selector with hold clear |
+|---|---:|---|
+| `1` | `2` | `1` if `Q` is clear, else `0` |
+| `2` | `0` | `1` if `F` is set and `Q` is clear, else `0` |
+| `3` | `1` | `2`, regardless of `F` or `Q` |
+
+This explains how an alternate input can redirect a lookup without a
+fourth table. A bounded scan for direct and nearby address-forming
+instructions found the reads but did not identify a writer for `F`.
+An indirect writer or a copy into the containing RAM block is not
+excluded. `F` is not established to be a DSC signal.
+
+The captured routine reads gate `0x801A8A6A` (stored `1`) and dispatches
+at `0x802CFE08–0x802CFE12`. It passes a signed input from `[a0-412]` and
+an unsigned input from `[a0-3249]` to the lookup at `0x8028695E`; the
+lookup result is reduced to a nonzero flag. The common `ld.hu` at
+`0x802CFE7E` reads a per-branch timer. It can reload `[a0-5972]` or,
+under separate guards including a zero lookup result, decrement its
+previous nonzero value. These are control inputs, not an engine-speed
+command or proof of a physical rev match.
+
+The [Ghidra instruction replay](../../ghidra_scripts/S55ShiftSelectorProbe.java)
+passed 60 cases per program. It crosses the three possible lookup
+results with both supplied flag and qualifier values, and with hold
+clear or retaining `0`, `1`, `2`, or `255`. It checks the stored selector,
+the lookup branch and signed/unsigned arguments, and the per-branch
+timer pointer. The replay stops at the lookup and does not model its
+consumer, scheduling, or the physical identity of the supplied flags.
+
+| Internal selector | Stock table / timer target | Captured program table / timer target | Nonzero cells: earlier capture → later CS / M2 CS |
+|---|---|---|---|
+| `0` (XDF “Rev match - 2”) | `0x801A88E2` / `0x801888B4` | `0x801A88A6` / `0x80188890` | **0 → 102 / 102** |
+| `1` (XDF “Rev match - 3”) | `0x801A89B4` / `0x801888B6` | `0x801A8978` / `0x80188892` | 102 → 102 / 102 |
+| other, normally `2` (XDF “Rev match - 1”) | `0x801A8810` / `0x801888B2` | `0x801A87D4` / `0x8018888E` | 102 → 102 / 102 |
+
+Each structure has 180 cells and the axes are unchanged across the
+three captured calibrations. All three timer words are raw zero in every
+capture. The changed selector-0 table forces a zero lookup result for
+the earlier capture; the later tables can return nonzero at some inputs.
+This identifies a concrete change in the lookup path, not which checkbox
+caused it: 835 other payload bytes differ between the earlier and later
+CS captures, and the earlier checkbox states are unknown.
+
+The same selector also chooses three unsigned thresholds at
+`0x802D01F0–0x802D0214` in the captured code: `0x801A8A71` for `0`,
+`0x801A8A72` for `1`, and `0x801A8A70` otherwise. The selected byte is
+compared against `[a0-5976]` at `0x802D0228`, under a status-bit and a
+nonzero-counter guard, before an inverted result is stored in bit 1.
+All three captures and stock `260a` give `99, 99, 0` in selector order;
+stock DKG gives `99, 99, 99`. This is a separate manual-like difference,
+not the fourth UI toggle.
+
+The M2 CS screenshot reports all four BM3 Rev Match options ON. The
+inspected dispatch has three table branches and no fourth independent
+table pointer. The evidence does not identify which input represents
+DSC OFF, where any fourth override acts, or which of the four UI settings
+changes the observed table. A same-map capture pair for each individual
+toggle, with all other options held fixed, is needed to distinguish
+calibration fields from other state or code. Live mode/shift signals
+would still be required to confirm behavior on the car.
+
+The reassembled diagnostic streams also show that all three flashes write
+identical data to DIDs `3320`, `3350`, `3351`, and `37FE` after the
+calibration transfer and receive positive responses. These recorded
+payloads do not account for the difference in the selector-0 table.
+This is not a claim that every programming operation was identical:
+the captures include other writes, and traffic outside the observed
+diagnostic stream was not attributed to a setting.
+
+To reproduce capture results, reassemble client-to-port-6801 TCP payloads
+by sequence number (large offloaded packets in these captures have zero
+IPv4 total length). Parse the ENET length and UDS download/transfer/exit
+records; verify serial block counters and requested sizes before comparing
+the bodies. The captured program descriptor SHA-256 is
+`0fc4bd32dcbbf9ddeba0dfa4c726d4ef088f916ed451df5f9d08158c74464cf5`.
+The earlier capture SHA-256 is
+`c14c954947d54f81f6b4ba1887d07649fcf63e0fca179e95d21e9a29759d22ba`.
+Use an analysis-only import of the program at the recorded targets.
+The stock addresses can be inspected with `pD` in Radare2 or by opening
+`Stock260aMapped.hex` in the saved Ghidra project; use
+[`S55ShiftSelectorAnnotations.java`](../../ghidra_scripts/S55ShiftSelectorAnnotations.java)
+to replay the instruction-guarded names and bookmarks. Neither analysis
+is a recommendation to flash or to copy these values.
 
 ## Reproduce the packaged-byte checks
 
