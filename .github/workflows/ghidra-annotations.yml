@@ -71,6 +71,19 @@ jobs:
           ghidra="$RUNNER_TEMP/ghidra_12.2_PUBLIC"
           mkdir -p "$RUNNER_TEMP/project"
           cp -a bmw-ecu-archive/ghidra/S55_Ghidra.gpr bmw-ecu-archive/ghidra/S55_Ghidra.rep "$RUNNER_TEMP/project/"
+          # Ghidra checks the local project owner even for read-only replay.
+          python3 - "$RUNNER_TEMP/project/S55_Ghidra.rep/project.prp" "$(id -un)" <<'PY'
+          import sys
+          from xml.etree import ElementTree
+
+          project, user = sys.argv[1:]
+          document = ElementTree.parse(project)
+          owner = document.find("./BASIC_INFO/STATE[@NAME='OWNER']")
+          if owner is None:
+              raise SystemExit("Ghidra project copy is missing its owner record")
+          owner.set("VALUE", user)
+          document.write(project, encoding="UTF-8", xml_declaration=True)
+          PY
           for program in Base CS; do
             case "$program" in
               Base) image="$GITHUB_WORKSPACE/bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin" ;;
