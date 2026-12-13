@@ -78,7 +78,7 @@ jobs:
             esac
             log="$RUNNER_TEMP/$program-replay.log"
             "$ghidra/support/analyzeHeadless" "$RUNNER_TEMP/project" S55_Ghidra \
-              -process "$program.bin" -noanalysis \
+              -process "$program.bin" -noanalysis -readOnly \
               -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts;$GITHUB_WORKSPACE/.github/ghidra-tests" \
               -postScript S55AnnotationsReplayValidation.java "$image" \
               2>&1 | tee "$log"
