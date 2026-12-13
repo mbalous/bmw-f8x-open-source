@@ -7,3 +7,12 @@
 # python cache
 __pycache__/
 *.pyc
+
+# Local diagnostic captures and extracted third-party firmware
+/bm3dumps/
+/research/active_sound/bm3_asd_*.pcapng
+/research/general/S55_DME_security_access_and_programming.md
+/research/driver-modes/telemetry/raw/
+
+# Local copies of packages already tracked under bmw/swe/swfl/
+/scripts/s55_psdz/
