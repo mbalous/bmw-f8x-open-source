@@ -117,7 +117,8 @@ class PriorityTableReplayTest(unittest.TestCase):
                 self.assertEqual(classifier_windows(actual), dkg_windows)
 
     def test_reports_cover_complete_source_domain_and_all_objects(self):
-        directory = Path(__file__).resolve().parents[1] / "bmw-ecu-archive/psdzdata/swe/swfl"
+        root = Path(__file__).resolve().parents[1]
+        directory = root / "bmw-ecu-archive/psdzdata/swe/swfl"
         rows = list(evidence_rows(directory))
         for package in ("260a", "260b", "38a8", "38aa", "260c", "260d",
                         "38ac", "38ae", "4911", "4913"):
@@ -142,7 +143,7 @@ class PriorityTableReplayTest(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             output = Path(temporary)
             write_evidence(directory, output)
-            saved = directory.parents[2] / "research/differences/s55-manual-csl-evidence/priority"
+            saved = root / "research/differences/s55-manual-csl-evidence/priority"
             for name in ("priority-index-reachability.csv", "priority-object-decisions.csv",
                          "priority-path-predicates.csv"):
                 self.assertEqual((output / name).read_bytes(), (saved / name).read_bytes())
