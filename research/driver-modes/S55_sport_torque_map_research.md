@@ -10,15 +10,32 @@ hypotheses, not conclusions from the code.
 
 ## Driver-facing behavior versus ECU evidence
 
+The S55 engine modes are **Eco**, **Comfort**, and **Sport**. Use this
+cross-reference when reading the pedal-map and telemetry notes:
+
+| S55 engine mode | In-car engine setting | Settled pedal-map selector in the binary trace |
+|---|---|---|
+| Eco | Comfort (the default setting BMW M calls Efficient) | `1` → Eco-labeled family |
+| Comfort | Sport | `2` → Comfort-labeled family |
+| Sport | Sport+ (Sport Plus) | `3` → Sport-labeled family |
+
+The in-car correspondence is the reported technical-document mapping.
+The selector column comes from the
+[pedal-map trace](S55_pedal_map_tables.md#what-ghidra-establishes-about-selection),
+not from a live capture of the engine setting and selector together.
+Preserve literal XDF labels when referring to other tables: an XDF label
+such as “Sport” or “Normal” does not by itself assign a table to a mode.
+
 [BMW M's M4 setup description](https://www.bmw-m.com/en/topics/magazine-article-pool/how-to-use-m-setup.html)
-identifies Efficient as the default engine setting and Sport and Sport
-Plus as progressively sportier choices. It also describes wider exhaust
-flap opening in both Sport settings. This vehicle-level description does
-not identify the calibration tables or internal selector codes below.
+uses Efficient, Sport, and Sport Plus and describes wider exhaust flap
+opening in the latter two settings. The
+[S55 engine training manual](https://s3.amazonaws.com/s3.bimmerfile.com/wp-content/uploads/2015/01/S55-Engine.pdf)
+uses Normal, Sport, and Sport+ in its exhaust-system discussion (§8.2.1).
+Neither passage identifies calibration tables or selector codes.
 
 The F80/F82 technical training manual describes manual-transmission
-engine-speed adaptation for gear changes and states that engine
-Sport Plus disables it:
+engine-speed adaptation for gear changes and states that the in-car
+Sport Plus setting (S55 Sport) disables it:
 [manual-transmission description](https://www.manualslib.com/manual/4598445/Bmw-F80.html?page=42#manual),
 [Sport Plus behavior](https://www.manualslib.com/manual/4598445/Bmw-F80.html?page=43#manual).
 The manual does not identify the rev-matching switch in these firmware
@@ -27,7 +44,7 @@ images.
 A forum excerpt gives the following proposed associations for torque
 request and Sport-mode sensitivity. Offsets point to **cells**, not headers:
 
-| Reference name | Mode / transmission | Cell offset |
+| Reference name | Forum's in-car setting / transmission | Cell offset |
 |---|---|---:|
 | `KF_MDR_ABV` | Efficient / manual | `0x1AC65C` |
 | `KF_MDR_ABV_AT` | Efficient / automatic | `0x1AC5C2` |
@@ -189,9 +206,10 @@ Therefore internal selector code `3` sets bit 2 and requests target
 weight for the nonnegative-sign table pair. With bit 2 clear, bit 3
 selects the negative target; with both clear, the target is zero. This
 is a code-level connection between the internal selector and the reported
-10x6 lookup path, **not proof** that code `3` is the dashboard Sport+
-button or that the corresponding mode is active at runtime. State update,
-rounding, branch guards and transmission-related inputs still matter.
+10x6 lookup path. It is consistent with S55 Sport (in-car Sport+) but
+does not verify that selecting Sport+ produces code `3` on a live DME.
+State update, rounding, branch guards and transmission-related inputs
+still matter.
 
 ### Further upstream: internal mode-selector controls
 
@@ -231,12 +249,11 @@ The associations in the reference table above are hypotheses; this table
 records what the binary trace independently
 establishes and what remains unverified.
 
-| Label | What is verified | What remains unverified |
+| Subject | What is verified | What remains unverified |
 |---|---|---|
 | Manual / automatic | The code selects separate table pairs using `[a0+0x4B9]`; upstream configuration states and flags can affect it. | Which live gearbox produces each selector value, including any override or stale-state behavior. |
-| Normal / Efficient | A zero blend weight uses the first lookup result; the internal selector has an initial value of `1`. | That this state or result corresponds to the dashboard's Efficient setting. |
-| Sport | The internal selector can cycle through three codes, with conditional overrides. | Which code corresponds to the dashboard's Sport setting. |
-| Sport+ | Internal code `3` requests the positive blend target and, after settling, near-full weighting of the nonnegative second pair. | That dashboard Sport+ produces code `3`, or that this alone describes its complete torque and boost behavior. |
+| Initial and zero-weight states | The internal selector initializes to `1`; independently, a zero blend weight uses the first lookup result. | Whether the first lookup result applies in S55 Eco (in-car Comfort/Efficient) or Comfort (in-car Sport) under live conditions. |
+| Code `3` (consistent with S55 Sport / in-car Sport+) | Code `3` requests the positive blend target and, after settling, near-full weighting of the nonnegative second pair. | Live selector response and the complete torque and boost behavior. |
 
 These are static paths through the local DKG-labeled images. Dashboard
 transitions and gearbox associations require independent read-only live-state observations or
@@ -440,8 +457,8 @@ XDF; actual ECU fixed-point rounding may differ. `FUN_802d128c` can select
 or blend the labeled maps, and `FUN_802d18de` applies further logic.
 Therefore these numbers cannot be assigned unconditionally to dashboard
 settings or converted directly to torque without validating the signals
-and subsequent calculations. Sport and Sport+ are not separately resolved
-by this example.
+and subsequent calculations. The example compares the stored Comfort and
+Sport pedal families (in-car Sport and Sport+), not their live responses.
 
 All four 12x12 structures, including axes and cells, are identical in
 Base and CS. Within these binaries the Sport take-off and ordinary
@@ -452,6 +469,8 @@ the selector trace and a differing upstream override constant. This does
 not imply identical complete torque response across these images.
 
 ### A separate Sport+ gradient candidate
+
+“Sport+” here is an XDF table label, not a fourth S55 engine mode.
 
 `UpdateStateShapedControlValue` (`0x802CB9DE`) reads selector `[a0+0x485]` at
 `0x802CBD68–0x802CBD9A`. Code `3` selects the XDF's
@@ -481,7 +500,7 @@ dependencies without assigning physical units to the shaped signal.
 Both tables and axes are identical between Base and CS, but **not**
 identical to each other. Examples at shared raw axis knots:
 
-| First axis, raw | Second axis, raw | Sport, raw (XDF-scaled) | Sport+, raw (XDF-scaled) |
+| First axis, raw | Second axis, raw | XDF “Sport”, raw (scaled) | XDF “Sport+”, raw (scaled) |
 |---:|---:|---:|---:|
 | 1 | 2400 | 4096 (1.000) | 4915 (1.200) |
 | 1 | 3600 | 4915 (1.200) | 6144 (1.500) |

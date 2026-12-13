@@ -13,7 +13,9 @@ its boost paths have not been evaluated here.
 
 **Transfer boundary:** equality of the offset table does not imply equality of
 the path: switch `0x801A2310`, selectors, retained state and downstream inputs
-matter. Internal code 3 is not independently established as dashboard Sport+.
+matter. The [mode cross-reference](S55_sport_torque_map_research.md#driver-facing-behavior-versus-ecu-evidence)
+places S55 Sport at in-car Sport+; live driver-selector behavior remains
+unverified.
 The [manual specification](../differences/S55_manual_CS_gap_analysis.md#current-static-transfer-specification)
 therefore preserves `260a`; no boost behavior is approved from these shared
 cells. Remaining closure needs the selector's coding/source, scheduling,
@@ -103,11 +105,11 @@ Thus, **if** the transition has completed, no override changes the
 lookup result, and the relevant tasks run, internal driver states
 `1`, `2`, `3` lead respectively to boost selector codes `2`, `0`,
 `1`. Under the stored switches, code `1` permits the fresh offset lookup;
-codes `0` and `2` take its decay path. The earlier hypothesis that
-driver state `3` corresponds to Sport+ remains a hypothesis, not a
-live-vehicle verification. Overrides can invalidate this simplified
-mapping, and code `3` also selects the Sport-labeled bias curve while
-its offset lookup is disabled by the stored switch.
+codes `0` and `2` take its decay path. Under those conditions, driver
+state `3` (the settled Sport pedal family, in-car Sport+) reaches boost
+selector `1`. Overrides can change that result. Boost selector `3` also
+selects the Sport-labeled bias curve, but its offset lookup is disabled
+by the stored switch.
 
 At `0x802EB290–0x802EB306`, selector codes `1` and `3` select the
 XDF's Sport-labeled boost-bias curve, header `0x1AED86`, cells
