@@ -1,5 +1,37 @@
 # S55 research instructions
 
+## Architecture
+
+- `bmw/` holds full-image references and SWFL packages. The Python tools
+  use the XML-backed mappings in `scripts/swfl/` to compare bytes;
+  `scripts/priority/` models traced lookup and control-path behavior, and
+  `scripts/transfer/` uses those mappings and models to audit the Manual
+  EU6 comparison. See [the script index](../scripts/README.md).
+- The saved Ghidra project holds code annotations; Java scripts in
+  `ghidra_scripts/` replay selected annotations, run bounded probes, and
+  export references. The [evidence index](../research/differences/s55-manual-csl-evidence/README.md)
+  identifies which Python scripts and Ghidra exports produce the tracked
+  artifacts. The [gap analysis](../research/differences/S55_manual_CS_gap_analysis.md#remaining-closure-sequence)
+  is the source of truth for transfer readiness.
+- Run `python3 scripts/transfer/review_s55_transfer.py` to regenerate the
+  transfer review; add `--require-ready` to exit nonzero while blocked.
+  These research tools do not emit flashable firmware.
+
+## Build and validation
+
+From the repository root (CI uses Python 3.12):
+
+```sh
+python3 -m unittest discover -s tests -v
+PYTHONPATH=tests python3 -m unittest -v test_compare_s55_swfl.CompareSwflTests.test_segment_gaps_use_target_addresses
+```
+
+The [CI workflow](workflows/ghidra-annotations.yml) has the exact commands
+for the SWFL comparison and for compiling the Java scripts against Ghidra
+12.2 with JDK 27. Follow its headless checks on a disposable copy of both
+the `.gpr` and `.rep`, not the primary project. Check the expected success
+markers and reject script errors even if `analyzeHeadless` exits zero.
+
 ## Firmware identity and comparisons
 
 - Identify each image or package by its exact software and calibration IDs,
