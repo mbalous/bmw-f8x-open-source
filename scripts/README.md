@@ -39,6 +39,11 @@ Run any script directly from the repository root (for example,
 - `review_s55_dependency_groups.py`: compare stock HG/CSL at common raw inputs
   and record whole-group transfer decisions.
 
+### `active_sound/` — DME DID `0x5FFD` ENET/HSFZ utility
+
+- `s55_did5ffd.py`: read (`--read`), enable (`--enable`, `0x00`), or disable
+  (`--disable`, `0x01`) stock S55 DME DID `0x5FFD` over ENET/HSFZ.
+
 ## Running tests
 
 ```sh
