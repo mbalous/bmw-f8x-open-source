@@ -49,6 +49,44 @@ The metadata at `0x1FFD01` is:
 A shared program identifier does not establish compatibility between DKG
 and manual calibrations.
 
+### Reported `260a` car versus `38ae` listing
+
+A user-reported DME identification lists matching registered and connected
+bootloader `1a83-010.059.002`, program `1a84-029.040.001`, calibration
+`260a-029.040.254`, and coding `0b0a-000.115.002`. The proposed listing
+reports the same bootloader and program but calibration `38ae-029.040.254`.
+Stock package labels identify these as Base manual EU6 and Competition DKG
+US respectively; the listing does not establish that its calibration bytes
+are stock, or that the car's reported identifier reflects unmodified bytes.
+
+Comparing the stock packages by XML-mapped target segments, `260a` versus
+`38ae` differs in 9,452 bytes in `0x80180000..0x801FFBFF` and 152 in the
+descriptor/signature segment `0x801FFD00..0x801FFFFF`. For context,
+`260a` versus Competition manual EU6 `38a8` differs by 3,246 and 144
+respectively. These are byte counts, not independent changes or a measure of
+performance. The [shift table comparison](../driver-modes/S55_shift_selector_research.md)
+shows one transmission-associated difference shared across the manual and
+DKG stock controls, including `38ae`; runtime effects remain unproven.
+Neither shared IDs nor these comparisons establish flash compatibility,
+emissions suitability, performance, or safety for the reported vehicle.
+
+The user also supplied a listing for `260b-029.040.254` with the same
+`1a83` bootloader and `1a84` program as the reported car. The stock `260b`
+package is Base DKG EU6, rather than the car's reported Base manual EU6
+`260a`. Their XML-mapped calibration and descriptor segments differ in
+4,913 and 147 bytes respectively; the same caveats about actual bytes,
+runtime behavior, and suitability apply.
+
+Another listing reports ROM `037570`, bootloader `5ba6-011.019.001`,
+program `5ba8-019.070.001`, and calibration `5ae8-019.070.037`.
+The [local binary index](../../xdf/F%20series%20S55/BIN_INDEX.md) contains
+an S55 image with the same bootloader and program, but calibration `5abe`,
+not `5ae8`. Its US/manual label therefore cannot identify the listing's
+gearbox or market. The local index reports `5ba8` and the car's `1a84` as
+different code bases. No `5ae8` package or listing binary was available
+for this comparison, so neither its calibration contents nor vehicle
+compatibility are established.
+
 The existing [Base-versus-CS research](../differences/S55_CS_comparison_research.md) provides
 a detailed analysis of those two files, including its limitations.
 The [Sport torque-map follow-up](../driver-modes/S55_sport_torque_map_research.md) compares
