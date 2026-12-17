@@ -1,14 +1,14 @@
-# F series S55 - bin index
+# F series S55 XDF and binary index
 
-Every file ID in this folder has three files:
+Every file ID below has three files in the pinned BMW-XDFs checkout at
+`BMW-XDFs/F series N55 S55 N13/`:
 
 - `<ID>.xdf` - the TunerPro definition.
-The paired images are under `bmw-ecu-archive/dme_bin/xdf-companions/` in
-the initialized archive submodule; only the XDF definitions live here.
-
 - `<ID>_original.bin` - 4 MiB full-flash image (Bosch MEVD17.2.G DME).
 - `<ID>_MapSwitchBase.bin` - the same image with one contiguous ~44 KB block of
   the calibration area rewritten (see [MapSwitchBase](#mapswitchbase)).
+
+The paired images are also in `bmw-ecu-archive/dme_bin/xdf-companions/`.
 
 All values below were read directly from the `_original.bin` files. Columns
 marked *inferred* are interpretations of the label string, not values stored

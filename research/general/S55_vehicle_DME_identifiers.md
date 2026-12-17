@@ -79,7 +79,7 @@ runtime behavior, and suitability apply.
 
 Another listing reports ROM `037570`, bootloader `5ba6-011.019.001`,
 program `5ba8-019.070.001`, and calibration `5ae8-019.070.037`.
-The [local binary index](../../xdf/F%20series%20S55/BIN_INDEX.md) contains
+The [S55 XDF binary index](S55_XDF_binary_index.md) contains
 an S55 image with the same bootloader and program, but calibration `5abe`,
 not `5ae8`. Its US/manual label therefore cannot identify the listing's
 gearbox or market. The local index reports `5ba8` and the car's `1a84` as

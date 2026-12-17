@@ -10,16 +10,25 @@ whose bounds are traced but whose transfer dependencies are still open.
 
 ## Checkout
 
-Use a Git version with SHA-256 support and credentials that can read both
-private repositories:
+Use a Git version with SHA-256 support and credentials that can read the
+private ECU archive:
 
 ```sh
 git clone --recurse-submodules https://github.com/mbalous/s55-research.git
+cd s55-research
+bash scripts/checkout_s55_xdfs.sh
 ```
 
 Previous SHA-1 checkouts must be recloned, not pulled. If an existing
 SHA-256 checkout lacks the archive, or the pin changes, run
 `git submodule update --init --recursive` from the repository root.
+
+The XDF checkout uses a pinned commit from the public
+[BMW-XDFs fork](https://github.com/mbalous/BMW-XDFs). The script fetches one
+commit and checks out only the S55 definitions and their companion binaries from
+the fork's mixed N55/S55/N13 folder. The fork uses SHA-1, so it is checked out
+separately from this SHA-256 repository. To adopt an XDF update, commit it in
+the fork, update `revision` in `scripts/checkout_s55_xdfs.sh`, and rerun the script.
 
 ## Repository layout
 
@@ -32,13 +41,9 @@ SHA-256 checkout lacks the archive, or the pin changes, run
   [structured evidence](research/differences/s55-manual-csl-evidence/README.md).
 - [`scripts/`](scripts/): Python analysis tools
   ([index](scripts/README.md)); [`tests/`](tests/): unit tests.
-- [`xdf/F series S55/`](xdf/F%20series%20S55/):
-  tracked S55 definitions and research notes from the
-  [BMW-XDFs fork](https://github.com/mbalous/BMW-XDFs) at revision
-  `bc6e33c1b1716a1a30e265ae8a8f25244f20016e`. The local
-  [binary index](xdf/F%20series%20S55/BIN_INDEX.md)
-  identifies the paired S55 binaries in the archive (all US manual, not EU6
-  manual references; `MapSwitchBase` images are modified).
+- `BMW-XDFs/F series N55 S55 N13/`: locally checked-out S55 definitions and
+  companion binaries. The [binary index](research/general/S55_XDF_binary_index.md)
+  identifies the paired images (all US manual; `MapSwitchBase` images are modified).
 
 ## Research
 

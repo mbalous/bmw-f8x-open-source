@@ -10,3 +10,6 @@ __pycache__/
 
 # Local copies of packages already tracked in the archive
 /scripts/s55_psdz/
+
+# Pinned sparse checkout managed by scripts/checkout_s55_xdfs.sh
+/BMW-XDFs/

@@ -20,6 +20,8 @@ reproducible CSV/JSON evidence.
   - [S55_manual_CS_priority_audit.md](differences/S55_manual_CS_priority_audit.md):
     CSL-first manual conversion audit, priority control path trace, probes, and
     integrity tail-field analysis.
+  - [00001A841D2801-research.md](differences/00001A841D2801-research.md):
+    candidate definitions and evidence for the XDF metadata corrections.
   - [s55-manual-csl-evidence/](differences/s55-manual-csl-evidence/README.md):
     structured CSV/JSON evidence grouped into `audit/`, `priority/`, and
     `transfer/`.
@@ -47,6 +49,8 @@ for the distinction between those names, XDF labels, and traced selector codes.
 
 - [S55_vehicle_DME_identifiers.md](general/S55_vehicle_DME_identifiers.md):
   stock full-image IDs, SHA-256 hashes, and SWFL package comparisons.
+- [S55_XDF_binary_index.md](general/S55_XDF_binary_index.md):
+  identifiers and provenance for the paired S55 images.
 
 ## Post-flash telemetry
 

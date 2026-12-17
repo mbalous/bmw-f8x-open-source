@@ -129,7 +129,7 @@ NVRAM (block 6, offset 91, ID 214)
 ```
 
 At **`0x802d6464..0x802d6514`**, the DME evaluates the overrun exhaust-sound / burble
-enable gate using calibration constants labeled in `xdf/F series S55/00001A841D2801.xdf`:
+enable gate using calibration constants labeled in `BMW-XDFs/F series N55 S55 N13/00001A841D2801.xdf`:
 - `K_T_SOUND_MN` (`0x1889EC`, minimum ECT: `50.0 °C`)
 - `K_V_SOUND_MN` / `K_V_SOUND_MX` (`0x1889E0` / `0x1889DE`, vehicle speed window: `0–80.0 km/h`)
 - `K_NKW_SOUND_MN` / `K_NKW_SOUND_MX` (`0x188A06` / `0x188A04`, RPM window: `1000–8000 RPM`)

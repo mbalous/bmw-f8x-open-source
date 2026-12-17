@@ -197,7 +197,7 @@ independently checks the retained Ghidra read evidence.
 The [manifest](s55-manual-csl-evidence/transfer/static-transfer-review.json),
 [range ledger](s55-manual-csl-evidence/transfer/static-transfer-ranges.csv) and
 [storage catalog](s55-manual-csl-evidence/transfer/static-transfer-storage.csv) use the
-tracked research XDF. They account for all 523,264 payload bytes, not every
+pinned BMW-XDFs definition. They account for all 523,264 payload bytes, not every
 object or dependency. XDF labels and scales are leads; conditional code
 paths are not evidence of live activation. Equal storage is not evidence of
 equal behavior when selectors or inputs differ.

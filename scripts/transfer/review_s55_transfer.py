@@ -29,9 +29,9 @@ from scripts.swfl.validate_s55_tail_fields import validate_main
 
 
 ROOT = Path(__file__).resolve().parents[2]
-XDF = ROOT / "xdf/F series S55/00001A841D2801.xdf"
+XDF = ROOT / "BMW-XDFs/F series N55 S55 N13/00001A841D2801.xdf"
 EVIDENCE = ROOT / "research/differences/s55-manual-csl-evidence/transfer"
-RESEARCH_XDF_HASH = "5397de61953873191fae8d04292a38018593fd1c0dbf794d7b6122846b48be7d"
+RESEARCH_XDF_HASH = "b883974cc6394963ac90daf1c48bfaa79a785848da72d3852812ae5cfeb5862a"
 EXTERNAL_GATES = (
     "live RAM, overlays and scheduling are not captured",
     "physical signal definitions and hardware margins are not established",

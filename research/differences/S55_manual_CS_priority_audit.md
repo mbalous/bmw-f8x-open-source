@@ -978,7 +978,7 @@ Retained audit output:
 [49 priority addresses](s55-manual-csl-evidence/audit/csl-priority-evidence.csv)
 (the superseded first-pass payload ledger and JSON summary were removed in favor
 of the current [transfer review](s55-manual-csl-evidence/transfer/static-transfer-review.json)).
-It uses the pinned upstream XDF, not the corrected
-[research XDF and sidecar](../../xdf/F%20series%20N55%20S55%20N13/00001A841D2801-research.md).
+It uses the historical upstream XDF. The current review uses the corrected
+BMW-XDFs definition; see the [research notes](00001A841D2801-research.md).
 Use the current review for new decisions.
 

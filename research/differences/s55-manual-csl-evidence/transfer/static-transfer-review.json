@@ -647,7 +647,7 @@
   "proposed_transfers": [],
   "ranges_without_registered_storage": 4652,
   "reference": "00004911-029.040.254/DKG/EU6",
-  "research_xdf_sha256": "5397de61953873191fae8d04292a38018593fd1c0dbf794d7b6122846b48be7d",
+  "research_xdf_sha256": "b883974cc6394963ac90daf1c48bfaa79a785848da72d3852812ae5cfeb5862a",
   "shared_xdf_extent_groups": 651,
   "static_transfer_ready": false,
   "vehicle_ready": false

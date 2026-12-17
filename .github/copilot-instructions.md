@@ -100,6 +100,6 @@ markers and reject script errors even if `analyzeHeadless` exits zero.
 ## Repository tracking
 
 - Keep durable research, evidence, replay tools, and project annotations in
-  Git. Track updated XDF definitions and notes in this repository under `xdf/`,
-  even when also maintaining an upstream fork. Preserve XDF line endings and
-  provenance. Do not rely on session-only copies for deliverables.
+  Git. Track XDF definitions in the BMW-XDFs fork and update the pin in
+  `scripts/checkout_s55_xdfs.sh`. Keep research notes here. Preserve XDF line
+  endings and provenance. Do not rely on session-only copies for deliverables.

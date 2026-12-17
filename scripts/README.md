@@ -46,6 +46,10 @@ Run any script directly from the repository root (for example,
 
 ## Running tests
 
+Initialize the ECU archive and fetch the pinned S55 files before running the tests:
+
 ```sh
+git submodule update --init -- bmw-ecu-archive
+bash scripts/checkout_s55_xdfs.sh
 python3 -m unittest discover -s tests -v
 ```
