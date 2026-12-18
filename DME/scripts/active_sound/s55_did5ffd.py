@@ -82,9 +82,11 @@ def recv_exact(sock: socket.socket, count: int) -> bytes:
     return bytes(buf)
 
 
-def hsfz_recv_frame(sock: socket.socket) -> tuple[int, bytes]:
+def hsfz_recv_frame(sock: socket.socket, *, max_payload: int | None = None) -> tuple[int, bytes]:
     header = recv_exact(sock, 6)
     length, ctrl = struct.unpack("!IH", header)
+    if max_payload is not None and length > max_payload:
+        raise HsfzProtocolError(f"HSFZ payload length {length} exceeds {max_payload} bytes")
     payload = recv_exact(sock, length) if length else b""
     return ctrl, payload
 
