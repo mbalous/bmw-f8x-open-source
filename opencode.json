@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "pver": {
+        "type": "local",
+        "command": [
+          "uv",
+          "run",
+          "--project",
+          "bmw-ecu-archive/pver",
+          "--locked",
+          "--extra",
+          "mcp",
+          "python",
+          "bmw-ecu-archive/pver/pver_mcp.py"
+        ],
+        "protocol": "legacy"
+      }
+    }
+  }
+}
