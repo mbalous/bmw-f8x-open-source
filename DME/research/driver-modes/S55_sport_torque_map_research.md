@@ -568,7 +568,7 @@ table values and unresolved live-mode mapping.
 
 ## Reproduce the raw comparisons
 
-Run from the repository root; this reads the binaries without modifying them:
+Run from `DME/`; this reads the binaries without modifying them:
 
 ```sh
 python3 - <<'PY'

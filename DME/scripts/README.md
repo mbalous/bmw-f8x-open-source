@@ -4,7 +4,7 @@ Read-only Python tools for comparing SWFL packages, replaying priority-path
 logic, and auditing CSL-to-manual EU6 calibration transfers. None of these
 scripts emit flashable firmware.
 
-Run any script directly from the repository root (for example,
+Run any script directly from `DME/` (for example,
 `python3 scripts/transfer/review_s55_transfer.py`) or as a module
 (`python3 -m scripts.transfer.review_s55_transfer`).
 

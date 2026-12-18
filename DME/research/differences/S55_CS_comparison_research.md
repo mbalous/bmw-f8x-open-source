@@ -166,7 +166,7 @@ developer text and differs from the first by 2,717 payload bytes and
 matching. The separate [matched M2 CS Eco ON/OFF pair](../driver-modes/S55_shift_selector_research.md#matched-bm3-m2-cs-eco-onoff-pair)
 does isolate the Eco toggle in the BM3 calibration.
 
-Reproduce the counts from the repository root with `cmp -l` on the two
+Reproduce the counts from `DME/` with `cmp -l` on the two
 named files: its positions are one-based, so positions `<= 523264` are
 payload and the rest are descriptor. The SHA-256 values are
 `02112df1816fc137d37d0a707d511d14b5c9453f258be705975b599867fca6c0` (BM3)
@@ -943,7 +943,7 @@ the physical-signal, activation, or vehicle-behavior gaps. Both
 headers are also labeled in the local Ghidra project and
 [annotation replay script](../../ghidra_scripts/README.md).
 
-To reproduce the raw comparisons, run from the repository root with the two
+To reproduce the raw comparisons, run from `DME/` with the two
 local files present:
 
 ```sh
@@ -1067,7 +1067,7 @@ layouts are maintained in the companion appendix
 
 ## Reproduction
 
-From the repository root, run the byte diff and inspect the first referenced tables:
+From `DME/`, run the byte diff and inspect the first referenced tables:
 
 ```sh
 radiff2 -n bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin

@@ -11,6 +11,10 @@ permissions:
 env:
   GIT_DEFAULT_HASH: sha256
 
+defaults:
+  run:
+    working-directory: DME
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -50,14 +54,14 @@ jobs:
             ghidra_scripts/S55CoolingReferences.java \
             ghidra_scripts/S55ShiftSelectorAnnotations.java \
             ghidra_scripts/S55ShiftSelectorProbe.java \
-            .github/ghidra-tests/S55AnnotationsValidation.java \
-            .github/ghidra-tests/S55AnnotationsReplayValidation.java
+            tests/ghidra/S55AnnotationsValidation.java \
+            tests/ghidra/S55AnnotationsReplayValidation.java
           printf '\0\0\0\0' > "$RUNNER_TEMP/synthetic.bin"
           "$ghidra/support/analyzeHeadless" "$RUNNER_TEMP/project" S55Validation \
             -import "$RUNNER_TEMP/synthetic.bin" \
             -loader BinaryLoader -processor tricore:LE:32:default \
             -loader-baseAddr 0x80000000 -noanalysis \
-            -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts;$GITHUB_WORKSPACE/.github/ghidra-tests" \
+            -scriptPath "$GITHUB_WORKSPACE/DME/ghidra_scripts;$GITHUB_WORKSPACE/DME/tests/ghidra" \
             -postScript S55AnnotationsValidation.java -deleteProject \
             2>&1 | tee "$RUNNER_TEMP/headless.log"
           if grep -Fq 'REPORT SCRIPT ERROR:' "$RUNNER_TEMP/headless.log"; then
@@ -86,13 +90,13 @@ jobs:
           PY
           for program in Base CS; do
             case "$program" in
-              Base) image="$GITHUB_WORKSPACE/bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin" ;;
-              CS) image="$GITHUB_WORKSPACE/bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin" ;;
+              Base) image="$GITHUB_WORKSPACE/DME/bmw-ecu-archive/dme_bin/510_S55_BG2_EU6_DKG_254.bin" ;;
+              CS) image="$GITHUB_WORKSPACE/DME/bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin" ;;
             esac
             log="$RUNNER_TEMP/$program-replay.log"
             "$ghidra/support/analyzeHeadless" "$RUNNER_TEMP/project" S55_Ghidra \
               -process "$program.bin" -noanalysis -readOnly \
-              -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts;$GITHUB_WORKSPACE/.github/ghidra-tests" \
+              -scriptPath "$GITHUB_WORKSPACE/DME/ghidra_scripts;$GITHUB_WORKSPACE/DME/tests/ghidra" \
               -postScript S55AnnotationsReplayValidation.java "$image" \
               2>&1 | tee "$log"
             if grep -Fq 'REPORT SCRIPT ERROR:' "$log"; then
@@ -107,7 +111,7 @@ jobs:
           log="$RUNNER_TEMP/shift-selector.log"
           "$RUNNER_TEMP/ghidra_12.2_PUBLIC/support/analyzeHeadless" \
             "$RUNNER_TEMP/project" S55_Ghidra -process Stock260aMapped.hex -noanalysis -readOnly \
-            -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts" \
+            -scriptPath "$GITHUB_WORKSPACE/DME/ghidra_scripts" \
             -postScript S55ShiftSelectorAnnotations.java \
             -postScript S55ShiftSelectorProbe.java 2>&1 | tee "$log"
           if grep -Fq 'SCRIPT ERROR:' "$log"; then
@@ -122,10 +126,10 @@ jobs:
           log="$RUNNER_TEMP/priority-probes.log"
           "$RUNNER_TEMP/ghidra_12.2_PUBLIC/support/analyzeHeadless" \
             "$RUNNER_TEMP/project" S55_Ghidra -process CS.bin -noanalysis -readOnly \
-            -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts" \
+            -scriptPath "$GITHUB_WORKSPACE/DME/ghidra_scripts" \
             -postScript S55PriorityInterpolationProbe.java \
             -postScript S55CalibrationReferences.java \
-            "$GITHUB_WORKSPACE/bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin" \
+            "$GITHUB_WORKSPACE/DME/bmw-ecu-archive/dme_bin/510_S55_CSL_EU6_DKG_254.bin" \
             "$RUNNER_TEMP/references.csv" \
             801a73c8:801a73e2,801ac364:801ac482,801aca8c:801acac0,801b9dfc:801ba120,801baa70:801baab0,801bb6a4:801bb6a8,801d2c8a:801d2ca8 \
             2>&1 | tee "$log"

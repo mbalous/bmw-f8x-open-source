@@ -392,7 +392,7 @@ is a recommendation to flash or to copy these values.
 
 ## Reproduce the Eco-toggle byte comparison
 
-From the repository root, using the capture-matched calibration companions:
+From `DME/`, using the capture-matched calibration companions:
 
 ```sh
 python3 - <<'PY'

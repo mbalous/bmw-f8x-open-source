@@ -8,6 +8,7 @@ runs:
   using: composite
   steps:
     - shell: bash
+      working-directory: ${{ github.workspace }}
       env:
         ARCHIVE_SSH_KEY: ${{ inputs.ssh-key }}
       run: |
@@ -26,4 +27,4 @@ runs:
 
         GIT_SSH_COMMAND="ssh -F /dev/null -i \"$auth/key\" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=\"$auth/known_hosts\"" \
           git -c url.git@github.com:mbalous/bmw-ecu-archive.insteadOf=https://github.com/mbalous/bmw-ecu-archive \
-          submodule update --init -- bmw-ecu-archive
+          submodule update --init -- DME/bmw-ecu-archive

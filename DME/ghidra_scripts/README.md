@@ -12,7 +12,7 @@ open the saved programs. Use Ghidra 12.2 for the saved project; Ghidra 11.4.2
 cannot open its newer-format programs.
 
 The saved import SHA-256 values match those two files, although the original
-import paths currently point to `Base.bin` and `CS.bin` in the repository root.
+import paths point to `Base.bin` and `CS.bin` in the former S55 repository layout.
 The Competition and GTS images are not in the project. Import hashes identify
 the original inputs, not necessarily every current byte in Ghidra's database.
 
@@ -125,7 +125,7 @@ The script rejects memory faults and changes only emulator memory. See the
 [candidate assessment](../research/differences/S55_manual_CS_priority_audit.md#offline-candidate-assessment-and-instruction-probes)
 for results and limitations.
 
-For a disposable headless import with Ghidra 12.2, from the repository root:
+For a disposable headless import with Ghidra 12.2, from `DME/`:
 
 ```sh
 project_dir=$(mktemp -d /tmp/s55-priority-emu-XXXXXXXX)
@@ -170,7 +170,7 @@ both tools on a disposable saved-project copy; it rejects script errors even
 when headless exits zero.
 
 To regenerate the uncatalogued-object census, run the exporter on `CS.bin`
-from a disposable copy of the saved project. From the repository root, with
+from a disposable copy of the saved project. From `DME/`, with
 `project_copy` pointing to that copy's parent directory and `scratch` to a
 separate writable output directory:
 

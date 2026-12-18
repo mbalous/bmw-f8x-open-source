@@ -1,3 +1,3 @@
 [submodule "bmw-ecu-archive"]
-	path = bmw-ecu-archive
+	path = DME/bmw-ecu-archive
 	url = https://github.com/mbalous/bmw-ecu-archive

@@ -531,7 +531,7 @@ companion document [S55_manual_CS_priority_audit.md](S55_manual_CS_priority_audi
 
 ## Reproduce the inventory
 
-From the repository root, regenerate the evidence and cross-check the legacy
+From `DME/`, regenerate the evidence and cross-check the legacy
 image diff and public reference:
 
 ```sh

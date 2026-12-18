@@ -6,12 +6,12 @@
       "args": [
         "run",
         "--project",
-        "bmw-ecu-archive/pver",
+        "DME/bmw-ecu-archive/pver",
         "--locked",
         "--extra",
         "mcp",
         "python",
-        "bmw-ecu-archive/pver/pver_mcp.py"
+        "DME/bmw-ecu-archive/pver/pver_mcp.py"
       ],
       "tools": ["*"]
     }
