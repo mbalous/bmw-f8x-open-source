@@ -41,6 +41,8 @@ the fork, update `revision` in `scripts/checkout_s55_xdfs.sh`, and rerun the scr
   in `ghidra/`.
 - [`ghidra_scripts/`](ghidra_scripts/): annotation, probe, and reference-export
   scripts ([guide](ghidra_scripts/README.md)).
+- [`emulation/`](emulation/README.md): QEMU TC1797 board and MEVD17.2.G
+  application-startup smoke check.
 - [`research/`](research/): research notes ([index](research/README.md)) and
   [structured evidence](research/differences/s55-manual-csl-evidence/README.md).
 - [`scripts/`](scripts/): Python analysis tools

@@ -52,6 +52,66 @@ for the distinction between those names, XDF labels, and traced selector codes.
 - [S55_XDF_binary_index.md](general/S55_XDF_binary_index.md):
   identifiers and provenance for the paired S55 images.
 
+## Fuel-quality history — PVER DID `0x4035`
+
+Bosch `6MC2DL0B;0` documents `FQS_Stats` as an EEPROM-backed history of five
+fuel-quality results with odometer readings, plus cumulative low/medium/high
+counters. On a valid refueling event, the function grades the previous fill
+using either learned fuel quality (`foctan`, anchored at 98 and 91 RON) or
+mean adapted ignition retard (`dzwannm_w`). See PDF pp. 3184–3190.
+
+The documented diagnostic read is UDS `22 40 35` (`DID_KQE`), conditional on
+`SY_COMIDX = 3` and `FQS_swtActv` (PDF pp. 991–992). Availability and thresholds
+in production S55 software have not been verified here.
+
+## Rough-road detection and misfire monitoring
+
+Bosch `6MC2DL0B;0` documents `DSWEC` using ABS-derived wheel acceleration
+to detect rough roads. Driveline vibration can mimic a misfire in the
+crankshaft-speed signal, so rough-road detection can temporarily suspend
+misfire monitoring. See PDF pp. 5252 and 5421–5423. Production calibration
+and enablement have not been verified here.
+
+## Engine overspeed history — PVER DID `0x5FF6`
+
+Bosch `6MC2DL0B;0` documents `AMUENE` saving peak engine speed, an odometer
+field updated while engine speed is above `NUEMAX`, and a count of upward
+crossings of that threshold (PDF p. 7019, fig. 5798). Peak RPM is updated
+independently, so the odometer field need not refer to the peak.
+
+With ENET connected and ignition on, run
+`python3 DME/scripts/read_s55_overrev.py` from the repository root. The script
+sends only UDS `22 5F F6` to DME `0x12` and prints the raw reply. The documented
+22-byte reply puts peak speed in bytes 4–5, crossing count in byte 10, and the
+odometer field in bytes 11–12, counting from the first UDS byte. Vehicle speed
+and pedal position are placeholders (PDF pp. 1045–1046).
+
+The read table entry (`0x8003ffec`), descriptor (`0x800432f8`) and twelve
+field descriptors (`0x8004437c`) match across the four archived EU6 DKG
+images (program `1a84-029.040.001`, calibrations `260b`, `38aa`, `4911`, `38b0`,
+all `029.040.254`). The script uses the PVER peak-speed scale from fig. 5798
+and retains the raw fields. The read has not been tested on a vehicle.
+
+## Engine usage histogram
+
+Bosch `6MC2DL0B;0` documents `BGFZMD` incrementing one of 48 nonvolatile
+counters every second while sampling is active. The counters form an
+8-RPM-bin by 6-torque-bin histogram with calibratable boundaries. Each
+counter is 32 bits; dividing by the total gives the fraction of samples
+in that cell (PDF pp. 2607–2610).
+
+Run `python3 DME/scripts/read_s55_usage.py` over ENET with ignition on. Add
+`--percent` to show each bin's share of the total. The script sends UDS
+`22 40 80` to DME `0x12` and expects `62 40 80` followed by 192 bytes.
+The diagnostic section calls this the secondary map, but lists the same
+`nmdpfnp_l[0..47]` array (PDF p. 1012, tables 1425–1426).
+
+In the four archived EU6 DKG images identified above, the read table entry
+(`0x8003dd0c`) leads to a descriptor (`0x80044030`) for one 192-byte field
+with 4-byte elements (`0x80045164`, backed by `0xd001c0c0`). The read has not
+been tested on a vehicle; the script reports bin indices because RPM and
+torque breakpoints depend on calibration.
+
 ## Post-flash telemetry
 
 The [100–200 km/h bootmod3 export](driver-modes/telemetry/Stage_0_M4_CS_raw_100-200.csv)
