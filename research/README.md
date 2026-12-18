@@ -34,7 +34,7 @@ S55 engine-mode names are **Eco** (in-car Comfort/Efficient),
 for the distinction between those names, XDF labels, and traced selector codes.
 
 - [S55_sport_torque_map_research.md](driver-modes/S55_sport_torque_map_research.md)
-- [S55_shift_selector_research.md](driver-modes/S55_shift_selector_research.md)
+- [S55_shift_selector_research.md](driver-modes/S55_shift_selector_research.md).
 - [S55_pedal_map_tables.md](driver-modes/S55_pedal_map_tables.md)
 - [S55_boost_offset_research.md](driver-modes/S55_boost_offset_research.md)
 

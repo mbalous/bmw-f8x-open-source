@@ -1,13 +1,18 @@
-# S55 shift-related table: manual/DKG control trace
+# S55 rev matching: BM3 Eco calibration and manual/DKG control trace
 
 ## What is established
 
-**Manual-preservation decision:** retain all three `260a` shift structures
-and timer while enable/input/output identity and intervening writers are
-unresolved. Their common program and stock-package comparison are available;
-the missing evidence is activation and physical interpretation, not the
-existence of a manual package. See the
-[current question matrix](../differences/S55_manual_CS_gap_analysis.md#related-questions-current-answers-and-remaining-work).
+**BM3 Eco Rev Match is localized to XDF “Rev match - 3”.** The
+[matched M2 CS captures](#matched-bm3-m2-cs-eco-onoff-pair) show that
+turning Eco off zeros the selector-1 table at `0x801A8978` in captured
+program `2000`. The only other differences in the calibration download
+are six bytes in two integrity words. This establishes what BM3 changes
+for that toggle and which conditional firmware lookup reads it.
+
+**Stock manual:** retain all three `260a` shift structures and their
+timers. The stock program has the same dispatch pattern, but the capture
+pair does not prove the physical inputs and torque output, or isolate
+Sport, Sport+, or DSC OFF. See the [manual-CS question matrix](../differences/S55_manual_CS_gap_analysis.md#related-questions-current-answers-and-remaining-work).
 
 The third-party XDF calls the 10-by-18 byte table at full-image header
 `0x1A8810` “Rev match - 1”, and labels its two neighbors “Rev match - 2”
@@ -207,11 +212,14 @@ type and this separate byte gate are not interchangeable.
 
 ## Captured BM3 program and rev-match candidates
 
-The two later map-flash captures contain only the two calibration
-downloads (`0x80180000` / `0x7FC00` bytes, `0x801FFD00` / `0x300` bytes).
-The reassembled transfer bodies exactly match the two named calibration
-dumps. The earlier `bm3unlock_flash_cs.pcapng` also contains all four
-program segments at the targets used in the stock `1a84` manifest.
+Each of the three later map-flash captures contains only two downloads:
+calibration payload (`0x80180000`, `0x7FC00` bytes in 128 blocks) and its
+descriptor (`0x801FFD00`, `0x300` bytes in one block). The reassembled
+transfer bodies match their named `.calibration.bin` companions byte for
+byte, including the Eco-off capture. The DME acknowledges every block and
+transfer exit and returns `71 01 02 02 00` for the calibration verification
+routine in each capture. The earlier `bm3unlock_flash_cs.pcapng` contains
+all four program segments at the targets used in the stock `1a84` manifest.
 Its program descriptor at `0x803FFD00` starts with
 `08 00 00 20 00 1E 00 01` (`00002000-030.000.001`) and includes `PST`
 and `6MC9ECCB`. This establishes a captured program with that ID, not
@@ -234,10 +242,10 @@ shift function. The shared mode lookup is relocated to `0x801A9F68`,
 and its stored mapping is the same as stock (`1/2/3 → 2/0/1`).
 Bit 2 tests for lookup result `1`; bit 3 comes from a distinct gated
 path through `[a0-373]`. With hold clear and a current internal mode
-code `3`, the mode lookup result is `1`, bit 2 wins, and selector `2`
-uses XDF table 1. This is consistent with a possible Sport+ connection
-if the expected button-to-code mapping holds, but does not assign or
-verify that BM3 checkbox.
+code `3` (firmware Sport, in-car Sport+), the mode lookup result is `1`,
+bit 2 wins, and selector `2` uses XDF table 1. This assigns the lookup
+branch for that internal mode; the captures do not isolate the Sport+
+checkbox.
 
 The alternate bit is bounded more precisely by the captured
 `0x802D15EA–0x802D167C` instruction slice. Let `R` be the internal
@@ -246,20 +254,22 @@ mode lookup result, `F` bit 0 of `D000BC7B`, and `Q` the qualifier:
 `0x801A90C6` are zero; otherwise a signed comparison
 `[D000AC46] >= [0x801888F0]`. Then bit 3 is
 `((R == 2) || F) && !Q`. The gate and threshold store raw `0` and `7000`
-in all three captures and in the corresponding `260a` fields. The
+in all four captures and in the corresponding `260a` fields. The
 stock routine reads the equivalent external bit from `D000BC9D`.
 
-| Current internal mode | Mode lookup result | Shift selector with hold clear |
+| Internal mode / in-car setting | Mode lookup result | Shift selector with hold clear |
 |---|---:|---|
-| `1` | `2` | `1` if `Q` is clear, else `0` |
-| `2` | `0` | `1` if `F` is set and `Q` is clear, else `0` |
-| `3` | `1` | `2`, regardless of `F` or `Q` |
+| `1` Eco / Efficient | `2` | `1` if `Q` is clear, else `0` |
+| `2` Comfort / Sport | `0` | `1` if `F` is set and `Q` is clear, else `0` |
+| `3` Sport / Sport+ | `1` | `2`, regardless of `F` or `Q` |
 
 This explains how an alternate input can redirect a lookup without a
 fourth table. A bounded scan for direct and nearby address-forming
 instructions found the reads but did not identify a writer for `F`.
 An indirect writer or a copy into the containing RAM block is not
-excluded. `F` is not established to be a DSC signal.
+excluded. `F` is not established to be a DSC signal. By itself it only
+redirects the selector in mode `2` among these three modes, so this read
+of `F` is not a rev-match enable gate across all engine modes.
 
 The captured routine reads gate `0x801A8A6A` (stored `1`) and dispatches
 at `0x802CFE08–0x802CFE12`. It passes a signed input from `[a0-412]` and
@@ -278,45 +288,92 @@ the lookup branch and signed/unsigned arguments, and the per-branch
 timer pointer. The replay stops at the lookup and does not model its
 consumer, scheduling, or the physical identity of the supplied flags.
 
-| Internal selector | Stock table / timer target | Captured program table / timer target | Nonzero cells: earlier capture → later CS / M2 CS |
-|---|---|---|---|
-| `0` (XDF “Rev match - 2”) | `0x801A88E2` / `0x801888B4` | `0x801A88A6` / `0x80188890` | **0 → 102 / 102** |
-| `1` (XDF “Rev match - 3”) | `0x801A89B4` / `0x801888B6` | `0x801A8978` / `0x80188892` | 102 → 102 / 102 |
-| other, normally `2` (XDF “Rev match - 1”) | `0x801A8810` / `0x801888B2` | `0x801A87D4` / `0x8018888E` | 102 → 102 / 102 |
+| Internal selector | Stock table / timer target | Captured program table / timer target | Unlock CS | Later CS, all ON | M2 CS, all ON | M2 CS, Eco OFF |
+|---|---|---|---:|---:|---:|---:|
+| `0` (XDF “Rev match - 2”) | `0x801A88E2` / `0x801888B4` | `0x801A88A6` / `0x80188890` | 0 | 102 | 102 | 102 |
+| `1` (XDF “Rev match - 3”) | `0x801A89B4` / `0x801888B6` | `0x801A8978` / `0x80188892` | 102 | 102 | 102 | **0** |
+| other, normally `2` (XDF “Rev match - 1”) | `0x801A8810` / `0x801888B2` | `0x801A87D4` / `0x8018888E` | 102 | 102 | 102 | 102 |
 
-Each structure has 180 cells and the axes are unchanged across the
-three captured calibrations. All three timer words are raw zero in every
-capture. The changed selector-0 table forces a zero lookup result for
-the earlier capture; the later tables can return nonzero at some inputs.
-This identifies a concrete change in the lookup path, not which checkbox
-caused it: 835 other payload bytes differ between the earlier and later
-CS captures, and the earlier checkbox states are unknown.
+The last four columns count nonzero cells out of 180. The axes are
+identical across the four captures; all three timer words are raw zero.
+The unlock versus later CS comparison singles out selector `0` among the
+three tables, but 835 other payload bytes differ and there is no unlock
+configuration screenshot. It does not isolate the in-car Sport toggle.
 
 The same selector also chooses three unsigned thresholds at
 `0x802D01F0–0x802D0214` in the captured code: `0x801A8A71` for `0`,
 `0x801A8A72` for `1`, and `0x801A8A70` otherwise. The selected byte is
 compared against `[a0-5976]` at `0x802D0228`, under a status-bit and a
 nonzero-counter guard, before an inverted result is stored in bit 1.
-All three captures and stock `260a` give `99, 99, 0` in selector order;
+All four captures and stock `260a` give `99, 99, 0` in selector order;
 stock DKG gives `99, 99, 99`. This is a separate manual-like difference,
 not the fourth UI toggle.
 
-The M2 CS screenshot reports all four BM3 Rev Match options ON. The
-inspected dispatch has three table branches and no fourth independent
-table pointer. The evidence does not identify which input represents
-DSC OFF, where any fourth override acts, or which of the four UI settings
-changes the observed table. A same-map capture pair for each individual
-toggle, with all other options held fixed, is needed to distinguish
-calibration fields from other state or code. Live mode/shift signals
-would still be required to confirm behavior on the car.
+### Matched BM3 M2 CS Eco ON/OFF pair
 
-The reassembled diagnostic streams also show that all three flashes write
-identical data to DIDs `3320`, `3350`, `3351`, and `37FE` after the
-calibration transfer and receive positive responses. These recorded
-payloads do not account for the difference in the selector-0 table.
-This is not a claim that every programming operation was identical:
-the captures include other writes, and traffic outside the observed
-diagnostic stream was not attributed to a setting.
+Compare [`bm3m2csflash-same-revmatch.pcapng`](../../bmw-ecu-archive/bootmod3_dumps/bm3m2csflash-same-revmatch.pcapng)
+(Eco ON) with
+[`bm3m2csflash-same-revmatch-no-revmatch-in-eco.pcapng`](../../bmw-ecu-archive/bootmod3_dumps/bm3m2csflash-same-revmatch-no-revmatch-in-eco.pcapng)
+(Eco OFF). The companion [ON](../../bmw-ecu-archive/bootmod3_dumps/bm3m2csflash-same-revmatch.pcapng.config.png)
+and [OFF](../../bmw-ecu-archive/bootmod3_dumps/bm3m2csflash-same-revmatch-no-revmatch-in-eco.pcapng.config.png)
+screenshots differ only in the displayed **Rev Match (Eco)** option.
+Sport, Sport+, and DSC OFF remain ON, and the other seven displayed
+settings match. The two downloads differ at exactly 108 bytes:
+
+| Object | Calibration file offset(s) | DME address(es) | Eco ON → OFF |
+|---|---|---|---|
+| Selector-1 table, XDF “Rev match - 3” | Header `0x028978`, cells `0x028996–0x028A49` | Header `0x801A8978`, cells `0x801A8996–0x801A8A49` | All 102 `01` cells become `00`; 78 existing zeros and both axes stay the same |
+| First main-payload integrity word | `0x07FB78–0x07FB7B` | `0x801FFB78–0x801FFB7B` | `41 03 89 6C` → `2D 48 04 D8` |
+| Final main-payload integrity word | `0x07FBFC–0x07FBFF` | `0x801FFBFC–0x801FFBFF` | `7C ED 44 8C` → `4A 6E 44 8C` (two bytes differ) |
+
+The descriptor, other two tables, timers, thresholds and shared table
+gate are byte-identical. The two tail words follow the same CRC and sum
+patterns as the [stock tail words](../differences/S55_manual_CS_priority_audit.md#numerical-tail-patterns-across-all-15-packages),
+with different CRC residues: both BM3 payloads give CRC-32 `0xA98C22B4`
+through the first word (stock `0xBC504CA5`) and `0xF21D0BDC` before the
+final word. In each, the preceding unsigned little-endian halfword sum
+plus the stored final word is `0xD01FE500` modulo `2^32`. These invariants
+also hold in the unlock and later CS downloads. The DME requests after
+the final transfer exit write identical payloads to DIDs `F190`, `3320`,
+`3350`, `3351`, and `37FE` in all four captures; each write receives a
+positive response.
+
+The selector-1 branch forms `0x801A8978` at `0x802CFE4A` and calls the
+lookup at `0x802CFE52`, then tests the return for nonzero at `0x802CFE56`.
+A bounded Ghidra 12.2 replay ran that dispatch and the following latch
+and timer checks (`0x802CFE08` to `0x802CFECE`) against both transmitted
+tables. At raw knots `(0, 1)` and `(1, 2)`, the lookup flag changes from
+`1` to `0`; at `(0, 48)` and `(1, 1)`, it stays zero. With `d8 = 0`,
+`[a0-2966].bit2` set, `[a0-417].bit3` clear, and the latch initially
+clear, the `1 → 0` change leaves `[a0-410].bit1` clear instead of
+setting it and decrements a supplied timer `[a0-5972]` from `3` to `2`
+instead of holding it at `3`.
+
+With all 180 cells zero, the OFF table yields zero for every ordinary
+lookup of that table. Eco can still route to selector `0` when `Q` is set,
+and hold can retain a previous selector. The replay uses supplied inputs
+and guards; it does not identify the signals or show a change in RPM or
+torque on the car.
+
+### Bosch names and remaining modes
+
+The Bosch PVER `6MC2DL0B;0` names `Mdk_anschl_reg` as the RPM-matching
+controller's output torque, `SwSABMW_tqNGovrMt` as the manual controller's
+requested torque, and `SwSABMW_IncIntvFolNGovrMt` as its enable flag
+(PDF pp. 6909–6910). `FID_BMW_MDNREGSENS` is the `INHIBIT_ONLY`
+function ID 96 for RPM-matching enable (pp. 1950, 1974). None of these
+PVER entries identifies the lookup axes or the corresponding `2000` RAM
+signals.
+
+A [Bimmerpost post](https://f80.bimmerpost.com/forums/showthread/1533646/rev-match-enabled-in-sport-beginning-july-2018-production-update-confirmed?p=24425657)
+names `KF_GANGSOLLFREIG_SPORT` and `KL_ENA_NREG_DSC`; neither exact symbol
+was found in this PVER. `KF_GANGSOLLFREIG_SPORT` is a plausible name for
+the Sport+ branch's 2D enable table (stock `0x801A8810`, captured
+`0x801A87D4`), given the mode dispatch and the controlled Eco result for
+its sibling. The name and Sport+ checkbox mapping remain unverified.
+The inspected dispatch has three table pointers; neither the DSC-dependent
+curve nor the location of the DSC OFF override is established. Matched
+single-toggle pairs are still missing for Sport, Sport+, and DSC OFF.
 
 To reproduce capture results, reassemble client-to-port-6801 TCP payloads
 by sequence number (large offloaded packets in these captures have zero
@@ -332,6 +389,40 @@ The stock addresses can be inspected with `pD` in Radare2 or by opening
 [`S55ShiftSelectorAnnotations.java`](../../ghidra_scripts/S55ShiftSelectorAnnotations.java)
 to replay the instruction-guarded names and bookmarks. Neither analysis
 is a recommendation to flash or to copy these values.
+
+## Reproduce the Eco-toggle byte comparison
+
+From the repository root, using the capture-matched calibration companions:
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from scripts.swfl.validate_s55_tail_fields import MAIN_SIZE, validate_main
+
+root = Path('bmw-ecu-archive/bootmod3_dumps')
+stem = 'bm3m2csflash-same-revmatch'
+on = (root / f'{stem}.calibration.bin').read_bytes()
+off = (root / f'{stem}-no-revmatch-in-eco.calibration.bin').read_bytes()
+assert len(on) == len(off) == MAIN_SIZE + 0x300
+
+table = 0x028978
+start, end = table + 30, table + 210
+assert on[table:start] == off[table:start]
+assert on[table:table + 2] == bytes((10, 18))
+assert on[start:end].count(1) == 102 and on[start:end].count(0) == 78
+assert off[start:end] == bytes(180)
+changed = {i for i, (a, b) in enumerate(zip(on, off)) if a != b}
+cells = {i for i in range(start, end) if on[i] == 1}
+assert changed == cells | set(range(0x07FB78, 0x07FB7C)) | {0x07FBFC, 0x07FBFD}
+
+for dump in (on, off):
+    result = validate_main(dump[:MAIN_SIZE])
+    assert result['crc_through_first'] == '0xA98C22B4'
+    assert result['crc_before_final'] == '0xF21D0BDC'
+    assert result['sum_plus_final'] == '0xD01FE500'
+print('Eco ON/OFF: 102 table cells and six integrity bytes verified.')
+PY
+```
 
 ## Reproduce the packaged-byte checks
 

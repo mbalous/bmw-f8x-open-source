@@ -162,8 +162,9 @@ stock `260a` Base Manual EU6 control also differs from the dump at
 299,138 same-offset payload bytes. The second local BM3 dump,
 `bm3m2csflash-same-revmatch.calibration.bin`, shares the header IDs and
 developer text and differs from the first by 2,717 payload bytes and
-64 descriptor bytes. Neither comparison isolates rev matching: no
-otherwise matched on/off pair is available.
+64 descriptor bytes. These cross-map comparisons do not isolate rev
+matching. The separate [matched M2 CS Eco ON/OFF pair](../driver-modes/S55_shift_selector_research.md#matched-bm3-m2-cs-eco-onoff-pair)
+does isolate the Eco toggle in the BM3 calibration.
 
 Reproduce the counts from the repository root with `cmp -l` on the two
 named files: its positions are one-based, so positions `<= 523264` are
@@ -229,16 +230,16 @@ covers stock `1a84` and a captured `2000` program. The mixed values do
 not prove that rev matching is enabled, disabled, or identical on a
 manual car.
 
-**Reported BM3 M2 CS configuration:** The owner supplied a Bootmod3
-configuration screenshot for this dump. It shows Rev Match **ON** in Eco,
-Sport, Sport+ and DSC OFF; Catalytic Heating (Cold Start) **OFF**; Speed
-Limiter (VMAX) **OFF (NO LIMITER)**; and Throttle Response (Sensitivity)
-**CUSTOM**. Exhaust Burble Type, GTS Startup Roar, MAX Cooling Mode and
-Sport Display Max are **ORIGINAL**. The screenshot establishes the
-displayed selections for the reported configuration, not which bytes
-encode them or whether the DME applies them. In particular, all four
-Rev Match selections are ON even though the three XDF-labeled shift
-tables and timer are identical to the earlier BM3 CS dump.
+**BM3 configuration and Eco isolation:** The later CS and M2 CS
+screenshots both show Rev Match **ON** for Eco, Sport, Sport+ and DSC OFF.
+The three shift tables and their timers match between those two dumps.
+The second M2 CS capture disables only Eco in the displayed configuration.
+Relative to the all-ON M2 CS download, it zeros all 102 nonzero cells in
+XDF “Rev match - 3” (selector `1`, BM3 header offset `0x028978`); only
+six integrity bytes also change. The other two tables, timers, and
+descriptor are identical. See the [packet and lookup evidence](../driver-modes/S55_shift_selector_research.md#matched-bm3-m2-cs-eco-onoff-pair).
+This isolates what BM3 writes for Eco; it does not measure on-car RPM
+matching or isolate the other toggles.
 
 **Stock `260a` comparison:** The BMW manifest identifies `260a-029.040.254`
 as Base Manual (`HG`) EU6 with program `1a84-029.040.001`, not a BM3

@@ -220,6 +220,7 @@ Do not reopen these completed static checks. Their bounds are the gaps to close.
 | Residual conflicts | 20 have code-backed containing objects; three are part of a stock subrange integrity word | The integrity word's field-specific reader is unverified |
 | Tail integrity | 30/30 stock words reconstructed; separate bulk-check record field traced | Field-specific verification and authorized acceptance |
 | Competition holdout | One apparent missed change is developer-label padding; 265 changed bytes were abstentions | Whole-object inference and anything unique to a hypothetical CSL HG |
+| BM3 rev matching | The [matched M2 CS captures](../driver-modes/S55_shift_selector_research.md#matched-bm3-m2-cs-eco-onoff-pair) isolate Eco OFF to selector `1` (XDF “Rev match - 3”). The stock manual/DKG difference is in selector `2`, the branch selected by firmware Sport (in-car Sport+) when hold is clear. | Physical inputs, the stock torque request, and separate Sport, Sport+, and DSC OFF toggle behavior |
 
 ## Residual conflicts
 
@@ -488,7 +489,7 @@ the cited code traces establish only conditional paths, not live activation.
 | Boost offset; eight pedal structures | `0x1A2312`, 98; `0x1A9108`, 2,704 | 0 | 0 | Stored maps match all three; `0x1A2310` changes `0 → 1` from Base to CS, so matching offset cells do not imply matching downstream behavior. |
 | Manual torque-request candidates | `0x1AC63A` and `0x1ABF5A`, 154 each | 0 each | 0 each | Same stored structures, but manual selection, live mode inputs, blend state and downstream behavior remain unverified. |
 | Sport / Sport+ gradient candidates | `0x1A6A48` / `0x1A6C90`, 188 each | 30 / 14 | 0 each | Manual and DKG variants differ; the corresponding `COMP_HG_EU6` and `COMP_DKG_EU6` structures exactly match `BG2_HG_EU6` and `BG2_DKG_EU6`, respectively. Preserve as manual-associated leads, not proven driver feel. |
-| XDF “Rev match - 1” cells | `0x1A882E`, 180 | 102 | 0 | A conditional common-program lookup and separate associated timer value are now traced. Its physical signals and live role remain unverified; see the [shift-selector trace](../driver-modes/S55_shift_selector_research.md). |
+| XDF “Rev match - 1” cells | `0x1A882E`, 180 | 102 | 0 | Internal mode `3` (Sport+) selects this table with hold clear. The matched BM3 Eco toggle changes the selector-1 sibling instead. Keep the stock-manual table and timer; see the [shift-selector trace](../driver-modes/S55_shift_selector_research.md). |
 | XDF MT driver-request 3 cells | `0x1BA31E`, 256 | 72 | 0 | Competition manual/DKG cells exactly match the respective Base values. The name is unverified and surrounding gates and shared dependencies remain open. |
 
 In a related request structure at `0x1AC6D4`, the one cell that differs
