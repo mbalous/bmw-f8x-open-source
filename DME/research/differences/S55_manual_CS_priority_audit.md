@@ -814,7 +814,11 @@ scheduling, complete downstream consumers, interrupts or peripherals.
 Full ECU execution and a matching board model remain unverified. Local
 QEMU lists `tc1796`, `tc1797`, `tc27x`, `tc37x` and generic/TriBoard
 machines; those names do not establish this ECU's CPU revision or device
-support. Ghidra p-code execution and r2ghidra decompilation share Ghidra
+support. The separate [MEVD17.2.G startup fixture](../../emulation/README.md)
+runs the Base DKG application through a software reset, the first SSC job, and
+the GPTA startup callback;
+the cyclic control paths discussed here have not been run on it. Ghidra p-code
+execution and r2ghidra decompilation share Ghidra
 semantics, so their agreement is not independent hardware validation.
 No instruction probe establishes physical identity, live reachability,
 vehicle safety or firmware integrity.
